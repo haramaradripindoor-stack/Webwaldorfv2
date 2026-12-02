@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { MessageCircle, X, Send, CheckCircle, Check, Users } from 'lucide-react'
 import ADMISION_CONFIG from '@/config/admision'
+import { trackLeadConversion } from '@/lib/tracking'
 
 // Cursos oficiales disponibles para Admisión
 const AVAILABLE_COURSES = [
@@ -62,6 +63,16 @@ export default function AIChatWidget() {
     
     const cursoPostulaFinal = activeCourses.join(', ') + (customCourse.trim() && !activeCourses.includes(customCourse.trim()) ? ` | ${customCourse.trim()}` : '')
     
+    // Disparar eventos Meta Pixel (deduplicado) + DataLayer/GA4 antes del fetch para compartir event_id con CAPI
+    const trackingMeta = trackLeadConversion({
+      content_name: cursoPostulaFinal,
+      content_category: isMultipleSiblings ? 'Hermanos' : 'Individual',
+      currency: 'CLP',
+      value: 0,
+      cursos: cursoPostulaFinal,
+      modo_hermanos: isMultipleSiblings,
+    })
+
     try {
       const response = await fetch('/api/leads', {
         method: 'POST',
@@ -73,19 +84,12 @@ export default function AIChatWidget() {
           nombre_nino: formData.nombre_nino,
           edad_nino: formData.edad_nino,
           curso_postula: cursoPostulaFinal,
-          origen: isMultipleSiblings ? 'Boton WhatsApp (Hermanos)' : 'Boton WhatsApp (Flotante)'
+          origen: isMultipleSiblings ? 'Boton WhatsApp (Hermanos)' : 'Boton WhatsApp (Flotante)',
+          ...trackingMeta,
         })
       })
 
       if (!response.ok) throw new Error('Error enviando formulario')
-
-      // Disparar evento de Meta Pixel para marcar la conversión
-      if (typeof window !== 'undefined' && (window as any).fbq) {
-        (window as any).fbq('track', 'Lead', {
-          content_name: cursoPostulaFinal,
-          content_category: isMultipleSiblings ? 'Hermanos' : 'Individual',
-        })
-      }
 
       setIsSuccess(true)
       

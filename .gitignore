@@ -33,6 +33,7 @@ public/videos/*.mp4
 
 # Security and one-off scripts
 scripts/one-off/
+/reports/
 *.csv
 *.log
 screenshot*.png

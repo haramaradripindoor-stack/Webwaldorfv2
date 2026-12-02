@@ -12,15 +12,36 @@ const supabase = createClient(
 
 // --- Meta Conversions API (CAPI) Server-Side ---
 // Garantiza el registro del Lead en Meta aunque el navegador redirija a WhatsApp
-// antes de que el fbq() cliente-lado termine de enviarse.
+// antes de que el fbq() cliente-lado termine de enviarse, con deduplicación via event_id.
+function normalizeChileanPhone(rawPhone?: string): string | undefined {
+  if (!rawPhone) return undefined;
+  const digits = rawPhone.replace(/\D/g, '');
+  if (!digits) return undefined;
+  if (digits.length === 9 && digits.startsWith('9')) return `56${digits}`;
+  if (digits.length === 8) return `569${digits}`;
+  return digits;
+}
+
+function readCookieFromHeader(cookieHeader: string | null, name: string): string | undefined {
+  if (!cookieHeader) return undefined;
+  const match = cookieHeader
+    .split('; ')
+    .find((row) => row.startsWith(`${name}=`));
+  return match ? decodeURIComponent(match.split('=').slice(1).join('=')) : undefined;
+}
+
 async function fireMetaCAPI(payload: {
   email?: string;
   phone?: string;
   clientIp?: string;
   userAgent?: string;
+  eventId?: string;
+  fbp?: string;
+  fbc?: string;
+  eventSourceUrl?: string;
 }) {
   const pixelId = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID;
-  const accessToken = process.env.META_CAPI_ACCESS_TOKEN;
+  const accessToken = process.env.META_CAPI_ACCESS_TOKEN || process.env.META_ACCESS_TOKEN;
 
   if (!pixelId || !accessToken) {
     console.warn('[CAPI] META_CAPI_ACCESS_TOKEN o PIXEL_ID no configurados. Saltando CAPI.');
@@ -31,28 +52,38 @@ async function fireMetaCAPI(payload: {
   const hash = (value?: string) =>
     value ? createHash('sha256').update(value.trim().toLowerCase()).digest('hex') : undefined;
 
-  const userData: Record<string, string | undefined> = {};
+  const normalizedPhone = normalizeChileanPhone(payload.phone);
+  const userData: Record<string, string | undefined> = {
+    country: hash('cl'),
+  };
   if (payload.email) userData.em = hash(payload.email);
-  if (payload.phone) userData.ph = hash(payload.phone.replace(/\D/g, ''));
+  if (normalizedPhone) userData.ph = hash(normalizedPhone);
   if (payload.clientIp) userData.client_ip_address = payload.clientIp;
   if (payload.userAgent) userData.client_user_agent = payload.userAgent;
+  if (payload.fbp) userData.fbp = payload.fbp;
+  if (payload.fbc) userData.fbc = payload.fbc;
 
-  const eventPayload = {
-    data: [
-      {
-        event_name: 'Lead',
-        event_time: Math.floor(Date.now() / 1000),
-        action_source: 'website',
-        event_source_url: 'https://www.colegiowaldorftrekan.cl/admision',
-        user_data: userData,
-      },
-    ],
-    // test_event_code: 'TEST12345', // Descomentar para probar en Events Manager
+  const eventEntry: Record<string, unknown> = {
+    event_name: 'Lead',
+    event_time: Math.floor(Date.now() / 1000),
+    action_source: 'website',
+    event_source_url: payload.eventSourceUrl || 'https://www.colegiowaldorftrekan.cl/admision',
+    user_data: userData,
   };
+  if (payload.eventId) {
+    eventEntry.event_id = payload.eventId;
+  }
+
+  const eventPayload: Record<string, unknown> = {
+    data: [eventEntry],
+  };
+  if (process.env.META_TEST_EVENT_CODE) {
+    eventPayload.test_event_code = process.env.META_TEST_EVENT_CODE;
+  }
 
   try {
     const res = await fetch(
-      `https://graph.facebook.com/v20.0/${pixelId}/events?access_token=${accessToken}`,
+      `https://graph.facebook.com/v21.0/${pixelId}/events?access_token=${accessToken}`,
       {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -111,12 +142,17 @@ export async function POST(req: Request) {
 
     // 2. Meta Conversions API (CAPI) — Server-Side Lead Event
     // Se dispara DESPUÉS de guardar en Supabase, garantizando tracking
-    // sin depender del fbq() cliente que puede perderse en el redirect a WhatsApp.
+    // con deduplicación (event_id) y cookies fbp/fbc.
+    const cookieHeader = req.headers.get('cookie');
     fireMetaCAPI({
       email: email_apoderado !== 'Pendiente' ? email_apoderado : undefined,
       phone: telefono_apoderado !== 'Vía WhatsApp (Pendiente)' ? telefono_apoderado : undefined,
       clientIp: req.headers.get('x-forwarded-for')?.split(',')[0] || undefined,
       userAgent: req.headers.get('user-agent') || undefined,
+      eventId: typeof data.event_id === 'string' ? data.event_id : undefined,
+      fbp: typeof data.fbp === 'string' ? data.fbp : readCookieFromHeader(cookieHeader, '_fbp'),
+      fbc: typeof data.fbc === 'string' ? data.fbc : readCookieFromHeader(cookieHeader, '_fbc'),
+      eventSourceUrl: typeof data.event_source_url === 'string' ? data.event_source_url : undefined,
     }).catch(() => {}); // Fire-and-forget: no bloqueamos la respuesta al cliente
 
     // 3. Enviar Alerta por Email a Ivonne usando Resend

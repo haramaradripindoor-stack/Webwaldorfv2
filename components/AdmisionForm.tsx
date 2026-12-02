@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Send, CalendarClock, Check, Sparkles, Users } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ADMISION_CONFIG, CURSOS_DISPONIBLES } from '@/config/admision'
+import { trackLeadConversion } from '@/lib/tracking'
 
 export default function AdmisionForm() {
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
@@ -43,30 +44,15 @@ export default function AdmisionForm() {
     
     const serializedCourses = selectedCourses.join(', ')
 
-    // Disparar Eventos de Conversión Meta Pixel y DataLayer
-    try {
-      // @ts-ignore
-      if (typeof window !== 'undefined' && window.fbq) {
-        // @ts-ignore
-        window.fbq('track', 'Lead', {
-          content_name: serializedCourses,
-          content_category: 'Admisión ' + ADMISION_CONFIG.activeYear,
-          currency: 'CLP',
-          value: 0
-        });
-      }
-      // @ts-ignore
-      if (typeof window !== 'undefined' && window.dataLayer) {
-        // @ts-ignore
-        window.dataLayer.push({
-          'event': 'generar_lead',
-          'cursos': serializedCourses,
-          'modo_hermanos': isHermanoMode
-        });
-      }
-    } catch (error) {
-      console.error('Error tracking conversion', error);
-    }
+    // Disparar Eventos de Conversión Meta Pixel (deduplicado) y DataLayer/GA4
+    const trackingMeta = trackLeadConversion({
+      content_name: serializedCourses,
+      content_category: 'Admisión ' + ADMISION_CONFIG.activeYear,
+      currency: 'CLP',
+      value: 0,
+      cursos: serializedCourses,
+      modo_hermanos: isHermanoMode,
+    });
 
     // 1. Guardar silenciosamente el lead en Supabase CRM antes del redirect
     try {
@@ -91,7 +77,8 @@ export default function AdmisionForm() {
           nombre_nino: formData.childrenNamesAges || (isHermanoMode ? 'Hermanos' : 'Postulante'),
           edad_nino: formData.childrenNamesAges,
           curso_postula: `${serializedCourses} | Visita: ${selectedDay || 'Cualquier día'}${formData.message ? ` | Notas: ${formData.message}` : ''}`,
-          origen: leadOrigen
+          origen: leadOrigen,
+          ...trackingMeta,
         })
       });
     } catch (error) {

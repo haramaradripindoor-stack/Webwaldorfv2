@@ -3,6 +3,7 @@ import type { Metadata } from 'next'
 import Script from 'next/script'
 import AIChatWidget from '@/components/AIChatWidget'
 import AwwwardsEffects from '@/components/AwwwardsEffects'
+import TrackingListener from '@/components/TrackingListener'
 import dynamic from 'next/dynamic'
 import { Nunito_Sans, Merriweather } from 'next/font/google'
 
@@ -197,7 +198,9 @@ export default function RootLayout({
   }
 
   // ID de Google Tag Manager extraído de las capturas
-  const GTM_ID = 'GTM-NWT7GVSD'
+  const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || 'GTM-NWT7GVSD'
+  const GA_ID = process.env.NEXT_PUBLIC_GA_ID
+  const META_PIXEL_ID = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID
 
   return (
     <html lang="es" className={`${nunitoSans.variable} ${merriweather.variable}`}>
@@ -221,7 +224,7 @@ export default function RootLayout({
       </head>
       <body className="font-sans antialiased bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-text)]">
         {/* Google Tag Manager - DataLayer Init */}
-        <Script id="google-tag-manager" strategy="lazyOnload">
+        <Script id="google-tag-manager" strategy="afterInteractive">
           {`
             (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
             new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
@@ -230,21 +233,40 @@ export default function RootLayout({
             })(window,document,'script','dataLayer','${GTM_ID}');
           `}
         </Script>
-        {/* Meta Pixel Code */}
-        <Script id="meta-pixel" strategy="lazyOnload">
-          {`
-            !function(f,b,e,v,n,t,s)
-            {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-            n.callMethod.apply(n,arguments):n.queue.push(arguments)};
-            if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
-            n.queue=[];t=b.createElement(e);t.async=!0;
-            t.src=v;s=b.getElementsByTagName(e)[0];
-            s.parentNode.insertBefore(t,s)}(window, document,'script',
-            'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '${process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID}');
-            fbq('track', 'PageView');
-          `}
-        </Script>
+        {/* GA4 Direct Fallback (activo solo si NEXT_PUBLIC_GA_ID está configurado) */}
+        {GA_ID && (
+          <>
+            <Script
+              src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+              strategy="afterInteractive"
+            />
+            <Script id="google-analytics-4" strategy="afterInteractive">
+              {`
+                window.dataLayer = window.dataLayer || [];
+                function gtag(){dataLayer.push(arguments);}
+                gtag('js', new Date());
+                gtag('config', '${GA_ID}');
+              `}
+            </Script>
+          </>
+        )}
+        {/* Meta Pixel Code (guardado si falta el ID) */}
+        {META_PIXEL_ID && (
+          <Script id="meta-pixel" strategy="afterInteractive">
+            {`
+              !function(f,b,e,v,n,t,s)
+              {if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+              n.callMethod.apply(n,arguments):n.queue.push(arguments)};
+              if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';
+              n.queue=[];t=b.createElement(e);t.async=!0;
+              t.src=v;s=b.getElementsByTagName(e)[0];
+              s.parentNode.insertBefore(t,s)}(window, document,'script',
+              'https://connect.facebook.net/en_US/fbevents.js');
+              fbq('init', '${META_PIXEL_ID}');
+              fbq('track', 'PageView');
+            `}
+          </Script>
+        )}
         <a 
           href="#main-content" 
           className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[99999] focus:px-5 focus:py-2.5 focus:bg-[#1a2e25] focus:text-[#FAF8F5] focus:font-bold focus:rounded-full focus:shadow-2xl focus:outline-none focus:ring-2 focus:ring-[#EBBA7A]"
@@ -262,11 +284,13 @@ export default function RootLayout({
           />
         </noscript>
         {/* Meta Pixel (noscript) */}
-        <noscript>
-          <img height="1" width="1" style={{display: 'none'}} alt=""
-               src={`https://www.facebook.com/tr?id=${process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID}&ev=PageView&noscript=1`}
-          />
-        </noscript>
+        {META_PIXEL_ID && (
+          <noscript>
+            <img height="1" width="1" style={{display: 'none'}} alt=""
+                 src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+            />
+          </noscript>
+        )}
         
         {/* Google Translate Hidden Element & Scripts - lazyOnload para no bloquear main thread */}
         <div id="google_translate_element" style={{ display: 'none' }} />
@@ -295,6 +319,7 @@ export default function RootLayout({
         
         {/* Widget Flotante Global */}
         <AIChatWidget />
+        <TrackingListener />
       </body>
     </html>
   )

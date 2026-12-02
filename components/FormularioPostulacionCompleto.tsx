@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowRight, ArrowLeft, CheckCircle2, User, Baby, Users, HeartPulse, MapPin, Send, Sparkles } from 'lucide-react'
 import { CURSOS_DISPONIBLES } from '@/config/admision'
+import { trackLeadConversion } from '@/lib/tracking'
 
 // Definimos la estructura de datos que enviaremos al API
 interface PostulacionData {
@@ -106,14 +107,16 @@ export default function FormularioPostulacionCompleto() {
     e.preventDefault();
     setIsSubmitting(true);
     
-    // Disparar Eventos de Conversión (Meta/GA)
-    try {
-      // @ts-ignore
-      if (typeof window !== 'undefined' && window.fbq) {
-        // @ts-ignore
-        window.fbq('track', 'Lead', { content_name: 'Postulacion Completa' });
-      }
-    } catch (error) { console.error(error) }
+    // Disparar Eventos de Conversión (Meta Pixel deduplicado + DataLayer/GA4)
+    const serializedCourses = formData.appliedCourse.join(', ') || 'Postulación Completa';
+    const trackingMeta = trackLeadConversion({
+      content_name: 'Postulacion Completa',
+      content_category: 'Admisión',
+      currency: 'CLP',
+      value: 0,
+      cursos: serializedCourses,
+      modo_hermanos: formData.appliedCourse.length >= 2,
+    });
 
     try {
       let leadOrigen = 'Formulario Completo';
@@ -139,7 +142,8 @@ export default function FormularioPostulacionCompleto() {
           curso_postula: formData.appliedCourse.join(', '),
           origen: leadOrigen,
           // Enviaremos todo el raw data extra en un objeto anidado para que el backend lo parsee al email y DB
-          datos_extra_postulacion: formData
+          datos_extra_postulacion: formData,
+          ...trackingMeta,
         })
       });
 
