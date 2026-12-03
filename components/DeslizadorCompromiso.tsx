@@ -1,19 +1,27 @@
 'use client'
 
 import { motion } from 'framer-motion'
-import { Heart, HandHeart, ArrowRight } from 'lucide-react'
+import { Heart, ArrowRight } from 'lucide-react'
 import Image from 'next/image'
+import ADMISION_CONFIG from '@/config/admision'
+import { trackAndPersistLead } from '@/lib/track-lead'
+import { playWarmChime } from '@/lib/haptic-audio'
 
 export default function DeslizadorCompromiso() {
   
-  const handleWhatsApp = () => {
+  const handleWhatsApp = async () => {
+    playWarmChime(587)
+    await trackAndPersistLead({
+      curso_postula: `Consulta Valores y Aporte Comunitario (${ADMISION_CONFIG.title})`,
+      origen: 'Home: DeslizadorCompromiso',
+    })
     const text = `Hola Ivonne, me interesa conocer más sobre los aranceles y el aporte solidario de Trekan.`;
     const whatsappUrl = `https://wa.me/56967765106?text=${encodeURIComponent(text)}`;
     window.open(whatsappUrl, '_blank');
   }
 
   return (
-    <section id="aranceles" className="py-32 bg-[#FAF8F5] text-[#1a2e25] relative overflow-hidden">
+    <section id="aranceles" className="py-32 bg-[var(--surface-canvas)] text-[var(--ink-primary)] relative overflow-hidden">
       
       {/* Decorative large element */}
       <div className="absolute top-0 right-0 w-[800px] h-[800px] bg-[var(--color-waldorf-mustard)]/5 rounded-full blur-3xl -translate-y-1/2 translate-x-1/3 pointer-events-none" />
@@ -24,11 +32,6 @@ export default function DeslizadorCompromiso() {
           
           {/* Text Content */}
           <div className="order-2 lg:order-1">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--color-waldorf-sage)] bg-[var(--color-waldorf-sage)]/10 text-[var(--color-waldorf-moss)] mb-8">
-              <HandHeart size={16} />
-              <span className="text-xs font-bold uppercase tracking-widest">Aporte Comunitario</span>
-            </div>
-            
             <h2 className="text-4xl md:text-6xl font-serif font-bold text-[var(--color-waldorf-moss)] mb-8 leading-[1.1]">
               Una comunidad que se <span className="italic font-light text-[var(--color-waldorf-terracotta)]">sostiene</span> a sí misma.
             </h2>

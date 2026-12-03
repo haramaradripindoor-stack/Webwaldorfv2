@@ -96,33 +96,33 @@ function BentoCard({ card, index }: { card: any, index: number }) {
 export default function BentoGrid() {
   const cards = [
     {
-      title: 'Aprendizaje Vivencial',
-      subtitle: 'El Arte de Hacer',
-      desc: 'Matemáticas, lenguaje e historia se viven con las manos, el corazón y la mente. No memorizamos, experimentamos.',
+      title: 'Aprender haciendo',
+      subtitle: 'Jornada vivencial diaria',
+      desc: 'El pensamiento nace de la experiencia: carpintería, canto y movimiento integran matemáticas y lenguaje para comprender de verdad.',
       size: 'md:col-span-2 md:row-span-2',
       image: '/imagenes-web/puedes-bailar-teatro-del-lago-expresion-movimiento.webp',
       objectPosition: 'object-top',
     },
     {
-      title: 'La Luz del Cobijo',
-      subtitle: 'Salas & Madera Noble',
-      desc: 'Espacios de madera nativa y ventanales hacia el bosque, donde el tiempo se detiene para cuidar la infancia.',
+      title: 'Aulas con calma',
+      subtitle: 'Máximo 16 por curso',
+      desc: 'Salas en madera nativa sin sobrecarga sensorial, donde cada maestro conoce el ritmo real de cada estudiante.',
       size: 'md:col-span-1 md:row-span-1',
       image: '/assets/pilares/aula_madera_ventanales.webp',
       objectPosition: 'object-center',
     },
     {
-      title: 'Conexión Natural',
-      subtitle: 'Nuestra Aula Viva',
-      desc: 'Parque Ivian, bosque templado lluvioso y praderas abiertas donde la voluntad camina libre.',
+      title: 'Bosque como aula',
+      subtitle: 'Parque Ivian vivo',
+      desc: 'El contacto diario con praderas y bosque templado fortalece la presencia, la convivencia y el juego libre sin pantallas.',
       size: 'md:col-span-1 md:row-span-2',
       image: '/imagenes-web/fiestas-2026/_MG_5515.webp',
       objectPosition: 'object-center',
     },
     {
-      title: 'Bloques Temáticos',
-      subtitle: 'Inmersión y Épocas',
-      desc: 'Semanas continuas dedicadas a una sola materia en pizarras de época para profundizar y amar el saber.',
+      title: 'Profundidad sin prisa',
+      subtitle: 'Bloques por épocas',
+      desc: 'Semanas continuas dedicadas a una sola materia en cuadernos de época, reemplazando la fragmentación de ramos sueltos.',
       size: 'md:col-span-2 md:row-span-1',
       image: '/assets/bento/bento_pizarra_inmersion.webp',
       objectPosition: 'object-center',
@@ -130,14 +130,11 @@ export default function BentoGrid() {
   ]
 
   return (
-    <section id="pedagogia" className="py-28 px-6 md:px-12 bg-[#FAF8F5]">
+    <section id="pedagogia" className="py-28 px-6 md:px-12 bg-[var(--surface-canvas)]">
       <div className="max-w-7xl mx-auto">
         <div className="mb-20 md:w-2/3">
-          <span className="text-[#A84126] text-xs font-bold tracking-[0.25em] uppercase block mb-4 border-l-2 border-[#A84126] pl-3.5">
-            Filosofía Trekan
-          </span>
-          <h2 className="text-4xl md:text-6xl font-light font-serif text-[#1A3526] leading-tight">
-            Un ecosistema diseñado para <span className="font-bold italic text-[#946820]">florecer</span>.
+          <h2 className="text-4xl md:text-6xl font-light font-serif text-[var(--accent-moss)] leading-tight">
+            Un ecosistema diseñado para <span className="font-bold italic text-[var(--accent-mustard)]">florecer</span>.
           </h2>
         </div>
 

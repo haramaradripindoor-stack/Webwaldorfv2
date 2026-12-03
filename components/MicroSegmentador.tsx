@@ -4,6 +4,8 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Check, ArrowRight, CalendarClock } from 'lucide-react'
 import ADMISION_CONFIG from '@/config/admision'
+import { trackAndPersistLead } from '@/lib/track-lead'
+import { playWarmChime } from '@/lib/haptic-audio'
 
 type SegmentData = {
   nivel: string | null;
@@ -24,17 +26,20 @@ export default function MicroSegmentador() {
   const [animatingId, setAnimatingId] = useState<string | null>(null)
 
   const handleSelect = (key: keyof SegmentData, value: string) => {
+    playWarmChime(528)
     setAnimatingId(value)
     
     setTimeout(() => {
       setData(prev => ({ ...prev, [key]: value }))
       setAnimatingId(null)
       setStep(prev => prev + 1)
-    }, 600) // tiempo para ver la animación del check
+    }, 550) // tiempo para ver la animación del check
   }
 
+  const progressPercent = step >= 3 ? 100 : Math.round(((step + 1) / 3) * 100)
+
   return (
-    <section id="admision" className="py-32 px-6 bg-[var(--color-waldorf-cream)] relative overflow-hidden">
+    <section id="admision" className="py-32 px-6 bg-[var(--surface-canvas)] relative overflow-hidden">
       <div className="max-w-4xl mx-auto relative z-10">
         
         {/* Header (Fades out when done) */}
@@ -45,14 +50,28 @@ export default function MicroSegmentador() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -20, height: 0 }}
-              className="text-center mb-16"
+              className="text-center mb-12"
             >
-              <h2 className="text-4xl md:text-5xl font-serif font-bold text-[var(--color-waldorf-text)] mb-4">
+              <h2 className="text-4xl md:text-5xl font-serif font-bold text-[var(--ink-primary)] mb-4">
                 Comencemos el Viaje
               </h2>
-              <p className="text-lg text-[var(--color-waldorf-moss)] max-w-2xl mx-auto opacity-80">
-                Queremos conocer qué buscas para tu familia y así ofrecerte la experiencia pedagógica ideal.
+              <p className="text-lg text-[var(--accent-moss)] max-w-2xl mx-auto opacity-85 mb-8">
+                Queremos conocer qué buscas para tu familia y orientarte hacia la experiencia pedagógica adecuada ({ADMISION_CONFIG.coursesRange}).
               </p>
+
+              {/* Telemetría Zeigarnik */}
+              <div className="max-w-md mx-auto">
+                <div className="flex justify-between text-xs font-mono font-semibold text-[var(--accent-moss)] mb-2">
+                  <span>Paso {step + 1} de 3</span>
+                  <span>{progressPercent}% completado</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-[var(--accent-moss)]/10 overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-[var(--accent-mustard)] transition-transform duration-500 origin-left"
+                    style={{ transform: `scaleX(${progressPercent / 100})` }}
+                  />
+                </div>
+              </div>
             </motion.div>
           )}
         </AnimatePresence>
@@ -225,12 +244,18 @@ export default function MicroSegmentador() {
 
                 <div className="flex flex-col sm:flex-row gap-4 justify-center">
                   <button 
-                    onClick={() => {
+                    onClick={async () => {
+                      playWarmChime(659)
+                      const cursoResumen = `${data.nivel || 'Por definir'} | Enfoque: ${data.enfoque || 'Integral'} | Día: ${selectedDay || 'Por coordinar'}`
+                      await trackAndPersistLead({
+                        curso_postula: cursoResumen,
+                        origen: 'Home: MicroSegmentador',
+                      })
                       const text = `Hola Ivonne, soy familia interesada en la Admisión ${ADMISION_CONFIG.activeYear} para ${data.nivel || 'mi hijo'} (enfoque: ${data.enfoque || 'integral'}). Me encantaría agendar una visita pedagógica el día ${selectedDay || 'que tengan disponibilidad'}.`;
                       const whatsappUrl = `https://wa.me/56967765106?text=${encodeURIComponent(text)}`;
                       window.open(whatsappUrl, '_blank');
                     }} 
-                    className="px-8 py-4 rounded-full bg-[var(--color-waldorf-mustard)] text-[#1a2e25] font-bold text-sm shadow-[0_0_30px_rgba(224,169,109,0.3)] hover:shadow-[0_0_50px_rgba(224,169,109,0.6)] transition-all duration-300 flex items-center justify-center gap-2 group"
+                    className="px-8 py-4 min-h-[48px] rounded-full bg-[var(--action-cta-bg)] text-[var(--action-cta-fg)] font-bold text-sm shadow-[0_0_30px_rgba(224,169,109,0.3)] hover:shadow-[0_0_50px_rgba(224,169,109,0.6)] transition-transform transition-shadow duration-300 flex items-center justify-center gap-2 group"
                   >
                     Confirmar Entrevista
                     <ArrowRight size={16} className="group-hover:translate-x-1 transition-transform" />

@@ -6,16 +6,17 @@ import { MessageCircle, X, Send, CheckCircle, Check, Users } from 'lucide-react'
 import ADMISION_CONFIG from '@/config/admision'
 import { trackLeadConversion } from '@/lib/tracking'
 
-// Cursos oficiales disponibles para Admisión
+// Cursos oficiales disponibles para Admisión (sincronizados desde config/admision.ts)
 const AVAILABLE_COURSES = [
-  { id: 'kinder', label: 'Kinder', tag: `Kinder (${ADMISION_CONFIG.activeYear})` },
-  { id: '1basico', label: '1° Básico', tag: `1ro Básico (${ADMISION_CONFIG.activeYear})` },
-  { id: '2basico', label: '2° Básico', tag: `2do Básico (${ADMISION_CONFIG.activeYear})` },
-  { id: '3basico', label: '3° Básico', tag: `3ro Básico (${ADMISION_CONFIG.activeYear})` },
-  { id: '4basico', label: '4° Básico', tag: `4to Básico (${ADMISION_CONFIG.activeYear})` },
-  { id: '5basico', label: '5° Básico', tag: `5to Básico (${ADMISION_CONFIG.activeYear})` },
-  { id: '6basico', label: '6° Básico', tag: `6to Básico (${ADMISION_CONFIG.activeYear})` },
-  { id: '7-8basico', label: '7°-8° Básico', tag: `7mo Básico (${ADMISION_CONFIG.activeYear})` },
+  { id: 'jardin', label: 'Jardín Infantil', tag: `Jardín Infantil (${ADMISION_CONFIG.activeYear})` },
+  { id: '1basico', label: '1° Básico', tag: `1° Básico (${ADMISION_CONFIG.activeYear})` },
+  { id: '2basico', label: '2° Básico', tag: `2° Básico (${ADMISION_CONFIG.activeYear})` },
+  { id: '3basico', label: '3° Básico', tag: `3° Básico (${ADMISION_CONFIG.activeYear})` },
+  { id: '4basico', label: '4° Básico', tag: `4° Básico (${ADMISION_CONFIG.activeYear})` },
+  { id: '5basico', label: '5° Básico', tag: `5° Básico (${ADMISION_CONFIG.activeYear})` },
+  { id: '6basico', label: '6° Básico', tag: `6° Básico (${ADMISION_CONFIG.activeYear})` },
+  { id: '7basico', label: '7° Básico', tag: `7° Básico (${ADMISION_CONFIG.activeYear})` },
+  { id: '8basico', label: '8° Básico', tag: `8° Básico (${ADMISION_CONFIG.activeYear})` },
   { id: 'otro', label: 'Otro / Consulta', tag: 'Consultas / Por coordinar' },
 ]
 
@@ -59,37 +60,45 @@ export default function AIChatWidget() {
     // Formatear cursos seleccionados
     const activeCourses = selectedCourses.length > 0 
       ? selectedCourses 
-      : (customCourse.trim() ? [customCourse.trim()] : ['Admisión 2027'])
+      : (customCourse.trim() ? [customCourse.trim()] : [ADMISION_CONFIG.title])
     
     const cursoPostulaFinal = activeCourses.join(', ') + (customCourse.trim() && !activeCourses.includes(customCourse.trim()) ? ` | ${customCourse.trim()}` : '')
     
-    // Disparar eventos Meta Pixel (deduplicado) + DataLayer/GA4 antes del fetch para compartir event_id con CAPI
-    const trackingMeta = trackLeadConversion({
-      content_name: cursoPostulaFinal,
-      content_category: isMultipleSiblings ? 'Hermanos' : 'Individual',
-      currency: 'CLP',
-      value: 0,
-      cursos: cursoPostulaFinal,
-      modo_hermanos: isMultipleSiblings,
-    })
+    const isLocalPreview =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1')
 
     try {
-      const response = await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nombre_apoderado: formData.nombre_apoderado,
-          telefono_apoderado: formData.telefono_apoderado,
-          email_apoderado: formData.email_apoderado,
-          nombre_nino: formData.nombre_nino,
-          edad_nino: formData.edad_nino,
-          curso_postula: cursoPostulaFinal,
-          origen: isMultipleSiblings ? 'Boton WhatsApp (Hermanos)' : 'Boton WhatsApp (Flotante)',
-          ...trackingMeta,
+      if (!isLocalPreview) {
+        // Disparar eventos Meta Pixel (deduplicado) + DataLayer/GA4 antes del fetch para compartir event_id con CAPI
+        const trackingMeta = trackLeadConversion({
+          content_name: cursoPostulaFinal,
+          content_category: isMultipleSiblings ? 'Hermanos' : 'Individual',
+          currency: 'CLP',
+          value: 0,
+          cursos: cursoPostulaFinal,
+          modo_hermanos: isMultipleSiblings,
         })
-      })
 
-      if (!response.ok) throw new Error('Error enviando formulario')
+        const response = await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre_apoderado: formData.nombre_apoderado,
+            telefono_apoderado: formData.telefono_apoderado,
+            email_apoderado: formData.email_apoderado,
+            nombre_nino: formData.nombre_nino,
+            edad_nino: formData.edad_nino,
+            curso_postula: cursoPostulaFinal,
+            origen: isMultipleSiblings ? 'Boton WhatsApp (Hermanos)' : 'Boton WhatsApp (Flotante)',
+            ...trackingMeta,
+          })
+        })
+
+        if (!response.ok) throw new Error('Error enviando formulario')
+      } else {
+        console.info('[Preview SafeMode] AIChatWidget simulado localmente:', { cursoPostulaFinal })
+      }
 
       setIsSuccess(true)
       
@@ -126,7 +135,7 @@ export default function AIChatWidget() {
   }
 
   return (
-    <div className="fixed bottom-6 right-6 z-[9998] flex flex-col items-end gap-3">
+    <div className="fixed bottom-20 md:bottom-6 right-4 md:right-6 z-[9998] flex flex-col items-end gap-3">
       <AnimatePresence>
         {isOpen && (
           <motion.div

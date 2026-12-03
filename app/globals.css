@@ -34,6 +34,35 @@
   --text-fluid-h2: clamp(2rem, 1.5rem + 3vw, 4rem);
 }
 
+/* Design Tokens v3.3 — 3 Capas Semánticas (Global -> Semantic -> Component) */
+:root {
+  /* Capa 2: Tokens Semánticos (Propósito e intención 60-30-10) */
+  --surface-canvas: var(--color-waldorf-cream);
+  --surface-paper: var(--color-waldorf-paper);
+  --surface-moss: var(--color-waldorf-moss);
+  --surface-moss-deep: #0B1710;
+  --surface-moss-card: #1A2E25;
+  --ink-primary: var(--color-waldorf-text);
+  --ink-muted: var(--color-waldorf-text-light);
+  --ink-inverse: var(--color-waldorf-cream);
+  --accent-moss: var(--color-waldorf-moss);
+  --accent-sage: var(--color-waldorf-sage);
+  --accent-terracotta: var(--color-waldorf-terracotta);
+  --accent-mustard: var(--color-waldorf-mustard);
+  --accent-gold-soft: #EBBA7A;
+  --border-subtle: rgba(82, 115, 97, 0.18);
+  --border-inverse: rgba(250, 249, 246, 0.14);
+
+  /* Capa 3: Tokens de Componente */
+  --action-primary-bg: var(--color-waldorf-moss);
+  --action-primary-fg: var(--color-waldorf-cream);
+  --action-cta-bg: var(--color-waldorf-mustard);
+  --action-cta-fg: #1A2E25;
+  --radius-card: 24px;
+  --radius-pill: 9999px;
+  --space-unit: 8px;
+}
+
 @layer base {
   body {
     background-color: var(--color-waldorf-cream);
@@ -82,7 +111,7 @@
 }
 
 .earth-shadow-hover {
-  transition: all 0.4s ease;
+  transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
 }
 
 .earth-shadow-hover:hover {

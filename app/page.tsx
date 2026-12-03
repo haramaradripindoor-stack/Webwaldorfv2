@@ -19,6 +19,13 @@ const ContactSection = dynamic(() => import('@/components/ContactSection'))
 const MapSection = dynamic(() => import('@/components/MapSection'), { ssr: false })
 const InstagramSection = dynamic(() => import('@/components/InstagramSection'), { ssr: false })
 const RadicalTransparency = dynamic(() => import('@/components/RadicalTransparency'))
+const ProblemSection = dynamic(() => import('@/components/conversion/ProblemSection'))
+const TransformationSection = dynamic(() => import('@/components/conversion/TransformationSection'))
+const LivingGalleryDeck = dynamic(() => import('@/components/conversion/LivingGalleryDeck'))
+const ObjectionKillersSection = dynamic(() => import('@/components/conversion/ObjectionKillersSection'))
+const ComparisonTableSection = dynamic(() => import('@/components/conversion/ComparisonTableSection'))
+const ValueAnchorSection = dynamic(() => import('@/components/conversion/ValueAnchorSection'))
+const MobileStickyAdmisionBar = dynamic(() => import('@/components/conversion/MobileStickyAdmisionBar'))
 
 import Footer from '@/components/Footer'
 import { getMarkdownPosts } from '@/lib/markdown'
@@ -111,42 +118,52 @@ export default async function Home() {
   }
 
   return (
-      <main className="min-h-screen bg-[var(--color-waldorf-cream)] overflow-x-clip">
+      <main className="min-h-screen bg-[var(--surface-canvas)] overflow-x-clip pb-20 md:pb-0">
         <Navbar />
         
-        {/* 1. EL DESPERTAR (Inspiración y Manifiesto) */}
+        {/* 1. ABOVE THE FOLD + BARRA DE CONFIANZA */}
         <Hero data={heroData} />
+
+        {/* 2. MAGNIFYING THE PROBLEM (Desgaste escolar convencional, tono sereno) */}
+        <ProblemSection />
         <TextReveal text={textRevealData} />
+
+        {/* 3. THE TRANSFORMATION (Antes vs Después + TypeRevealBlock con fotos reales) */}
+        <TransformationSection />
         
-        {/* 2. LA EXPERIENCIA VISUAL (Mostrar el ambiente antes de la teoría) */}
+        {/* 4. EXPERIENCIA VISUAL Y GALERÍA 3D ORGÁNICA */}
+        <LivingGalleryDeck />
         <MasonryGallery data={masonryData} />
         
-        {/* 3. EL CAMINO EDUCATIVO (Qué hacemos y nuestros pilares) */}
+        {/* 5. CAMINO EDUCATIVO Y BENTO GRID (Fórmula Feature -> Beneficio -> Titular) */}
         <PedagogiaHorizontal />
         <BentoGrid />
         
-        {/* 4. EL ELEMENTO HUMANO Y EL RITMO (Maestros, Vida Comunitaria y Calendario) */}
+        {/* 6. ELEMENTO HUMANO, COMUNIDAD Y RITMO */}
         <TeamSection />
         <ComunidadSection />
         <ActividadesSection />
         
-        {/* 5. VALIDACIÓN Y FILTRO (Prueba social y autoevaluación para prospectos) */}
+        {/* 7. OBJECTION KILLERS + PRUEBA SOCIAL + TABLA COMPARATIVA */}
+        <ObjectionKillersSection />
         <ImmersiveTestimonials />
+        <ComparisonTableSection />
+
+        {/* 8. VALUE ANCHOR + PRECALIFICACIÓN ZEIGARNIK + COMUNIDAD */}
+        <ValueAnchorSection />
         <MicroSegmentador />
         <DeslizadorCompromiso />
         
-        {/* 6. EL PULSO ACTUAL (Noticias y Redes Sociales) */}
+        {/* 9. PULSO ACTUAL, FAQS ESTRATÉGICAS Y CONTACTO CON TOPOGRAFÍA */}
         <NewsSection displayNews={displayNews} />
         <InstagramSection />
-        
-        {/* 7. RESOLUCIÓN DE DUDAS Y CONVERSIÓN (El paso final hacia la admisión) */}
         <FAQSection />
         <ContactSection />
         <MapSection />
         <RadicalTransparency />
-        
 
         <Footer />
+        <MobileStickyAdmisionBar />
       </main>
 
   )

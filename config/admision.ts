@@ -35,6 +35,8 @@ export const CURSOS_DISPONIBLES = [
   '4° Básico',
   '5° Básico',
   '6° Básico',
+  '7° Básico',
+  '8° Básico',
 ] as const;
 
 export type CursoDisponible = typeof CURSOS_DISPONIBLES[number];
@@ -45,12 +47,15 @@ export const ADMISION_CONFIG = {
   activeYearNumber: activeYearNum,
   title: `Admisión ${activeYearNum}`,
   badge: `Admisión ${activeYearNum}`,
+  coursesRange: 'Jardín Infantil a 8° Básico',
+  ageRange: '3 a 14 años',
+  maxStudentsPerClass: 16,
   status: 'Abierta',
   statusDescription: `Proceso de Admisión ${activeYearNum} Abierto`,
   vacantesNotice: `El Colegio Waldorf Trekan cuenta con vacantes limitadas para la admisión ${activeYearNum}.`,
   emailSubject: `Postulación Proceso de Admisión ${activeYearNum} - Colegio Waldorf Trekan`,
   whatsappIntro: `Hola, deseo consultar por vacantes e información para la Admisión ${activeYearNum}.`,
-  systemPromptNotice: `- Admisión ${activeYearNum}: El proceso se encuentra oficialmente ABIERTO para Jardín Infantil y Enseñanza Básica. Toda respuesta y recomendación a familias debe referenciar estrictamente la Admisión ${activeYearNum}.`,
+  systemPromptNotice: `- Admisión ${activeYearNum}: El proceso se encuentra oficialmente ABIERTO para Jardín Infantil a 8° Básico. Toda respuesta y recomendación a familias debe referenciar estrictamente la Admisión ${activeYearNum}.`,
 } as const;
 
 export default ADMISION_CONFIG;
