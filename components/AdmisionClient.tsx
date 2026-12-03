@@ -11,7 +11,6 @@ import FAQSection from '@/components/FAQSection'
 import Link from 'next/link'
 import Image from 'next/image'
 import ADMISION_CONFIG from '@/config/admision'
-import { LiveProofFeed } from '@/components/motion/LiveProofFeed'
 import { trackAndPersistLead } from '@/lib/track-lead'
 import { playWarmChime } from '@/lib/haptic-audio'
 
@@ -302,27 +301,6 @@ export default function AdmisionClient() {
             <p className="text-[var(--color-waldorf-text-light)] text-xl mb-10 leading-relaxed max-w-2xl mx-auto">
               No necesitas tener todo claro para dar el primer paso. El camino empieza con una conversación sincera.
             </p>
-
-            <div className="max-w-md mx-auto mb-10 text-left">
-              <LiveProofFeed
-                variant="whatsapp-thread"
-                accentColor="#946820"
-                items={[
-                  {
-                    id: 'adm-1',
-                    sender: 'Familia Postulante',
-                    message: `Hola Ivonne, queremos conocer el colegio (${ADMISION_CONFIG.coursesRange}).`,
-                    time: '09:14',
-                  },
-                  {
-                    id: 'adm-2',
-                    sender: 'Ivonne Parada · Trekan',
-                    message: 'Bienvenidos a Parque Ivian. Coordinemos una mañana para recorrer las salas.',
-                    time: '09:16',
-                  },
-                ]}
-              />
-            </div>
 
             <AdmisionForm />
             

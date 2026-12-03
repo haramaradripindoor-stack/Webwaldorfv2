@@ -114,7 +114,7 @@ export default function AdmisionForm() {
   }
 
   return (
-    <div className="w-full max-w-2xl mx-auto mt-12 bg-[var(--color-waldorf-moss)] p-8 md:p-10 rounded-[2.5rem] border border-[var(--color-waldorf-mustard)]/20 shadow-2xl text-left">
+    <div className="w-full max-w-2xl mx-auto mt-10 bg-[var(--color-waldorf-moss)] p-8 md:p-10 rounded-[2.5rem] border border-[var(--accent-gold-soft)]/25 shadow-2xl text-left">
       <AnimatePresence mode="wait">
         <motion.div 
           key="form"
@@ -123,23 +123,23 @@ export default function AdmisionForm() {
         >
           <form onSubmit={handleWhatsAppRoute} className="space-y-6">
             <div className="text-center mb-8">
-              <span className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-[var(--color-waldorf-mustard)]/20 text-[var(--color-waldorf-mustard)] text-xs font-semibold uppercase tracking-wider mb-3">
-                🌿 Paso 1 · Primer Contacto · Admisión {ADMISION_CONFIG.activeYear}
-              </span>
-              <h3 className="text-3xl font-serif font-bold text-white mb-4">Agenda tu Visita a la Escuela</h3>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold-soft)] mb-2">
+                Admisión {ADMISION_CONFIG.activeYear}
+              </p>
+              <h3 className="text-3xl font-serif font-bold text-white mb-5">Agenda tu Visita a la Escuela</h3>
               
-              <div className="flex items-center gap-4 bg-white/10 rounded-2xl p-4 border border-white/10 text-left max-w-lg mx-auto">
+              <div className="flex items-center gap-4 bg-white/10 rounded-2xl p-4 border border-white/15 text-left max-w-lg mx-auto">
                 <img 
                   src="/assets/Coordinadora.png" 
                   alt="Ivonne Parada Aravena" 
                   width={56}
                   height={56}
-                  className="w-14 h-14 rounded-full object-cover border-2 border-[var(--color-waldorf-mustard)] shadow-md shrink-0 bg-white/10"
+                  className="w-14 h-14 rounded-full object-cover border-2 border-[var(--accent-gold-soft)] shadow-md shrink-0 bg-white/10"
                 />
                 <div>
                   <div className="text-white font-bold text-base font-serif">Ivonne Parada Aravena</div>
-                  <div className="text-[var(--color-waldorf-mustard)] text-xs font-semibold">Coordinadora General · Trekan</div>
-                  <p className="text-white/80 text-xs mt-1 leading-snug">
+                  <div className="text-[var(--accent-gold-soft)] text-xs font-semibold">Coordinadora General · Trekan</div>
+                  <p className="text-white/85 text-xs mt-1 leading-snug">
                     Te recibiré con cariño para conversar sobre tu familia y coordinar el día de tu visita a la escuela.
                   </p>
                 </div>
@@ -148,7 +148,7 @@ export default function AdmisionForm() {
 
             <div className="space-y-5">
               <div>
-                <label htmlFor="parentName" className="block text-sm font-medium text-white/90 mb-1">Tu Nombre Completo *</label>
+                <label htmlFor="parentName" className="block text-sm font-medium text-white/95 mb-1">Tu Nombre Completo *</label>
                 <input 
                   type="text" 
                   id="parentName"
@@ -156,13 +156,13 @@ export default function AdmisionForm() {
                   required 
                   value={formData.parentName}
                   onChange={handleChange}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors"
+                  className="w-full bg-white/10 border border-white/25 rounded-xl px-4 py-3 text-white placeholder-white/55 focus:outline-none focus:border-[var(--accent-gold-soft)] transition-colors"
                   placeholder="Ej: María González"
                 />
               </div>
 
               <div>
-                <label htmlFor="phone" className="block text-sm font-medium text-white/90 mb-1">Tu WhatsApp *</label>
+                <label htmlFor="phone" className="block text-sm font-medium text-white/95 mb-1">Tu WhatsApp *</label>
                 <input 
                   type="tel" 
                   id="phone"
@@ -170,20 +170,20 @@ export default function AdmisionForm() {
                   required 
                   value={formData.phone}
                   onChange={handleChange}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors"
+                  className="w-full bg-white/10 border border-white/25 rounded-xl px-4 py-3 text-white placeholder-white/55 focus:outline-none focus:border-[var(--accent-gold-soft)] transition-colors"
                   placeholder="Ej: +569 1234 5678"
                 />
               </div>
 
               <div>
-                <label htmlFor="email" className="block text-sm font-medium text-white/90 mb-1">Tu Correo Electrónico (Opcional)</label>
+                <label htmlFor="email" className="block text-sm font-medium text-white/95 mb-1">Tu Correo Electrónico (Opcional)</label>
                 <input 
                   type="email" 
                   id="email"
                   name="email"
                   value={formData.email}
                   onChange={handleChange}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors"
+                  className="w-full bg-white/10 border border-white/25 rounded-xl px-4 py-3 text-white placeholder-white/55 focus:outline-none focus:border-[var(--accent-gold-soft)] transition-colors"
                   placeholder="Ej: maria@ejemplo.cl"
                 />
               </div>
@@ -191,8 +191,8 @@ export default function AdmisionForm() {
               {/* Selector Táctil Multicurso (Regla CRO) */}
               <div className="pt-2">
                 <div className="flex items-center justify-between mb-2">
-                  <label className="block text-sm font-medium text-white/90">
-                    Cursos a Postular * <span className="text-xs text-white/60">(puedes seleccionar varios)</span>
+                  <label className="block text-sm font-medium text-white/95">
+                    Cursos a Postular * <span className="text-xs text-white/75">(puedes seleccionar varios)</span>
                   </label>
                 </div>
 
@@ -204,10 +204,10 @@ export default function AdmisionForm() {
                         key={curso}
                         type="button"
                         onClick={() => toggleCourse(curso)}
-                        className={`py-2.5 px-3 rounded-xl border transition-all text-xs font-semibold flex items-center justify-between gap-1.5 cursor-pointer text-left ${
+                        className={`py-2.5 px-3 rounded-xl border transition-colors transition-transform text-xs font-semibold flex items-center justify-between gap-1.5 cursor-pointer text-left ${
                           isSelected
-                            ? 'bg-[var(--color-waldorf-mustard)] text-[#1a2e25] border-transparent shadow-md scale-[1.02]'
-                            : 'bg-white/5 border-white/15 text-white/90 hover:bg-white/10 hover:border-white/30'
+                            ? 'bg-[var(--accent-gold-soft)] text-[var(--surface-moss-deep)] border-transparent shadow-md scale-[1.02]'
+                            : 'bg-white/10 border-white/20 text-white/95 hover:bg-white/15 hover:border-white/35'
                         }`}
                       >
                         <span className="truncate">{curso}</span>
@@ -224,17 +224,17 @@ export default function AdmisionForm() {
                       initial={{ opacity: 0, height: 0, marginTop: 0 }}
                       animate={{ opacity: 1, height: 'auto', marginTop: 10 }}
                       exit={{ opacity: 0, height: 0, marginTop: 0 }}
-                      className="bg-[var(--color-waldorf-mustard)]/15 border border-[var(--color-waldorf-mustard)]/40 rounded-xl p-3 flex items-center gap-2.5 text-xs text-[var(--color-waldorf-mustard)] font-semibold"
+                      className="bg-[var(--accent-gold-soft)]/15 border border-[var(--accent-gold-soft)]/40 rounded-xl p-3 flex items-center gap-2.5 text-xs text-[var(--accent-gold-soft)] font-semibold"
                     >
                       <Sparkles size={16} className="shrink-0" />
-                      <span>✨ Modo Hermanos Activo: Postulación familiar conjunta ({selectedCourses.length} cursos seleccionados).</span>
+                      <span>Modo Hermanos Activo: Postulación familiar conjunta ({selectedCourses.length} cursos seleccionados).</span>
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
 
               <div>
-                <label htmlFor="childrenNamesAges" className="block text-sm font-medium text-white/90 mb-1">
+                <label htmlFor="childrenNamesAges" className="block text-sm font-medium text-white/95 mb-1">
                   {isHermanoMode ? 'Nombres y edades de tus hijos/as *' : 'Nombre y edad de tu hijo/a *'}
                 </label>
                 <input 
@@ -244,29 +244,29 @@ export default function AdmisionForm() {
                   required
                   value={formData.childrenNamesAges}
                   onChange={handleChange}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors"
+                  className="w-full bg-white/10 border border-white/25 rounded-xl px-4 py-3 text-white placeholder-white/55 focus:outline-none focus:border-[var(--accent-gold-soft)] transition-colors"
                   placeholder={isHermanoMode ? "Ej: Sofía (4 años) y Mateo (7 años)" : "Ej: Sofía (4 años)"}
                 />
               </div>
 
               <div>
-                <label htmlFor="message" className="block text-sm font-medium text-white/90 mb-1">Mensaje o consulta breve (Opcional)</label>
+                <label htmlFor="message" className="block text-sm font-medium text-white/95 mb-1">Mensaje o consulta breve (Opcional)</label>
                 <textarea 
                   id="message"
                   name="message"
                   rows={2}
                   value={formData.message}
                   onChange={handleChange}
-                  className="w-full bg-white/10 border border-white/20 rounded-xl px-4 py-3 text-white placeholder-white/30 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors resize-none"
+                  className="w-full bg-white/10 border border-white/25 rounded-xl px-4 py-3 text-white placeholder-white/55 focus:outline-none focus:border-[var(--accent-gold-soft)] transition-colors resize-none"
                   placeholder="¿Hay algo más que debamos saber?"
                 />
               </div>
             </div>
 
             {/* Selector de Días Integrado */}
-            <div className="bg-black/20 p-6 rounded-2xl border border-white/10 mt-8 mb-6">
+            <div className="bg-black/20 p-6 rounded-2xl border border-white/15 mt-8 mb-6">
               <h3 className="text-lg font-bold mb-4 flex items-center gap-3 text-white">
-                <CalendarClock className="text-[var(--color-waldorf-mustard)]" />
+                <CalendarClock className="text-[var(--accent-gold-soft)]" />
                 Día preferido para la visita
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
@@ -275,10 +275,10 @@ export default function AdmisionForm() {
                     key={dia} 
                     type="button"
                     onClick={() => setSelectedDay(dia)}
-                    className={`py-3 px-2 md:px-4 rounded-xl border transition-colors text-sm font-medium cursor-pointer ${selectedDay === dia ? 'bg-[var(--color-waldorf-mustard)] text-[#1a2e25] border-transparent scale-105 shadow-lg font-bold' : 'bg-white/5 border-white/10 hover:bg-white/20 hover:border-white/30 text-white'}`}
+                    className={`py-3 px-2 md:px-4 rounded-xl border transition-colors text-sm font-medium cursor-pointer ${selectedDay === dia ? 'bg-[var(--accent-gold-soft)] text-[var(--surface-moss-deep)] border-transparent scale-105 shadow-lg font-bold' : 'bg-white/10 border-white/15 hover:bg-white/20 hover:border-white/30 text-white'}`}
                   >
                     {dia} <br/>
-                    <span className={`text-xs ${selectedDay === dia ? 'opacity-90' : 'opacity-60'}`}>Mañana</span>
+                    <span className={`text-xs ${selectedDay === dia ? 'opacity-90' : 'opacity-80'}`}>Mañana</span>
                   </button>
                 ))}
               </div>
@@ -287,12 +287,12 @@ export default function AdmisionForm() {
             <button 
               type="submit" 
               disabled={isSubmitting}
-              className={`w-full text-[#1a2e25] py-4.5 rounded-2xl font-bold transition-all duration-300 flex items-center justify-center gap-2 mt-8 mb-4 text-lg shadow-[0_0_20px_rgba(224,169,109,0.2)] hover:shadow-[0_0_30px_rgba(224,169,109,0.4)] active:scale-[0.98] cursor-pointer ${
-                isSubmitting ? 'bg-[#e6a55e]/70 cursor-not-allowed' : 'bg-[var(--color-waldorf-mustard)] hover:bg-[#e6a55e]'
+              className={`w-full text-[var(--surface-moss-deep)] py-4.5 rounded-2xl font-bold transition-colors transition-shadow duration-300 flex items-center justify-center gap-2 mt-8 mb-4 text-lg shadow-[0_0_20px_rgba(235,186,122,0.2)] hover:shadow-[0_0_30px_rgba(235,186,122,0.4)] active:scale-[0.98] cursor-pointer ${
+                isSubmitting ? 'bg-[var(--accent-gold-soft)]/70 cursor-not-allowed' : 'bg-[var(--accent-gold-soft)] hover:bg-[#f2cb96]'
               }`}
             >
               <Send size={20} className={isSubmitting ? "animate-pulse" : ""} />
-              {isSubmitting ? 'Conectando...' : 'Coordinar Visita por WhatsApp con Ivonne 🌿'}
+              {isSubmitting ? 'Conectando...' : 'Coordinar Visita por WhatsApp con Ivonne'}
             </button>
           </form>
         </motion.div>
