@@ -99,6 +99,7 @@ export function trackLeadConversion(payload: LeadTrackingPayload): TrackingMetad
           event_label: payload.content_name,
           currency: payload.currency || 'CLP',
           value: payload.value ?? 0,
+          transport_type: 'beacon',
         });
       }
     }

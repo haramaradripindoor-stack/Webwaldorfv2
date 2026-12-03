@@ -63,7 +63,14 @@ export default function AdmisionForm() {
         const utmContent = params.get('utm_content');
         const utmCampaign = params.get('utm_campaign');
         if (utmSource || utmContent || utmCampaign) {
-          leadOrigen = `IG Story: ${utmContent || utmSource} (${utmCampaign || 'admision'})`;
+          const src = (utmSource || '').toLowerCase();
+          if (src.includes('google')) {
+            leadOrigen = `Google Ads: ${utmCampaign || utmContent || 'search'}`;
+          } else if (src.includes('ig') || src.includes('instagram') || utmContent) {
+            leadOrigen = `IG Story: ${utmContent || utmSource} (${utmCampaign || 'admision'})`;
+          } else {
+            leadOrigen = `UTM ${utmSource || 'web'}: ${utmContent || utmCampaign || 'admision'}`;
+          }
         }
       }
 

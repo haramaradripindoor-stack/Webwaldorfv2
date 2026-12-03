@@ -197,9 +197,9 @@ export default function RootLayout({
     ]
   }
 
-  // ID de Google Tag Manager extraído de las capturas
+  // ID de Google Tag Manager y GA4 (GTM envía page_view; gtag directo asegura generate_lead vía beacon)
   const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || 'GTM-NWT7GVSD'
-  const GA_ID = process.env.NEXT_PUBLIC_GA_ID
+  const GA_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-WNCT5SCLQ9'
   const META_PIXEL_ID = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID
 
   return (
@@ -245,7 +245,7 @@ export default function RootLayout({
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${GA_ID}');
+                gtag('config', '${GA_ID}', { send_page_view: false });
               `}
             </Script>
           </>
