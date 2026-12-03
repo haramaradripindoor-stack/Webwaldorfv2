@@ -11,6 +11,9 @@ import FAQSection from '@/components/FAQSection'
 import Link from 'next/link'
 import Image from 'next/image'
 import ADMISION_CONFIG from '@/config/admision'
+import { LiveProofFeed } from '@/components/motion/LiveProofFeed'
+import { trackAndPersistLead } from '@/lib/track-lead'
+import { playWarmChime } from '@/lib/haptic-audio'
 
 export default function AdmisionClient() {
   const heroRef = useRef<HTMLDivElement>(null)
@@ -77,11 +80,26 @@ export default function AdmisionClient() {
               initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.8, delay: 0.6 }}
               className="flex flex-col sm:flex-row gap-6 justify-center items-center mb-20"
             >
-              <a href="https://wa.me/56967765106?text=Hola%2C%20me%20gustar%C3%ADa%20agendar%20una%20visita%20al%20Colegio%20Waldorf%20Trekan%20para%20conocer%20el%20proyecto%20educativo.%20%F0%9F%8C%BF" target="_blank" rel="noopener noreferrer" className="group relative overflow-hidden bg-[var(--color-waldorf-moss)] text-white px-10 py-5 rounded-full font-bold text-lg hover:shadow-2xl transition-all duration-300 flex items-center gap-3">
+              <button
+                type="button"
+                onClick={async () => {
+                  playWarmChime(587)
+                  await trackAndPersistLead({
+                    curso_postula: `Visita Pedagógica (${ADMISION_CONFIG.title})`,
+                    origen: 'AdmisionClient: Hero CTA',
+                  })
+                  window.open(
+                    'https://wa.me/56967765106?text=Hola%2C%20me%20gustar%C3%ADa%20agendar%20una%20visita%20al%20Colegio%20Waldorf%20Trekan%20para%20conocer%20el%20proyecto%20educativo.%20%F0%9F%8C%BF',
+                    '_blank',
+                    'noopener,noreferrer'
+                  )
+                }}
+                className="group relative overflow-hidden bg-[var(--action-primary-bg)] text-[var(--action-primary-fg)] px-10 py-5 min-h-[52px] rounded-full font-bold text-lg hover:shadow-2xl transition-transform transition-shadow duration-300 flex items-center gap-3 cursor-pointer"
+              >
                 <span className="relative z-10">Agendar visita al colegio</span>
                 <ArrowRight className="relative z-10 group-hover:translate-x-1 transition-transform" />
                 <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform duration-500 rounded-full" />
-              </a>
+              </button>
               <a href="#proceso" className="text-white/90 hover:text-[var(--color-waldorf-mustard)] font-bold text-lg transition-colors underline-offset-4 hover:underline">
                 Ver proceso de admisión
               </a>
@@ -142,7 +160,7 @@ export default function AdmisionClient() {
         </section>
 
         {/* VALORES Y ARANCELES */}
-        <section className="py-32 px-6 max-w-6xl mx-auto">
+        <section id="valores" className="py-32 px-6 max-w-6xl mx-auto">
           <div className="mb-16 text-center">
             <span className="font-serif italic text-[var(--color-waldorf-terracotta)] text-xl mb-4 block">Transparencia</span>
             <h2 className="text-5xl font-bold font-serif text-[var(--color-waldorf-moss)] mb-6">Valores {ADMISION_CONFIG.activeYear}</h2>
@@ -214,22 +232,13 @@ export default function AdmisionClient() {
                 <Sprout size={28} className="text-[var(--color-waldorf-mustard)]" />
               </div>
               <div>
-                <h3 className="font-serif font-bold text-2xl text-[var(--color-waldorf-moss)] mb-4">Economía Fraterna y Aranceles Diferenciados</h3>
+                <h3 className="font-serif font-bold text-2xl text-[var(--color-waldorf-moss)] mb-4">Fondo Comunitario y Aporte Solidario</h3>
                 <p className="text-[var(--color-waldorf-text-light)] text-lg leading-relaxed mb-4">
-                  En coherencia con la visión antroposófica de la <em>Trimembración Social</em> propuesta por Rudolf Steiner, comprendemos que el ámbito económico de nuestra comunidad debe regirse por el <strong>Principio de Fraternidad</strong> (producir y sostener para las necesidades del otro, trascendiendo el mero interés transaccional).
+                  En coherencia con una comunidad escolar fraterna, las familias pueden sumar de forma voluntaria el Aporte Solidario mensual ($33.000 sugeridos) para nutrir el fondo interno de becas que sostiene a nuestra propia comunidad.
                 </p>
                 <p className="text-[var(--color-waldorf-text-light)] text-lg leading-relaxed mb-6">
-                  Bajo este paradigma experto de innovación social, la educación no opera como un bien de consumo mercantil. Por ello, si una familia posee un compromiso genuino y participativo con el desarrollo de su hijo a través de la pedagogía Waldorf, es posible llevar a cabo un proceso de evaluación para establecer <strong>aranceles diferenciados</strong>. Apelamos a la corresponsabilidad y al aporte consciente de cada familia para nutrir el organismo vivo que es nuestra escuela.
+                  De este modo, cada familia conoce desde el inicio los valores de matrícula, escolaridad y materiales con total claridad y transparencia.
                 </p>
-                <Link 
-                  href="/noticias/2026-08-10-aranceles-diferenciados-economia-fraterna-waldorf"
-                  className="inline-flex items-center gap-2 font-bold text-[var(--color-waldorf-terracotta)] hover:text-[#d96b52] transition-colors"
-                >
-                  <span>Profundizar en nuestra postura ética y financiera</span>
-                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
-                  </svg>
-                </Link>
               </div>
             </div>
           </motion.div>
@@ -290,10 +299,31 @@ export default function AdmisionClient() {
         <section className="bg-[#FAF8F5] py-32 px-6 text-center">
           <div className="max-w-4xl mx-auto">
             <h2 className="text-5xl font-serif font-bold text-[var(--color-waldorf-moss)] mb-6">Ven a conocernos</h2>
-            <p className="text-[var(--color-waldorf-text-light)] text-xl mb-12 leading-relaxed max-w-2xl mx-auto">
+            <p className="text-[var(--color-waldorf-text-light)] text-xl mb-10 leading-relaxed max-w-2xl mx-auto">
               No necesitas tener todo claro para dar el primer paso. El camino empieza con una conversación sincera.
             </p>
-            
+
+            <div className="max-w-md mx-auto mb-10 text-left">
+              <LiveProofFeed
+                variant="whatsapp-thread"
+                accentColor="#946820"
+                items={[
+                  {
+                    id: 'adm-1',
+                    sender: 'Familia Postulante',
+                    message: `Hola Ivonne, queremos conocer el colegio (${ADMISION_CONFIG.coursesRange}).`,
+                    time: '09:14',
+                  },
+                  {
+                    id: 'adm-2',
+                    sender: 'Ivonne Parada · Trekan',
+                    message: 'Bienvenidos a Parque Ivian. Coordinemos una mañana para recorrer las salas.',
+                    time: '09:16',
+                  },
+                ]}
+              />
+            </div>
+
             <AdmisionForm />
             
           </div>

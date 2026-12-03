@@ -44,46 +44,57 @@ export default function AdmisionForm() {
     
     const serializedCourses = selectedCourses.join(', ')
 
-    // Disparar Eventos de Conversión Meta Pixel (deduplicado) y DataLayer/GA4
-    const trackingMeta = trackLeadConversion({
-      content_name: serializedCourses,
-      content_category: 'Admisión ' + ADMISION_CONFIG.activeYear,
-      currency: 'CLP',
-      value: 0,
-      cursos: serializedCourses,
-      modo_hermanos: isHermanoMode,
-    });
+    const isLocalPreview =
+      typeof window !== 'undefined' &&
+      (window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1');
 
-    // 1. Guardar silenciosamente el lead en Supabase CRM antes del redirect
-    try {
-      let leadOrigen = 'Formulario Web';
-      if (typeof window !== 'undefined' && window.location.search) {
-        const params = new URLSearchParams(window.location.search);
-        const utmSource = params.get('utm_source');
-        const utmContent = params.get('utm_content');
-        const utmCampaign = params.get('utm_campaign');
-        if (utmSource || utmContent || utmCampaign) {
-          leadOrigen = `IG Story: ${utmContent || utmSource} (${utmCampaign || 'admision'})`;
-        }
-      }
-
-      await fetch('/api/leads', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          nombre_apoderado: formData.parentName,
-          telefono_apoderado: formData.phone || 'Vía WhatsApp (Pendiente)', 
-          email_apoderado: formData.email || 'Pendiente',
-          nombre_nino: formData.childrenNamesAges || (isHermanoMode ? 'Hermanos' : 'Postulante'),
-          edad_nino: formData.childrenNamesAges,
-          curso_postula: `${serializedCourses} | Visita: ${selectedDay || 'Cualquier día'}${formData.message ? ` | Notas: ${formData.message}` : ''}`,
-          origen: leadOrigen,
-          ...trackingMeta,
-        })
+    if (isLocalPreview) {
+      console.info('[Preview SafeMode] AdmisionForm simulado localmente:', {
+        serializedCourses,
+        selectedDay,
       });
-    } catch (error) {
-      console.error('Error saving lead to CRM', error);
-      // Si falla, continuamos igual al WhatsApp para no bloquear al apoderado
+    } else {
+      // Disparar Eventos de Conversión Meta Pixel (deduplicado) y DataLayer/GA4
+      const trackingMeta = trackLeadConversion({
+        content_name: serializedCourses,
+        content_category: 'Admisión ' + ADMISION_CONFIG.activeYear,
+        currency: 'CLP',
+        value: 0,
+        cursos: serializedCourses,
+        modo_hermanos: isHermanoMode,
+      });
+
+      // 1. Guardar silenciosamente el lead en Supabase CRM antes del redirect
+      try {
+        let leadOrigen = 'Formulario Web';
+        if (typeof window !== 'undefined' && window.location.search) {
+          const params = new URLSearchParams(window.location.search);
+          const utmSource = params.get('utm_source');
+          const utmContent = params.get('utm_content');
+          const utmCampaign = params.get('utm_campaign');
+          if (utmSource || utmContent || utmCampaign) {
+            leadOrigen = `IG Story: ${utmContent || utmSource} (${utmCampaign || 'admision'})`;
+          }
+        }
+
+        await fetch('/api/leads', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nombre_apoderado: formData.parentName,
+            telefono_apoderado: formData.phone || 'Vía WhatsApp (Pendiente)', 
+            email_apoderado: formData.email || 'Pendiente',
+            nombre_nino: formData.childrenNamesAges || (isHermanoMode ? 'Hermanos' : 'Postulante'),
+            edad_nino: formData.childrenNamesAges,
+            curso_postula: `${serializedCourses} | Visita: ${selectedDay || 'Cualquier día'}${formData.message ? ` | Notas: ${formData.message}` : ''}`,
+            origen: leadOrigen,
+            ...trackingMeta,
+          })
+        });
+      } catch (error) {
+        console.error('Error saving lead to CRM', error);
+        // Si falla, continuamos igual al WhatsApp para no bloquear al apoderado
+      }
     }
 
     // 2. Redirigir a WhatsApp con texto adaptado

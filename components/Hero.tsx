@@ -48,7 +48,7 @@ export default function Hero({ data }: { data?: any }) {
   const titleWords: string[] = (title || "").toString().split(" ")
 
   return (
-    <section ref={containerRef} id="inicio" className="relative min-h-[100svh] min-h-screen flex items-center justify-center pt-28 md:pt-32 pb-20 md:pb-24 px-6 md:px-12 overflow-hidden bg-[#0B1710]">
+    <section ref={containerRef} id="inicio" className="relative min-h-[100svh] flex items-center justify-center pt-24 md:pt-24 pb-24 md:pb-16 px-6 md:px-12 overflow-hidden bg-[#0B1710]">
       
       {/* Cinematic 4K Video Background with Parallax */}
       <motion.div style={{ y: yBg, scale: scaleBg }} className="absolute inset-0 w-full h-[120%] -top-[10%] z-0 overflow-hidden">
@@ -98,30 +98,30 @@ export default function Hero({ data }: { data?: any }) {
 
       </motion.div>
 
-      <div className="max-w-7xl mx-auto w-full relative z-10 flex flex-col items-center text-center mt-6 sm:mt-12">
+      <div className="max-w-7xl mx-auto w-full relative z-10 flex flex-col items-center text-center mt-4 sm:mt-6">
         <motion.div
           style={{ y: yText, opacity: opacityText }}
           className="flex flex-col items-center w-full"
         >
           <motion.div 
-            className="inline-flex items-center gap-2 px-4 py-1.5 sm:px-5 sm:py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[var(--color-waldorf-cream)] text-[11px] sm:text-xs font-semibold tracking-widest uppercase mb-6 sm:mb-12 shadow-2xl"
+            className="inline-flex items-center gap-2 px-4 py-1.5 sm:px-5 sm:py-2 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[var(--color-waldorf-cream)] text-[11px] sm:text-xs font-semibold tracking-widest uppercase mb-5 sm:mb-8 shadow-2xl"
             initial={{ opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
           >
-            <Leaf size={14} className="text-[var(--color-waldorf-mustard)]" />
+            <Leaf size={14} className="text-[var(--accent-gold-soft)]" />
             Puerto Varas, Chile
           </motion.div>
 
           <h1 
             aria-label={title}
-            className="font-bold tracking-tighter mb-4 sm:mb-8 leading-[1.1] font-serif text-white drop-shadow-2xl flex flex-wrap justify-center gap-x-2.5 sm:gap-x-4 md:gap-x-8 max-w-5xl" 
+            className="font-bold tracking-tighter mb-4 sm:mb-6 leading-[1.06] font-serif text-white drop-shadow-2xl flex flex-wrap justify-center gap-x-2.5 sm:gap-x-4 md:gap-x-6 max-w-5xl" 
             style={{ fontSize: 'var(--text-fluid-hero)' }}
           >
             {titleWords.map((word, idx) => (
               <motion.span
                 key={idx}
-                className={`relative inline-block ${word.toLowerCase() === 'voluntad' ? 'text-[var(--color-waldorf-mustard)]' : 'text-transparent bg-clip-text bg-gradient-to-b from-white to-white/70'}`}
+                className={`relative inline-block ${word.toLowerCase() === 'voluntad' ? 'text-[var(--accent-gold-soft)]' : 'text-[var(--ink-inverse)]'}`}
                 initial={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }}
                 animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }}
                 transition={{ duration: 1.2, delay: idx * 0.15 + 0.2, ease: [0.16, 1, 0.3, 1] }}
@@ -143,7 +143,7 @@ export default function Hero({ data }: { data?: any }) {
           </h1>
 
           <motion.p 
-            className="text-base sm:text-lg md:text-2xl text-[var(--color-waldorf-cream)]/85 font-medium max-w-2xl mx-auto mb-8 sm:mb-14 font-sans drop-shadow-md px-4 leading-relaxed"
+            className="text-base sm:text-lg md:text-xl text-[var(--color-waldorf-cream)]/90 font-medium max-w-2xl mx-auto mb-6 sm:mb-8 font-sans drop-shadow-md px-4 leading-relaxed"
             initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 0.3 }}
@@ -158,34 +158,53 @@ export default function Hero({ data }: { data?: any }) {
             transition={{ duration: 1, delay: 1.5, ease: [0.16, 1, 0.3, 1] }}
           >
             <MagneticButton magneticStrength={0.4}>
-              <a href="#admision" className="w-full sm:w-auto px-8 py-4 sm:px-10 sm:py-5 min-h-[50px] rounded-full bg-[var(--color-waldorf-mustard)] text-[#1a2e25] font-bold text-sm tracking-wide shadow-[0_0_50px_rgba(224,169,109,0.3)] hover:shadow-[0_0_80px_rgba(224,169,109,0.5)] transition-all duration-500 flex items-center justify-center gap-3 group">
-                Admisión {ADMISION_CONFIG.activeYear} • Conocer Cupos
+              <a href="#admision" className="w-full sm:w-auto px-8 py-4 sm:px-10 sm:py-4 min-h-[48px] rounded-full bg-[var(--action-cta-bg)] text-[var(--action-cta-fg)] font-bold text-sm tracking-wide shadow-[0_0_50px_rgba(224,169,109,0.3)] hover:shadow-[0_0_80px_rgba(224,169,109,0.5)] transition-transform transition-shadow duration-500 flex items-center justify-center gap-3 group">
+                {ADMISION_CONFIG.title} • Conocer Cupos
                 <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform duration-500" />
               </a>
             </MagneticButton>
+          </motion.div>
+
+          {/* Barra de Confianza Inmediata (Bloque 1 Budarina) */}
+          <motion.div
+            initial={{ opacity: 0, y: 16 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.9, delay: 1.65, ease: [0.16, 1, 0.3, 1] }}
+            className="mt-7 sm:mt-8 mb-6 md:mb-12 pt-4 px-5 py-3.5 rounded-2xl bg-[#0B1710]/70 backdrop-blur-md border border-white/15 w-full max-w-4xl grid grid-cols-2 md:grid-cols-4 gap-4 text-center"
+          >
+            <div>
+              <span className="block text-sm font-bold text-[var(--accent-gold-soft)]">{ADMISION_CONFIG.coursesRange}</span>
+              <span className="block text-xs text-white/75 mt-0.5">{ADMISION_CONFIG.ageRange}</span>
+            </div>
+            <div>
+              <span className="block text-sm font-bold text-[var(--accent-gold-soft)]">Máx. {ADMISION_CONFIG.maxStudentsPerClass} por sala</span>
+              <span className="block text-xs text-white/75 mt-0.5">Acompañamiento cercano</span>
+            </div>
+            <div>
+              <span className="block text-sm font-bold text-[var(--accent-gold-soft)]">Validación Mineduc</span>
+              <span className="block text-xs text-white/75 mt-0.5">Exámenes Libres oficiales</span>
+            </div>
+            <div>
+              <span className="block text-sm font-bold text-[var(--accent-gold-soft)]">0% pantallas</span>
+              <span className="block text-xs text-white/75 mt-0.5">Primeros dos septenios</span>
+            </div>
           </motion.div>
         </motion.div>
       </div>
       
       {/* Scroll Indicator — aparece solo después del splash */}
       <motion.div
-        className="hidden md:flex absolute bottom-6 left-1/2 -translate-x-1/2 flex-col items-center gap-2 z-10 cursor-pointer pointer-events-auto"
+        className="hidden md:flex absolute bottom-3 left-1/2 -translate-x-1/2 flex-col items-center gap-1.5 z-10 cursor-pointer pointer-events-auto"
         initial={{ opacity: 0, y: 10 }}
         animate={showScroll ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
         transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
         onClick={() => window.scrollBy({ top: window.innerHeight * 0.9, behavior: 'smooth' })}
       >
         <span className="text-[10px] uppercase tracking-[0.4em] font-mono text-white/85">Descubrir</span>
-        {/* Línea que respira — como latido orgánico */}
         <motion.div
-          animate={{ scaleY: [1, 1.4, 1], opacity: [0.4, 0.9, 0.4] }}
+          animate={{ scaleY: [1, 1.3, 1], opacity: [0.4, 0.9, 0.4] }}
           transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}
-          className="w-[1px] h-14 bg-gradient-to-b from-white/60 to-transparent origin-top"
-        />
-        <motion.div
-          animate={{ y: [0, 6, 0], opacity: [0.6, 1, 0.6] }}
-          transition={{ repeat: Infinity, duration: 1.6, ease: 'easeInOut' }}
-          className="w-1.5 h-1.5 rounded-full bg-[var(--color-waldorf-mustard)]"
+          className="w-[1px] h-6 bg-gradient-to-b from-white/60 to-transparent origin-top"
         />
       </motion.div>
     </section>
