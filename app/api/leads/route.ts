@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
-import { createHash } from 'crypto';
+import { createHash, randomUUID } from 'crypto';
 import ADMISION_CONFIG from '@/config/admision';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
@@ -48,6 +48,22 @@ async function fireMetaCAPI(payload: {
     return;
   }
 
+  // Evitar contaminar el dataset de producción desde previews (*.vercel.app) o localhost
+  const sourceUrl = payload.eventSourceUrl || 'https://www.colegiowaldorftrekan.cl/admision';
+  try {
+    const sourceHost = new URL(sourceUrl).hostname;
+    const isNonProdHost =
+      sourceHost === 'localhost' ||
+      sourceHost === '127.0.0.1' ||
+      sourceHost.endsWith('.vercel.app');
+    if (isNonProdHost && !process.env.META_TEST_EVENT_CODE) {
+      console.info(`[CAPI] Host no productivo (${sourceHost}) sin META_TEST_EVENT_CODE. Saltando CAPI.`);
+      return;
+    }
+  } catch {
+    // URL inválida: seguimos con fallback oficial
+  }
+
   // SHA-256 hash requerido por Meta para PII
   const hash = (value?: string) =>
     value ? createHash('sha256').update(value.trim().toLowerCase()).digest('hex') : undefined;
@@ -67,12 +83,10 @@ async function fireMetaCAPI(payload: {
     event_name: 'Lead',
     event_time: Math.floor(Date.now() / 1000),
     action_source: 'website',
-    event_source_url: payload.eventSourceUrl || 'https://www.colegiowaldorftrekan.cl/admision',
+    event_source_url: sourceUrl,
+    event_id: payload.eventId || randomUUID(),
     user_data: userData,
   };
-  if (payload.eventId) {
-    eventEntry.event_id = payload.eventId;
-  }
 
   const eventPayload: Record<string, unknown> = {
     data: [eventEntry],
@@ -141,19 +155,21 @@ export async function POST(req: Request) {
     if (dbError) throw dbError;
 
     // 2. Meta Conversions API (CAPI) — Server-Side Lead Event
-    // Se dispara DESPUÉS de guardar en Supabase, garantizando tracking
-    // con deduplicación (event_id) y cookies fbp/fbc.
+    // Se espera con await antes de responder para que Vercel serverless no aborte la petición,
+    // garantizando deduplicación (event_id) y cookies fbp/fbc.
     const cookieHeader = req.headers.get('cookie');
-    fireMetaCAPI({
+    await fireMetaCAPI({
       email: email_apoderado !== 'Pendiente' ? email_apoderado : undefined,
       phone: telefono_apoderado !== 'Vía WhatsApp (Pendiente)' ? telefono_apoderado : undefined,
       clientIp: req.headers.get('x-forwarded-for')?.split(',')[0] || undefined,
       userAgent: req.headers.get('user-agent') || undefined,
-      eventId: typeof data.event_id === 'string' ? data.event_id : undefined,
+      eventId: typeof data.event_id === 'string' && data.event_id.trim() ? data.event_id.trim() : undefined,
       fbp: typeof data.fbp === 'string' ? data.fbp : readCookieFromHeader(cookieHeader, '_fbp'),
       fbc: typeof data.fbc === 'string' ? data.fbc : readCookieFromHeader(cookieHeader, '_fbc'),
       eventSourceUrl: typeof data.event_source_url === 'string' ? data.event_source_url : undefined,
-    }).catch(() => {}); // Fire-and-forget: no bloqueamos la respuesta al cliente
+    }).catch((err) => {
+      console.error('[CAPI] Fallo no bloqueante al enviar Lead a Meta:', err);
+    });
 
     // 3. Enviar Alerta por Email a Ivonne usando Resend
     let htmlContent = '';

@@ -185,8 +185,10 @@ export async function auditTrekanMetaAds(env = loadLocalEnv(), options = {}) {
   };
 }
 
+import { inspectGoogleMcpConfig } from './trekan_google_mcp.mjs';
+
 /**
- * Checks Pixel / CAPI configuration health and queries pixel metadata when token supports it.
+ * Checks Pixel / CAPI / GA4 / Google Ads MCP configuration health and queries Meta pixel metadata when token supports it.
  */
 export async function checkTrekanPixelHealth(env = loadLocalEnv()) {
   const pixelId = env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID || DEFAULT_PIXEL_ID;
@@ -199,6 +201,7 @@ export async function checkTrekanPixelHealth(env = loadLocalEnv()) {
     capi_token_configured: capiTokenSet,
     management_token_configured: Boolean(mgmtToken),
     pixel_api_check: null,
+    google: inspectGoogleMcpConfig(env),
   };
 
   if (mgmtToken) {

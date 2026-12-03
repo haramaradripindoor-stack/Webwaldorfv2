@@ -1,10 +1,14 @@
 #!/usr/bin/env node
 /**
  * Trekan Paid Media MCP Server (stdio JSON-RPC 2.0)
- * Exposes read-only audit & funnel telemetry tools for Colegio Waldorf Trekan:
- *   - trekan_audit_campaigns
- *   - trekan_funnel_metrics
- *   - trekan_pixel_health
+ * Exposes audit & funnel telemetry tools for Colegio Waldorf Trekan:
+ *   - trekan_audit_campaigns (Meta Ads)
+ *   - trekan_funnel_metrics (Supabase CRM)
+ *   - trekan_pixel_health (Pixel + CAPI + GTM + GA4 + Google Ads readiness)
+ *   - trekan_ga4_report (GA4 Data API)
+ *   - trekan_ga4_key_events (GA4 Admin API Key Events)
+ *   - trekan_google_ads_campaigns (Google Ads GAQL)
+ *   - trekan_google_ads_keywords (Google Ads Search Keywords)
  */
 
 import readline from 'node:readline';
@@ -14,10 +18,16 @@ import {
   fetchTrekanFunnelMetrics,
   checkTrekanPixelHealth,
 } from './lib/trekan_paid_media_core.mjs';
+import {
+  fetchTrekanGa4Report,
+  fetchTrekanGa4KeyEvents,
+  auditTrekanGoogleAds,
+  fetchTrekanGoogleAdsKeywords,
+} from './lib/trekan_google_mcp.mjs';
 
 const SERVER_INFO = {
   name: 'trekan-paid-media-mcp',
-  version: '1.0.0',
+  version: '1.1.0',
 };
 
 const TOOLS = [
@@ -42,10 +52,56 @@ const TOOLS = [
   },
   {
     name: 'trekan_pixel_health',
-    description: 'Verifica la salud del Pixel de Meta, CAPI, GTM y disponibilidad del token de gestión en .env.local.',
+    description: 'Verifica la salud del Pixel de Meta, CAPI, GTM, GA4 y Google Ads (tokens y configuración en .env.local).',
     inputSchema: {
       type: 'object',
       properties: {},
+    },
+  },
+  {
+    name: 'trekan_ga4_report',
+    description: 'Consulta GA4 Data API para Trekan: sesiones, usuarios activos, fuentes/medios, eventos clave (generate_lead) y páginas principales.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        start_date: { type: 'string', description: 'Fecha inicio GA4 (ej. 30daysAgo, 7daysAgo, YYYY-MM-DD). Default: 30daysAgo' },
+        end_date: { type: 'string', description: 'Fecha fin GA4 (ej. today, yesterday, YYYY-MM-DD). Default: today' },
+        property_id: { type: 'string', description: 'GA4 numeric Property ID (opcional si GA4_PROPERTY_ID está en .env.local).' },
+      },
+    },
+  },
+  {
+    name: 'trekan_ga4_key_events',
+    description: 'Lista Eventos Clave en GA4 Admin API y verifica si generate_lead está activo (opcionalmente puede crearlo si ensure_generate_lead=true).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        property_id: { type: 'string', description: 'GA4 numeric Property ID (opcional si GA4_PROPERTY_ID está en .env.local).' },
+        ensure_generate_lead: { type: 'boolean', description: 'Si true, crea generate_lead como Evento Clave si falta. Default: false' },
+      },
+    },
+  },
+  {
+    name: 'trekan_google_ads_campaigns',
+    description: 'Audita campañas de Google Ads (impresiones, clics, CTR, CPC, gasto CLP, conversiones y CPA) vía GAQL.',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        date_range: { type: 'string', description: 'Rango GAQL (TODAY, YESTERDAY, LAST_7_DAYS, LAST_14_DAYS, LAST_30_DAYS, THIS_MONTH). Default: LAST_30_DAYS' },
+        customer_id: { type: 'string', description: 'Google Ads Customer ID (opcional si GOOGLE_ADS_CUSTOMER_ID está en .env.local).' },
+        max_cpa_clp: { type: 'number', description: 'Umbral máximo CPA en CLP para alertas. Default: 8000' },
+      },
+    },
+  },
+  {
+    name: 'trekan_google_ads_keywords',
+    description: 'Consulta palabras clave de Google Ads Search (match type, Quality Score, clics, CTR, gasto y conversiones).',
+    inputSchema: {
+      type: 'object',
+      properties: {
+        date_range: { type: 'string', description: 'Rango GAQL (LAST_7_DAYS, LAST_14_DAYS, LAST_30_DAYS, THIS_MONTH). Default: LAST_30_DAYS' },
+        customer_id: { type: 'string', description: 'Google Ads Customer ID (opcional si GOOGLE_ADS_CUSTOMER_ID está en .env.local).' },
+      },
     },
   },
 ];
@@ -62,6 +118,28 @@ async function callTool(name, args = {}) {
       return await fetchTrekanFunnelMetrics(env);
     case 'trekan_pixel_health':
       return await checkTrekanPixelHealth(env);
+    case 'trekan_ga4_report':
+      return await fetchTrekanGa4Report(env, {
+        startDate: args.start_date,
+        endDate: args.end_date,
+        propertyId: args.property_id,
+      });
+    case 'trekan_ga4_key_events':
+      return await fetchTrekanGa4KeyEvents(env, {
+        propertyId: args.property_id,
+        ensureGenerateLead: args.ensure_generate_lead,
+      });
+    case 'trekan_google_ads_campaigns':
+      return await auditTrekanGoogleAds(env, {
+        dateRange: args.date_range,
+        customerId: args.customer_id,
+        maxCpaClp: args.max_cpa_clp,
+      });
+    case 'trekan_google_ads_keywords':
+      return await fetchTrekanGoogleAdsKeywords(env, {
+        dateRange: args.date_range,
+        customerId: args.customer_id,
+      });
     default:
       throw new Error(`Unknown tool: ${name}`);
   }
