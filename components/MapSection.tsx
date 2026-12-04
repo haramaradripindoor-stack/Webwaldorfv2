@@ -2,13 +2,11 @@
 
 import { motion } from 'framer-motion'
 import { MapPin } from 'lucide-react'
-import TopographyAmbientCanvas from '@/components/conversion/TopographyAmbientCanvas'
 
 export default function MapSection() {
   return (
-    <section id="ubicacion" className="relative py-24 px-6 md:px-12 max-w-7xl mx-auto overflow-hidden">
-      <TopographyAmbientCanvas />
-      <div className="relative z-10 mb-12 text-center">
+    <section id="ubicacion" className="py-24 px-6 md:px-12 max-w-7xl mx-auto">
+      <div className="mb-12 text-center">
         <h2 className="text-3xl md:text-5xl font-bold font-serif text-[var(--color-waldorf-moss)]">
           Dónde Encontrarnos
         </h2>
