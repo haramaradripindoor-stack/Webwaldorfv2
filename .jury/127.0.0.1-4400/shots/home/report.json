@@ -1,46 +1,63 @@
 {
   "url": "http://127.0.0.1:4400/",
-  "errors": [],
+  "errors": [
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED"
+  ],
   "failed": [
     "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[desktop] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED",
-    "[desktop] http://127.0.0.1:4400/imagenes-web/Candlelight_glow_in_forest_202607082057.mp4 net::ERR_ABORTED",
-    "[desktop] http://127.0.0.1:4400/imagenes-web/Candlelight_glow_in_forest_202607082057.mp4 net::ERR_ABORTED",
+    "[desktop] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED",
+    "[desktop] https://translate.googleapis.com/element/log?format=json&hasfast=true&authuser=0 net::ERR_CONNECTION_CLOSED",
+    "[desktop] https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d11961.341148810057!2d-72.973406!3d-41.328328!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x96183aef542dfdd1%3A0x6a2c206a4b1262d!2sColegio%20Waldorf%20Trekan!5e0!3m2!1ses-419!2scl!4v1718000000000!5m2!1ses-419!2scl net::ERR_CONNECTION_CLOSED",
     "[desktop] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED",
     "[keyboard] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[keyboard] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED",
-    "[keyboard] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED",
     "[hover] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[hover] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED",
+    "[hover] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED",
+    "[hover] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_CONNECTION_CLOSED",
+    "[hover] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_CONNECTION_CLOSED",
+    "[hover] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/comisionobraymantencion2.webp?width=1920&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[hover] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/alquimia-teatro-del-lago-escenario-hero.webp?width=1920&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[hover] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/joan-mele-puerto-varas.webp?width=1920&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[hover] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp?width=1920&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[hover] https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d11961.341148810057!2d-72.973406!3d-41.328328!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x96183aef542dfdd1%3A0x6a2c206a4b1262d!2sColegio%20Waldorf%20Trekan!5e0!3m2!1ses-419!2scl!4v1718000000000!5m2!1ses-419!2scl net::ERR_ABORTED",
     "[mobile] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[mobile] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED",
+    "[mobile] https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d11961.341148810057!2d-72.973406!3d-41.328328!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x96183aef542dfdd1%3A0x6a2c206a4b1262d!2sColegio%20Waldorf%20Trekan!5e0!3m2!1ses-419!2scl!4v1718000000000!5m2!1ses-419!2scl net::ERR_ABORTED",
     "[reduced] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[reduced] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED"
   ],
   "desktop": {
-    "loadMs": 485,
+    "loadMs": 1115,
     "loaderMs": null,
     "settledMs": null,
     "vitals": {
-      "lcpMs": null,
-      "lcpElement": null,
+      "lcpMs": 440,
+      "lcpElement": "span.hidden",
       "cls": 0
     },
-    "height": 25225,
+    "height": 24364,
     "overflowX": false,
     "offenders": [],
     "h1": [
       "Donde\nel\nniño\ncamina\ncon\nvoluntad"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Inicio 32x20",
       "Arriendo de Salón 113x20",
       "Economía Fraterna 117x20",
       "Contacto 56x20",
       "@waldorftrekanpv 139x22",
       "admision@colegiowaldorft 247x22",
-      "Quiénes Somos 98x20",
-      "Pedagogía Waldorf 122x20"
+      "Quiénes Somos 98x20"
     ],
     "glHidden": [],
     "title": "Colegio Waldorf Trekan | Puerto Varas, Los Lagos",
@@ -54,36 +71,36 @@
   },
   "mobile": {
     "throttled": true,
-    "loadMs": 9411,
+    "loadMs": 8050,
     "loaderMs": null,
-    "settledMs": 13425,
+    "settledMs": null,
     "vitals": {
-      "lcpMs": 4932,
+      "lcpMs": 5020,
       "lcpElement": "span.relative",
       "cls": 0
     },
-    "height": 33582,
+    "height": 32393,
     "overflowX": false,
     "offenders": [],
     "h1": [
       "Donde\nel\nniño\ncamina\ncon\nvoluntad"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "@waldorftrekanpv 139x22",
       "admision@colegiowaldorft 247x22",
       "Quiénes Somos 98x20",
       "Pedagogía Waldorf 122x20",
       "Admisión 2027 97x20",
       "Noticias & Crónicas 121x20",
-      "Arriendo de Salón 113x20",
-      "Puerto Varas 64x15"
+      "Arriendo de Salón 113x20"
     ],
     "glHidden": [],
     "title": "Colegio Waldorf Trekan | Puerto Varas, Los Lagos",
     "glOn": false,
     "scrollFps": {
-      "fps": 32,
-      "worstFrameMs": 333
+      "fps": 52,
+      "worstFrameMs": 233
     }
   },
   "files": [
@@ -133,6 +150,7 @@
   ],
   "keyboard": {
     "stops": [
+      "a \"Saltar al contenido principal\"",
       "a \"COLEGIO WALDORF Trekan Educamos para la \"",
       "a \"Inicio\"",
       "button \"Nosotros\"",
@@ -142,9 +160,8 @@
       "a \"Contacto\"",
       "button \"SONIDO\"",
       "button \"ES\"",
-      "a \"Admisión 2027 • Conocer Cupos\"",
-      "a \"Ver calendario completo\"",
-      "a \"~ charla ~ 5 Nov EDUVIDA: Puedes Bailar \""
+      "div \"Admisión 2027 • Conocer Cupos\"",
+      "a \"Admisión 2027 • Conocer Cupos\""
     ],
     "skipLinkFirst": false,
     "noVisibleFocus": [],
@@ -261,16 +278,16 @@
         "id": "color-contrast",
         "impact": "serious",
         "help": "Elements must meet minimum color contrast ratio thresholds",
-        "count": 76,
+        "count": 26,
         "nodes": [
-          ".tracking-\\[0\\.4em\\] (#ead1b9 on #d4a373, 1.54:1, needs 4.5:1)",
-          ".transform-gpu.inline-block.will-change-transform:nth-child(1) (#e8ebe6 on #faf9f6, 1.14:1, needs 3:1)",
-          ".transform-gpu.inline-block.will-change-transform:nth-child(2) (#e8ebe6 on #faf9f6, 1.14:1, needs 3:1)",
-          ".transform-gpu.inline-block.will-change-transform:nth-child(3) (#e8ebe6 on #faf9f6, 1.14:1, needs 3:1)"
+          ".sm\\:px-10 (#1a2e25 on #946820, 2.91:1, needs 4.5:1)",
+          ".tracking-\\[0\\.4em\\] (#efe8de on #946820, 4.05:1, needs 4.5:1)",
+          ".text-\\[9px\\].tracking-widest.uppercase (#a0a7a2 on #faf8f5, 2.31:1, needs 4.5:1)",
+          ".md\\:text-6xl.text-\\[var\\(--color-waldorf-mustard\\)\\].text-4xl (#946820 on #1a2e25, 2.91:1, needs 3:1)"
         ]
       }
     ],
     "serious": 1,
-    "contrastNeedsReview": 70
+    "contrastNeedsReview": 67
   }
 }

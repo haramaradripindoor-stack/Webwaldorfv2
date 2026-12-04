@@ -340,7 +340,7 @@ export default function FAQSection() {
         </div>
 
         <a
-          href="https://wa.me/56976866299?text=Hola,%20quisiera%20conversar%20sobre%20el%20proceso%20educativo%20en%20el%20Colegio%20Waldorf%20Trekan."
+          href="https://wa.me/56967765106?text=Hola,%20quisiera%20conversar%20sobre%20el%20proceso%20educativo%20en%20el%20Colegio%20Waldorf%20Trekan."
           target="_blank"
           rel="noopener noreferrer"
           className="shrink-0 px-7 py-3.5 rounded-full bg-[var(--color-waldorf-moss)] hover:bg-[#122118] text-[#F7F4EE] font-serif font-semibold text-sm shadow-md hover:shadow-xl transition-all duration-300 flex items-center gap-2.5 active:scale-95"

@@ -6,7 +6,7 @@ export default function robots(): MetadataRoute.Robots {
       {
         userAgent: '*',
         allow: '/',
-        disallow: ['/admin/', '/*.mp4$', '/*.webm$'],
+        disallow: ['/admin/', '/postular', '/login', '/darse-de-baja', '/*.mp4$', '/*.webm$'],
       },
       {
         userAgent: 'Googlebot-Video',

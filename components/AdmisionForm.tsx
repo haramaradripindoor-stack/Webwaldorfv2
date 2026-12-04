@@ -130,7 +130,7 @@ export default function AdmisionForm() {
               
               <div className="flex items-center gap-4 bg-white/10 rounded-2xl p-4 border border-white/15 text-left max-w-lg mx-auto">
                 <img 
-                  src="/assets/Coordinadora.png" 
+                  src="/assets/Coordinadora.webp" 
                   alt="Ivonne Parada Aravena" 
                   width={56}
                   height={56}

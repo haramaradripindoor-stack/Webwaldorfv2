@@ -32,7 +32,7 @@ export default function FloatingWhatsApp() {
               <div className="flex items-center gap-3">
                 <div className="relative w-10 h-10 rounded-full overflow-hidden border-2 border-white/50 bg-white">
                   <Image 
-                    src="/assets/Coordinadora.png" 
+                    src="/assets/Coordinadora.webp" 
                     alt="Ivonne Parada" 
                     fill 
                     className="object-cover"

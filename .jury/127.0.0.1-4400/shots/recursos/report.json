@@ -1,20 +1,24 @@
 {
   "url": "http://127.0.0.1:4400/recursos",
-  "errors": [],
+  "errors": [
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED"
+  ],
   "failed": [
-    "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[keyboard] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[hover] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[hover] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_CONNECTION_CLOSED",
+    "[hover] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_CONNECTION_CLOSED",
     "[mobile] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[reduced] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED"
   ],
   "desktop": {
-    "loadMs": 142,
+    "loadMs": 128,
     "loaderMs": null,
-    "settledMs": 2378,
+    "settledMs": 2301,
     "vitals": {
-      "lcpMs": 508,
+      "lcpMs": 468,
       "lcpElement": "h1.text-4xl",
       "cls": 0
     },
@@ -25,14 +29,14 @@
       "Recursos Waldorf en Chile"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Inicio 32x20",
       "Arriendo de Salón 113x20",
       "Economía Fraterna 117x20",
       "Contacto 56x20",
       "Quiénes Somos 98x20",
       "Pedagogía Waldorf 122x20",
-      "Admisión 2027 97x20",
-      "Noticias & Crónicas 121x20"
+      "Admisión 2027 97x20"
     ],
     "glHidden": [],
     "title": "Recursos Waldorf en Chile | Directorio y Comunidad | Trekan",
@@ -46,16 +50,16 @@
       "scrollYAfter": 0,
       "title": "Colegio Waldorf Trekan | Puerto Varas, Los Lagos"
     },
-    "idleMotion": false,
-    "idleAt": null
+    "idleMotion": true,
+    "idleAt": "top"
   },
   "mobile": {
     "throttled": true,
-    "loadMs": 2552,
+    "loadMs": 2451,
     "loaderMs": null,
-    "settledMs": 11180,
+    "settledMs": 4484,
     "vitals": {
-      "lcpMs": 3284,
+      "lcpMs": 3204,
       "lcpElement": "p.text-lg",
       "cls": 0
     },
@@ -66,14 +70,14 @@
       "Recursos Waldorf en Chile"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Quiénes Somos 98x20",
       "Pedagogía Waldorf 122x20",
       "Admisión 2027 97x20",
       "Noticias & Crónicas 121x20",
       "Arriendo de Salón 113x20",
       "Puerto Varas 64x15",
-      "Puerto Montt 65x15",
-      "Frutillar 39x15"
+      "Puerto Montt 65x15"
     ],
     "glHidden": [],
     "title": "Recursos Waldorf en Chile | Directorio y Comunidad | Trekan",
@@ -134,6 +138,7 @@
   ],
   "keyboard": {
     "stops": [
+      "a \"Saltar al contenido principal\"",
       "a \"COLEGIO WALDORF Trekan Educamos para la \"",
       "a \"Inicio\"",
       "button \"Nosotros\"",
@@ -144,8 +149,7 @@
       "button \"SONIDO\"",
       "button \"ES\"",
       "a \"Farmacia Tríodo Expertos en farmacia ant\"",
-      "a \"Weleda Chile Cosmética natural y remedio\"",
-      "a \"Farmacia Alquimist Recetario magistral, \""
+      "a \"Weleda Chile Cosmética natural y remedio\""
     ],
     "skipLinkFirst": false,
     "noVisibleFocus": [],
@@ -263,12 +267,12 @@
         "id": "color-contrast",
         "impact": "serious",
         "help": "Elements must meet minimum color contrast ratio thresholds",
-        "count": 12,
+        "count": 9,
         "nodes": [
-          ".text-\\[var\\(--color-waldorf-sage\\)\\].tracking-wider.font-semibold (#6b8e7b on #fbf9f6, 3.45:1, needs 4.5:1)",
-          ".text-\\[9px\\] (#e07a5f on #fbf9f6, 2.8:1, needs 4.5:1)",
-          ".mb-10 (#dbe1dd on #4a6b53, 4.49:1, needs 4.5:1)",
-          ".bg-\\[\\#25D366\\] (#ffffff on #25d366, 1.98:1, needs 4.5:1)"
+          ".bg-\\[\\#25D366\\] (#ffffff on #25d366, 1.98:1, needs 4.5:1)",
+          "a[href$=\"puerto-varas\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)",
+          "a[href$=\"puerto-montt\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)",
+          "a[href$=\"frutillar\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)"
         ]
       }
     ],

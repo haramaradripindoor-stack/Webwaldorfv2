@@ -1,9 +1,9 @@
 import { MetadataRoute } from 'next'
 import { getMarkdownPosts } from '@/lib/markdown'
-import { createClient } from '@/utils/supabase/server'
+import { createPublicClient } from '@/utils/supabase/server'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const supabase = createClient()
+  const supabase = createPublicClient()
   const baseUrl = 'https://www.colegiowaldorftrekan.cl'
   
   const baseRoutes = [

@@ -84,7 +84,7 @@ export default async function RegionalPage({ params }: { params: { ciudad: strin
   const regionalHeroData = {
     title: `Comunidad Waldorf cerca de ${ciudadLimpia}`,
     subtitle: `A minutos de tu hogar. Un espacio de naturaleza, arte y ciencia donde la infancia camina con reverencia y propósito.`,
-    media_url: '/assets/hero-casona-drone.mp4',
+    media_url: '/assets/hero_casona_cinematic.mp4',
     media_type: 'video'
   };
 
@@ -157,7 +157,7 @@ export default async function RegionalPage({ params }: { params: { ciudad: strin
         {/* Banner SEO Estático de Confianza */}
         <div className="bg-[var(--color-waldorf-moss)] text-white text-center py-3 px-4 shadow-inner">
           <p className="text-sm md:text-base font-serif tracking-wide">
-            Recibiendo a familias de <strong className="font-bold text-[var(--color-waldorf-earth)]">{ciudadLimpia}</strong> y todo el sur de Chile para la admisión {ADMISION_CONFIG.activeYear}.
+            Recibiendo a familias de <strong className="font-bold text-[var(--accent-gold-soft)]">{ciudadLimpia}</strong> y todo el sur de Chile para la admisión {ADMISION_CONFIG.activeYear}.
           </p>
         </div>
 

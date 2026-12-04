@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
@@ -5,11 +6,15 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
 const supabaseKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
 const supabase = createClient(supabaseUrl, supabaseKey);
 
-const VERIFY_TOKEN = process.env.META_VERIFY_TOKEN || 'antigravity_trekan_2026';
+const VERIFY_TOKEN = process.env.META_VERIFY_TOKEN || '';
+const META_APP_SECRET = process.env.META_APP_SECRET || process.env.AIO_WEBHOOK_SECRET || '';
 const IA_API_KEY = process.env.OPENROUTER_API_KEY || process.env.IA_API_KEY || process.env.OPEN_ROUTER_API || '';
 const META_ACCESS_TOKEN = process.env.META_ACCESS_TOKEN || '';
 
 export async function GET(request: Request) {
+  if (!VERIFY_TOKEN) {
+    return new NextResponse('Webhook verify token not configured', { status: 500 });
+  }
   const { searchParams } = new URL(request.url);
   const mode = searchParams.get('hub.mode');
   const token = searchParams.get('hub.verify_token');
@@ -120,7 +125,24 @@ Formato:
 
 export async function POST(request: Request) {
   try {
-    const body = await request.json();
+    if (!META_APP_SECRET) {
+      return new NextResponse('Webhook secret not configured', { status: 500 });
+    }
+
+    const rawBody = await request.text();
+    const signature = request.headers.get('x-hub-signature-256');
+    if (!signature) {
+      return new NextResponse('Unauthorized', { status: 401 });
+    }
+
+    const expectedSignature = `sha256=${crypto.createHmac('sha256', META_APP_SECRET).update(rawBody).digest('hex')}`;
+    const sigBuf = Buffer.from(signature);
+    const expBuf = Buffer.from(expectedSignature);
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      return new NextResponse('Unauthorized', { status: 401 });
+    }
+
+    const body = JSON.parse(rawBody);
 
     if (body.object === 'page' || body.object === 'instagram') {
       

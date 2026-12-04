@@ -36,6 +36,7 @@ interface PostulacionData {
 export default function FormularioPostulacionCompleto() {
   const searchParams = useSearchParams();
   const [step, setStep] = useState(1);
+  const [stepError, setStepError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const formRef = useRef<HTMLDivElement>(null);
@@ -73,10 +74,12 @@ export default function FormularioPostulacionCompleto() {
   const hasPreFilledContact = Boolean(formData.parentName || formData.parentPhone || formData.parentEmail);
 
   const updateForm = (field: keyof PostulacionData, value: any) => {
+    setStepError(null);
     setFormData(prev => ({ ...prev, [field]: value }));
   };
 
   const toggleArrayItem = (field: 'appliedCourse' | 'whatToKnow', value: string) => {
+    setStepError(null);
     setFormData(prev => {
       const currentArray = prev[field] as string[];
       if (currentArray.includes(value)) {
@@ -88,6 +91,19 @@ export default function FormularioPostulacionCompleto() {
   };
 
   const nextStep = () => {
+    if (step === 2) {
+      if (!formData.parentName.trim() || !formData.parentEmail.trim() || !formData.parentPhone.trim()) {
+        setStepError('Por favor completa nombre, correo electrónico y teléfono antes de continuar.');
+        return;
+      }
+    }
+    if (step === 3) {
+      if (!formData.childName.trim() || !formData.childAge || formData.appliedCourse.length === 0) {
+        setStepError('Por favor indica el nombre, edad y al menos un curso de postulación.');
+        return;
+      }
+    }
+    setStepError(null);
     // Scroll suave y focalizado solo al inicio del formulario, no a toda la página
     if (formRef.current) {
       const y = formRef.current.getBoundingClientRect().top + window.scrollY - 100;
@@ -96,6 +112,7 @@ export default function FormularioPostulacionCompleto() {
     setStep(s => s + 1);
   };
   const prevStep = () => {
+    setStepError(null);
     if (formRef.current) {
       const y = formRef.current.getBoundingClientRect().top + window.scrollY - 100;
       window.scrollTo({ top: y, behavior: 'smooth' });
@@ -220,7 +237,7 @@ export default function FormularioPostulacionCompleto() {
                   Como ya coordinaste tu visita con <strong>Ivonne Parada Aravena</strong> (Coordinadora General), esta ficha confidencial permite a nuestros maestros conocer la historia, ritmo y contexto de tu hijo/a antes de recibirlos en la escuela con un té caliente.
                 </p>
               </div>
-              <button onClick={nextStep} className="bg-[var(--color-waldorf-moss)] text-white px-8 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-3 hover:bg-[#112019] transition-colors self-start shadow-lg">
+              <button type="button" onClick={nextStep} className="bg-[var(--color-waldorf-moss)] text-white px-8 py-4 rounded-xl font-bold text-lg flex items-center justify-center gap-3 hover:bg-[#112019] transition-colors self-start shadow-lg">
                 Comenzar Ficha Pedagógica <ArrowRight size={20} />
               </button>
             </motion.div>
@@ -248,20 +265,20 @@ export default function FormularioPostulacionCompleto() {
 
               <div className="space-y-6">
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Nombre y Apellido, de Padre o Madre *</label>
-                  <input type="text" value={formData.parentName} onChange={e => updateForm('parentName', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors" placeholder="Ej. Juan Pérez" />
+                  <label htmlFor="postulacion-parent-name" className="block text-sm font-bold text-gray-700 mb-2">Nombre y Apellido, de Padre o Madre *</label>
+                  <input id="postulacion-parent-name" required type="text" value={formData.parentName} onChange={e => updateForm('parentName', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors" placeholder="Ej. Juan Pérez" />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Correo Electrónico *</label>
-                  <input type="email" value={formData.parentEmail} onChange={e => updateForm('parentEmail', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors" placeholder="tu@email.com" />
+                  <label htmlFor="postulacion-parent-email" className="block text-sm font-bold text-gray-700 mb-2">Correo Electrónico *</label>
+                  <input id="postulacion-parent-email" required type="email" value={formData.parentEmail} onChange={e => updateForm('parentEmail', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors" placeholder="tu@email.com" />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Teléfono (+569...) *</label>
-                  <input type="tel" value={formData.parentPhone} onChange={e => updateForm('parentPhone', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors" placeholder="+56 9 1234 5678" />
+                  <label htmlFor="postulacion-parent-phone" className="block text-sm font-bold text-gray-700 mb-2">Teléfono (+569...) *</label>
+                  <input id="postulacion-parent-phone" required type="tel" value={formData.parentPhone} onChange={e => updateForm('parentPhone', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors" placeholder="+56 9 1234 5678" />
                 </div>
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Horario que más te acomode para ser contactada(o)</label>
-                  <select value={formData.contactTime} onChange={e => updateForm('contactTime', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors">
+                  <label htmlFor="postulacion-contact-time" className="block text-sm font-bold text-gray-700 mb-2">Horario que más te acomode para ser contactada(o)</label>
+                  <select id="postulacion-contact-time" value={formData.contactTime} onChange={e => updateForm('contactTime', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors">
                     <option value="">Selecciona un horario</option>
                     <option value="Mañana (08:30 – 13:00)">Mañana (08:30 – 13:00)</option>
                     <option value="Tarde (13:00 – 18:00)">Tarde (13:00 – 18:00)</option>
@@ -288,15 +305,15 @@ export default function FormularioPostulacionCompleto() {
 
               <div className="space-y-6">
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-2">Nombre del Niño o Niña *</label>
-                  <input type="text" value={formData.childName} onChange={e => updateForm('childName', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors" />
+                  <label htmlFor="postulacion-child-name" className="block text-sm font-bold text-gray-700 mb-2">Nombre del Niño o Niña *</label>
+                  <input id="postulacion-child-name" required type="text" value={formData.childName} onChange={e => updateForm('childName', e.target.value)} className="w-full bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors" />
                 </div>
                 
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-2">Edad *</label>
                   <div className="flex flex-wrap gap-2">
                     {[3,4,5,6,7,8,9,10,11,12,13,14].map(age => (
-                      <button key={age} onClick={() => updateForm('childAge', age.toString())} className={`w-12 h-12 rounded-xl font-bold transition-colors ${formData.childAge === age.toString() ? 'bg-[var(--color-waldorf-mustard)] text-[#1a2e25]' : 'bg-gray-50 text-gray-600 hover:bg-gray-200'}`}>
+                      <button type="button" key={age} onClick={() => updateForm('childAge', age.toString())} className={`w-12 h-12 rounded-xl font-bold transition-colors ${formData.childAge === age.toString() ? 'bg-[var(--color-waldorf-mustard)] text-[#1a2e25]' : 'bg-gray-50 text-gray-600 hover:bg-gray-200'}`}>
                         {age}
                       </button>
                     ))}
@@ -335,15 +352,15 @@ export default function FormularioPostulacionCompleto() {
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-3">¿Postula más de un hijo/a?</label>
                   <div className="flex gap-4">
-                    <button onClick={() => updateForm('moreChildren', 'Sí')} className={`flex-1 py-3 rounded-xl font-bold border transition-colors ${formData.moreChildren === 'Sí' ? 'border-[var(--color-waldorf-mustard)] bg-[var(--color-waldorf-mustard)]/10 text-[var(--color-waldorf-moss)]' : 'border-gray-200 bg-gray-50 text-gray-500'}`}>Sí</button>
-                    <button onClick={() => { updateForm('moreChildren', 'No'); updateForm('howManyChildren', ''); }} className={`flex-1 py-3 rounded-xl font-bold border transition-colors ${formData.moreChildren === 'No' ? 'border-[var(--color-waldorf-mustard)] bg-[var(--color-waldorf-mustard)]/10 text-[var(--color-waldorf-moss)]' : 'border-gray-200 bg-gray-50 text-gray-500'}`}>No</button>
+                    <button type="button" onClick={() => updateForm('moreChildren', 'Sí')} className={`flex-1 py-3 rounded-xl font-bold border transition-colors ${formData.moreChildren === 'Sí' ? 'border-[var(--color-waldorf-mustard)] bg-[var(--color-waldorf-mustard)]/10 text-[var(--color-waldorf-moss)]' : 'border-gray-200 bg-gray-50 text-gray-500'}`}>Sí</button>
+                    <button type="button" onClick={() => { updateForm('moreChildren', 'No'); updateForm('howManyChildren', ''); }} className={`flex-1 py-3 rounded-xl font-bold border transition-colors ${formData.moreChildren === 'No' ? 'border-[var(--color-waldorf-mustard)] bg-[var(--color-waldorf-mustard)]/10 text-[var(--color-waldorf-moss)]' : 'border-gray-200 bg-gray-50 text-gray-500'}`}>No</button>
                   </div>
                 </div>
 
                 {formData.moreChildren === 'Sí' && (
                   <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }}>
-                    <label className="block text-sm font-bold text-gray-700 mb-2">Si respondiste sí, ¿cuántos hijos postulan?</label>
-                    <input type="number" min="2" max="6" value={formData.howManyChildren} onChange={e => updateForm('howManyChildren', e.target.value)} className="w-full max-w-[150px] bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors" />
+                    <label htmlFor="postulacion-how-many-children" className="block text-sm font-bold text-gray-700 mb-2">Si respondiste sí, ¿cuántos hijos postulan?</label>
+                    <input id="postulacion-how-many-children" type="number" min="2" max="6" value={formData.howManyChildren} onChange={e => updateForm('howManyChildren', e.target.value)} className="w-full max-w-[150px] bg-gray-50 border border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-mustard)] transition-colors" />
                   </motion.div>
                 )}
 
@@ -379,8 +396,8 @@ export default function FormularioPostulacionCompleto() {
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-3">¿Tu hijo/a presenta alguna necesidad educativa especial (NEE)?</label>
                   <div className="flex gap-4">
-                    <button onClick={() => updateForm('hasNee', 'Sí')} className={`flex-1 py-3 rounded-xl font-bold border transition-colors ${formData.hasNee === 'Sí' ? 'border-[var(--color-waldorf-mustard)] bg-[var(--color-waldorf-mustard)]/10 text-[var(--color-waldorf-moss)]' : 'border-gray-200 bg-gray-50 text-gray-500'}`}>Sí</button>
-                    <button onClick={() => { updateForm('hasNee', 'No'); updateForm('neeType', ''); }} className={`flex-1 py-3 rounded-xl font-bold border transition-colors ${formData.hasNee === 'No' ? 'border-[var(--color-waldorf-mustard)] bg-[var(--color-waldorf-mustard)]/10 text-[var(--color-waldorf-moss)]' : 'border-gray-200 bg-gray-50 text-gray-500'}`}>No</button>
+                    <button type="button" onClick={() => updateForm('hasNee', 'Sí')} className={`flex-1 py-3 rounded-xl font-bold border transition-colors ${formData.hasNee === 'Sí' ? 'border-[var(--color-waldorf-mustard)] bg-[var(--color-waldorf-mustard)]/10 text-[var(--color-waldorf-moss)]' : 'border-gray-200 bg-gray-50 text-gray-500'}`}>Sí</button>
+                    <button type="button" onClick={() => { updateForm('hasNee', 'No'); updateForm('neeType', ''); }} className={`flex-1 py-3 rounded-xl font-bold border transition-colors ${formData.hasNee === 'No' ? 'border-[var(--color-waldorf-mustard)] bg-[var(--color-waldorf-mustard)]/10 text-[var(--color-waldorf-moss)]' : 'border-gray-200 bg-gray-50 text-gray-500'}`}>No</button>
                   </div>
                 </div>
 
@@ -471,6 +488,13 @@ export default function FormularioPostulacionCompleto() {
 
         </AnimatePresence>
       </div>
+
+      {/* ERROR DE VALIDACIÓN */}
+      {stepError && (
+        <div role="alert" className="mx-8 md:mx-12 mb-4 px-4 py-3 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium">
+          {stepError}
+        </div>
+      )}
 
       {/* FOOTER BUTTONS */}
       {step > 1 && (

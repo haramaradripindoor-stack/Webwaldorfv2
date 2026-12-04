@@ -14,7 +14,7 @@ export default function Navbar() {
   
   const navRef = useRef<HTMLElement>(null)
 
-  // Cerrar menús al hacer click afuera
+  // Cerrar menús al hacer click afuera o presionar Escape
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
@@ -22,8 +22,19 @@ export default function Navbar() {
         setLangOpen(false)
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setDropdownOpen(null)
+        setLangOpen(false)
+        setIsOpen(false)
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
+    document.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+      document.removeEventListener("keydown", handleKeyDown)
+    }
   }, [])
 
   const changeLanguage = (lang: string) => {
@@ -79,6 +90,9 @@ export default function Navbar() {
         {/* Dropdown: Nosotros */}
         <div className="relative group">
           <button 
+            type="button"
+            aria-expanded={dropdownOpen === 'nosotros'}
+            aria-haspopup="true"
             className="flex items-center gap-1 text-sm font-semibold text-[var(--color-waldorf-moss)] hover:text-[var(--color-waldorf-terracotta)] transition-colors py-2"
             onMouseEnter={() => setDropdownOpen('nosotros')}
             onClick={() => {
@@ -106,9 +120,12 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Dropdown: Admisión 2027 */}
+        {/* Dropdown: Admisión */}
         <div className="relative group">
           <button 
+            type="button"
+            aria-expanded={dropdownOpen === 'admision'}
+            aria-haspopup="true"
             className="flex items-center gap-1 text-sm font-semibold text-[var(--color-waldorf-moss)] hover:text-[var(--color-waldorf-terracotta)] transition-colors py-2"
             onMouseEnter={() => setDropdownOpen('admision')}
             onClick={() => {
@@ -156,6 +173,9 @@ export default function Navbar() {
         {/* Dropdown Selector de Idioma (Despliegue Elegante) */}
         <div className="relative">
           <button
+            type="button"
+            aria-expanded={langOpen}
+            aria-haspopup="true"
             onClick={() => setLangOpen(!langOpen)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-white hover:bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)] border-[var(--color-waldorf-sage)]/30 shadow-xs transition-all duration-300"
             aria-label="Seleccionar idioma"

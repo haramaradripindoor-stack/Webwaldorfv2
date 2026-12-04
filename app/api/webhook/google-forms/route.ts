@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
 
@@ -6,8 +7,28 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
+function matchesSecret(provided: string | null, expected: string): boolean {
+  if (!provided) return false;
+  const a = crypto.createHash('sha256').update(provided).digest();
+  const b = crypto.createHash('sha256').update(expected).digest();
+  return crypto.timingSafeEqual(a, b);
+}
+
 export async function POST(req: Request) {
   try {
+    const secret = process.env.GOOGLE_FORMS_WEBHOOK_SECRET || process.env.WEBHOOK_SECRET;
+    if (!secret) {
+      return NextResponse.json({ success: false, error: 'Webhook secret not configured' }, { status: 500 });
+    }
+
+    const authHeader = req.headers.get('authorization');
+    const bearerToken = authHeader?.startsWith('Bearer ') ? authHeader.slice(7) : null;
+    const headerSecret = req.headers.get('x-webhook-secret') || bearerToken;
+
+    if (!matchesSecret(headerSecret, secret)) {
+      return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 401 });
+    }
+
     const data = await req.json();
 
     // Map Google Forms data to our schema

@@ -1,13 +1,18 @@
 'use client'
 
 import { ReactLenis } from 'lenis/react'
-import { ReactNode, useEffect, useRef } from 'react'
+import { ReactNode, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 
 export default function SmoothScroll({ children }: { children: ReactNode }) {
   const lenisRef = useRef<any>(null)
+  const [reduceMotion, setReduceMotion] = useState(false)
 
   useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)')
+    setReduceMotion(mq.matches)
+    if (mq.matches) return
+
     function update(time: number) {
       lenisRef.current?.lenis?.raf(time * 1000)
     }
@@ -19,6 +24,10 @@ export default function SmoothScroll({ children }: { children: ReactNode }) {
       gsap.ticker.remove(update)
     }
   }, [])
+
+  if (reduceMotion) {
+    return <>{children}</>
+  }
 
   return (
     <ReactLenis 

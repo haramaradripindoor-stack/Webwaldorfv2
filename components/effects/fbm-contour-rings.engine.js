@@ -214,17 +214,38 @@ export function createFbmContourRings(root, initial) {
   ro.observe(root);
 
   function loop(now) {
-    if (dead) return;
+    if (dead || !config.animate || reducedMotion()) {
+      raf = 0;
+      return;
+    }
     if (!document.hidden) draw(now);
     raf = requestAnimationFrame(loop);
   }
-  raf = requestAnimationFrame(loop);
+
+  function startLoop() {
+    if (!dead && !raf && config.animate && !reducedMotion()) {
+      raf = requestAnimationFrame(loop);
+    }
+  }
+
+  draw(performance.now());
+  startLoop();
 
   return {
-    update(next) { config = { ...next }; draw(performance.now()); },
+    update(next) {
+      config = { ...next };
+      draw(performance.now());
+      if (config.animate && !reducedMotion()) {
+        startLoop();
+      } else if (raf) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    },
     destroy() {
       dead = true;
-      cancelAnimationFrame(raf);
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
       ro.disconnect();
       root.removeEventListener('pointermove', onMove);
       gl.deleteBuffer(buf);

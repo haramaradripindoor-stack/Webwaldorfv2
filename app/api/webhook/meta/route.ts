@@ -2,14 +2,17 @@ import { NextResponse } from 'next/server';
 import crypto from 'crypto';
 import { supabaseAdmin } from '@/lib/supabase-admin';
 
-const META_VERIFY_TOKEN = process.env.META_VERIFY_TOKEN || process.env.AIO_WEBHOOK_SECRET || 'tu_token_secreto';
+const META_VERIFY_TOKEN = process.env.META_VERIFY_TOKEN || process.env.AIO_WEBHOOK_SECRET || '';
 const META_ACCESS_TOKEN = process.env.META_ACCESS_TOKEN || process.env.META_CAPI_ACCESS_TOKEN || '';
 const META_PHONE_NUMBER_ID = process.env.META_PHONE_NUMBER_ID || '';
-const APP_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://clinicagap.cl';
+const APP_URL = process.env.NEXT_PUBLIC_BASE_URL || 'https://www.colegiowaldorftrekan.cl';
 const META_APP_SECRET = process.env.META_APP_SECRET || process.env.AIO_WEBHOOK_SECRET || '';
 
 // ─── GET: Verificación del Webhook exigida por Meta ─────────────────────────
 export async function GET(req: Request) {
+  if (!META_VERIFY_TOKEN) {
+    return new NextResponse('Webhook verify token not configured', { status: 500 });
+  }
   const { searchParams } = new URL(req.url);
   const mode = searchParams.get('hub.mode');
   const token = searchParams.get('hub.verify_token');
@@ -29,25 +32,28 @@ export async function GET(req: Request) {
 // ─── POST: Recepción y procesamiento de mensajes WhatsApp e Instagram ──────────
 export async function POST(req: Request) {
   try {
+    if (!META_APP_SECRET) {
+      console.error('❌ [META WEBHOOK] META_APP_SECRET no está configurado.');
+      return new NextResponse('Webhook secret not configured', { status: 500 });
+    }
+
     const rawBody = await req.text(); // Necesitamos el texto crudo para validar la firma HMAC
     
     // ─── Validación HMAC-SHA256 (Requisito de la Agencia) ─────────────────────
-    if (META_APP_SECRET) {
-      const signature = req.headers.get('x-hub-signature-256');
-      if (!signature) {
-        console.warn('⚠️ [META WEBHOOK] Petición sin firma x-hub-signature-256');
-        return new NextResponse('Unauthorized', { status: 401 });
-      }
-      
-      const expectedHash = crypto.createHmac('sha256', META_APP_SECRET).update(rawBody).digest('hex');
-      const expectedSignature = `sha256=${expectedHash}`;
-      
-      if (signature !== expectedSignature) {
-        console.error('❌ [META WEBHOOK] Firma HMAC inválida');
-        return new NextResponse('Unauthorized', { status: 401 });
-      }
-    } else {
-      console.warn('⚠️ [META WEBHOOK] META_APP_SECRET no está configurado. Saltando validación HMAC.');
+    const signature = req.headers.get('x-hub-signature-256');
+    if (!signature) {
+      console.warn('⚠️ [META WEBHOOK] Petición sin firma x-hub-signature-256');
+      return new NextResponse('Unauthorized', { status: 401 });
+    }
+    
+    const expectedHash = crypto.createHmac('sha256', META_APP_SECRET).update(rawBody).digest('hex');
+    const expectedSignature = `sha256=${expectedHash}`;
+    const sigBuf = Buffer.from(signature);
+    const expBuf = Buffer.from(expectedSignature);
+    
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
+      console.error('❌ [META WEBHOOK] Firma HMAC inválida');
+      return new NextResponse('Unauthorized', { status: 401 });
     }
 
     const body = JSON.parse(rawBody);
