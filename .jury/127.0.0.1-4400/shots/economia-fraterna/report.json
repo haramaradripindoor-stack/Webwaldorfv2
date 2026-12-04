@@ -1,22 +1,32 @@
 {
   "url": "http://127.0.0.1:4400/economia-fraterna",
-  "errors": [],
+  "errors": [
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[mobile] Failed to load resource: net::ERR_CONNECTION_CLOSED"
+  ],
   "failed": [
     "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[desktop] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_CONNECTION_CLOSED",
+    "[desktop] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_CONNECTION_CLOSED",
     "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[keyboard] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
-    "[keyboard] https://connect.facebook.net//log/error?p=pixel&sl=2&v=2.9.441&e=%5BMeta%20pixel%5D%20Bot%20traffic%20detected%20and%20blocked%20-%20pixel_id%3A%201351193506984796&ue=0&rs=stable&rqm=FGET net::ERR_BLOCKED_BY_ORB",
     "[hover] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[hover] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_CONNECTION_CLOSED",
+    "[hover] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_CONNECTION_CLOSED",
     "[mobile] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[mobile] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_CONNECTION_CLOSED",
     "[reduced] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED"
   ],
   "desktop": {
     "loadMs": 98,
     "loaderMs": null,
-    "settledMs": 2365,
+    "settledMs": 2370,
     "vitals": {
-      "lcpMs": 80,
-      "lcpElement": "http://127.0.0.1:4400/economia-nina.jpeg",
+      "lcpMs": 464,
+      "lcpElement": "img.object-cover",
       "cls": 0
     },
     "height": 2255,
@@ -26,14 +36,14 @@
       "Economía Fraterna\ny Sostenimiento"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Inicio 32x20",
       "Arriendo de Salón 113x20",
       "Economía Fraterna 117x20",
       "Contacto 56x20",
       "Quiénes Somos 98x20",
       "Pedagogía Waldorf 122x20",
-      "Admisión 2027 97x20",
-      "Noticias & Crónicas 121x20"
+      "Admisión 2027 97x20"
     ],
     "glHidden": [],
     "title": "Economía Fraterna | Colegio Waldorf Trekan Puerto Varas | Trekan",
@@ -52,11 +62,11 @@
   },
   "mobile": {
     "throttled": true,
-    "loadMs": 4108,
+    "loadMs": 4077,
     "loaderMs": null,
     "settledMs": 6098,
     "vitals": {
-      "lcpMs": 4032,
+      "lcpMs": 4144,
       "lcpElement": "p.text-lg",
       "cls": 0
     },
@@ -67,14 +77,14 @@
       "Economía Fraterna\ny Sostenimiento"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Quiénes Somos 98x20",
       "Pedagogía Waldorf 122x20",
       "Admisión 2027 97x20",
       "Noticias & Crónicas 121x20",
       "Arriendo de Salón 113x20",
       "Puerto Varas 64x15",
-      "Puerto Montt 65x15",
-      "Frutillar 39x15"
+      "Puerto Montt 65x15"
     ],
     "glHidden": [],
     "title": "Economía Fraterna | Colegio Waldorf Trekan Puerto Varas | Trekan",
@@ -135,6 +145,7 @@
   ],
   "keyboard": {
     "stops": [
+      "a \"Saltar al contenido principal\"",
       "a \"COLEGIO WALDORF Trekan Educamos para la \"",
       "a \"Inicio\"",
       "button \"Nosotros\"",
@@ -145,8 +156,7 @@
       "button \"SONIDO\"",
       "button \"ES\"",
       "a \"administracion@colegiowaldorftrekan.cl\"",
-      "a \"Seguir a Colegio Waldorf Trekan en Insta\"",
-      "a \"Seguir a Colegio Waldorf Trekan en Faceb\""
+      "a \"Seguir a Colegio Waldorf Trekan en Insta\""
     ],
     "skipLinkFirst": false,
     "noVisibleFocus": [],
@@ -266,12 +276,12 @@
         "id": "color-contrast",
         "impact": "serious",
         "help": "Elements must meet minimum color contrast ratio thresholds",
-        "count": 16,
+        "count": 14,
         "nodes": [
-          ".text-\\[var\\(--color-waldorf-sage\\)\\].tracking-wider.font-semibold (#6b8e7b on #faf8f5, 3.42:1, needs 4.5:1)",
-          ".text-\\[9px\\] (#e07a5f on #faf8f5, 2.78:1, needs 4.5:1)",
           "li:nth-child(1) > .text-\\[\\#8A8A8A\\].mb-1.tracking-widest (#8a8a8a on #ffffff, 3.45:1, needs 4.5:1)",
-          "li:nth-child(2) > .text-\\[\\#8A8A8A\\].mb-1.tracking-widest (#8a8a8a on #ffffff, 3.45:1, needs 4.5:1)"
+          "li:nth-child(2) > .text-\\[\\#8A8A8A\\].mb-1.tracking-widest (#8a8a8a on #ffffff, 3.45:1, needs 4.5:1)",
+          "li:nth-child(3) > .text-\\[\\#8A8A8A\\].mb-1.tracking-widest (#8a8a8a on #ffffff, 3.45:1, needs 4.5:1)",
+          "li:nth-child(4) > .text-\\[\\#8A8A8A\\].mb-1.tracking-widest (#8a8a8a on #ffffff, 3.45:1, needs 4.5:1)"
         ]
       }
     ],

@@ -3,7 +3,7 @@ title: "La Pentatlón Waldorf en San Felipe: Belleza, fuerza y hermandad entre e
 excerpt: "A los once años, el niño alcanza un punto de gracia y equilibrio físico irrepetible. En 5° básico, la época de la Antigua Grecia culmina con la tradicional Pentatlón Waldorf: un histórico encuentro interescolar vivido en San Felipe, donde escuelas Waldorf de Chile —incluida la comitiva de Trekan desde Puerto Varas— se unieron para cultivar la 'Kalokagathia': la nobleza del espíritu, la belleza del movimiento y la fraternidad entre pares."
 published_at: "2026-10-27"
 category: "Festividades e Hitos"
-image_url: "https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp"
+image_url: "/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp"
 author: "Equipo Pedagógico Colegio Waldorf Trekan"
 ---
 
@@ -15,7 +15,7 @@ Bajo el cielo abierto de San Felipe, la gran ronda de manos entrelazadas entre c
 
 Lejos de los torneos deportivos convencionales —donde el valor suele reducirse a vencer al adversario o mirar un cronómetro—, la Pentatlón Waldorf responde a un principio evolutivo preciso y conmovedor: **acompañar al niño en la edad de oro de su desarrollo físico y anímico, viviendo la fraternidad sin rivalidades institucionales**.
 
-![Gran ronda de apertura en San Felipe: estudiantes y maestros de las escuelas Waldorf de Chile entrelazando manos bajo el sol del valle](https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp)
+![Gran ronda de apertura en San Felipe: estudiantes y maestros de las escuelas Waldorf de Chile entrelazando manos bajo el sol del valle](/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp)
 
 ---
 
@@ -29,7 +29,7 @@ Sin embargo, al llegar a los **once años (5° básico)**, la tormenta amaina y 
 
 El niño de once años es, en su constitución corporal y anímica, **un griego clásico**. Posee agilidad sin torpeza, fuerza sin pesadez, y un anhelo innato de justicia, belleza y nobleza interior.
 
-![Estudiantes de Trekan y de escuelas hermanas reunidos en círculo en la pradera de San Felipe](https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-circulo-manos.webp)
+![Estudiantes de Trekan y de escuelas hermanas reunidos en círculo en la pradera de San Felipe](/imagenes-web/pentatlon-waldorf-circulo-manos.webp)
 
 ---
 
@@ -47,7 +47,7 @@ El punto culminante de esta época es la **Pentatlón**, donde los niños se pre
 4. **El Lanzamiento de Disco:** La danza circular de la espiral y la liberación de la fuerza centrífuga con armonía geométrica.
 5. **La Lucha (Pancracio noble):** El encuentro cuerpo a cuerpo donde no se busca herir ni humillar, sino medir la propia fuerza frente a la del semejante, aprendiendo a sostener, ceder y respetar la integridad del otro con honor.
 
-![Estudiantes de 5° básico en pleno esfuerzo noble durante las pruebas de atletismo en la pradera de San Felipe](https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-disciplinas-noble-esfuerzo.webp)
+![Estudiantes de 5° básico en pleno esfuerzo noble durante las pruebas de atletismo en la pradera de San Felipe](/imagenes-web/pentatlon-waldorf-disciplinas-noble-esfuerzo.webp)
 
 ---
 
@@ -68,7 +68,7 @@ En este marco, la mirada de los maestros atiende a la ***Kalokagathia*** (*kaló
 
 Al finalizar las pruebas, no hay podios excluyentes. Cada participante recibe su corona de laurel y una dedicación escrita que destaca sus virtudes singulares demostradas en la arena: la perseverancia, la templanza, la alegría fraterna o la elegancia en el gesto.
 
-![Momento solemne de la coronación con laurel: reverencia y reconocimiento a la virtud y temple de cada estudiante](https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-coronacion-laurel.webp)
+![Momento solemne de la coronación con laurel: reverencia y reconocimiento a la virtud y temple de cada estudiante](/imagenes-web/pentatlon-waldorf-coronacion-laurel.webp)
 
 ---
 
@@ -90,7 +90,7 @@ Junto a las figuras, se compartió un mensaje que selló el sentido de hermandad
 
 Ver a nuestros niños presentar su ofrenda y recitar con voz firme su *Canto a Grecia* ante cientos de familias y maestros de todo Chile fue el testimonio vivo de una educación que enraíza la identidad local para abrirse fraternalmente al mundo.
 
-![La delegación de Trekan en el escenario de las Olimpiadas Waldorf en San Felipe entregando el presente artesanal del sur a la Escuela Monte Aconcagua](https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-presente-madera-sur.webp)
+![La delegación de Trekan en el escenario de las Olimpiadas Waldorf en San Felipe entregando el presente artesanal del sur a la Escuela Monte Aconcagua](/imagenes-web/pentatlon-waldorf-presente-madera-sur.webp)
 
 ---
 
@@ -102,24 +102,24 @@ Tras las pruebas bajo el sol del valle, la jornada culminó con el tradicional *
 
 En un mundo donde la infancia pasa horas crecientes frente a pantallas individuales y donde el deporte juvenil suele ser colonizado por la ansiedad de los adultos, ver a niños de colegios distantes mirarse a los ojos, cantar juntos y compartir el pan es el testimonio más vivo de lo que significa educar para la salud del alma y el tejido social.
 
-![Banquete griego comunitario: niños de distintas escuelas y maestros compartiendo en mesas largas de madera en San Felipe](https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-banquete-comunitario.webp)
+![Banquete griego comunitario: niños de distintas escuelas y maestros compartiendo en mesas largas de madera en San Felipe](/imagenes-web/pentatlon-waldorf-banquete-comunitario.webp)
 
-![Detalle conmemorativo del Colegio Waldorf Trekan presente en el encuentro: «¡Buen Provecho!» adornado con ramas de laurel y grecas clásicas](https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-buen-provecho-laurel.webp)
+![Detalle conmemorativo del Colegio Waldorf Trekan presente en el encuentro: «¡Buen Provecho!» adornado con ramas de laurel y grecas clásicas](/imagenes-web/pentatlon-waldorf-buen-provecho-laurel.webp)
 
 ---
 
 ## 📸 Galería Fotográfica: Los Momentos de la Pentatlón en San Felipe 2026
 
 ```gallery
-https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp
-https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-presente-madera-sur.webp
-https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-disciplinas-noble-esfuerzo.webp
-https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-coronacion-laurel.webp
-https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-circulo-manos.webp
-https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-estudiantes-trekan.webp
-https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-escenario-olimpiadas.webp
-https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-banquete-comunitario.webp
-https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/object/public/imagenes-web/pentatlon-waldorf-buen-provecho-laurel.webp
+/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp
+/imagenes-web/pentatlon-waldorf-presente-madera-sur.webp
+/imagenes-web/pentatlon-waldorf-disciplinas-noble-esfuerzo.webp
+/imagenes-web/pentatlon-waldorf-coronacion-laurel.webp
+/imagenes-web/pentatlon-waldorf-circulo-manos.webp
+/imagenes-web/pentatlon-waldorf-estudiantes-trekan.webp
+/imagenes-web/pentatlon-waldorf-escenario-olimpiadas.webp
+/imagenes-web/pentatlon-waldorf-banquete-comunitario.webp
+/imagenes-web/pentatlon-waldorf-buen-provecho-laurel.webp
 ```
 
 ---

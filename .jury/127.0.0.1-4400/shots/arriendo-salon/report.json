@@ -1,20 +1,29 @@
 {
   "url": "http://127.0.0.1:4400/arriendo-salon",
-  "errors": [],
+  "errors": [
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED"
+  ],
   "failed": [
     "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
-    "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[desktop] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_CONNECTION_CLOSED",
+    "[desktop] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_CONNECTION_CLOSED",
+    "[desktop] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED",
     "[keyboard] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[hover] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[hover] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_CONNECTION_CLOSED",
+    "[hover] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_CONNECTION_CLOSED",
     "[mobile] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[reduced] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED"
   ],
   "desktop": {
-    "loadMs": 158,
+    "loadMs": 146,
     "loaderMs": null,
-    "settledMs": 2746,
+    "settledMs": 2721,
     "vitals": {
-      "lcpMs": 132,
+      "lcpMs": 128,
       "lcpElement": "img.object-cover",
       "cls": 0
     },
@@ -25,14 +34,14 @@
       "Arriendo de Salón"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Inicio 32x20",
       "Arriendo de Salón 113x20",
       "Economía Fraterna 117x20",
       "Contacto 56x20",
       "Agregar otro día 133x20",
       "Quiénes Somos 98x20",
-      "Pedagogía Waldorf 122x20",
-      "Admisión 2027 97x20"
+      "Pedagogía Waldorf 122x20"
     ],
     "glHidden": [],
     "title": "Arriendo de Salón Multiuso | Comunidad Colegio Waldorf Trekan | Trekan",
@@ -51,11 +60,11 @@
   },
   "mobile": {
     "throttled": true,
-    "loadMs": 4023,
+    "loadMs": 3965,
     "loaderMs": null,
-    "settledMs": 6127,
+    "settledMs": 6045,
     "vitals": {
-      "lcpMs": 2068,
+      "lcpMs": 2008,
       "lcpElement": "img.object-cover",
       "cls": 0
     },
@@ -66,21 +75,21 @@
       "Arriendo de Salón"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Agregar otro día 133x20",
       "Quiénes Somos 98x20",
       "Pedagogía Waldorf 122x20",
       "Admisión 2027 97x20",
       "Noticias & Crónicas 121x20",
       "Arriendo de Salón 113x20",
-      "Puerto Varas 64x15",
-      "Puerto Montt 65x15"
+      "Puerto Varas 64x15"
     ],
     "glHidden": [],
     "title": "Arriendo de Salón Multiuso | Comunidad Colegio Waldorf Trekan | Trekan",
     "glOn": false,
     "scrollFps": {
-      "fps": 59,
-      "worstFrameMs": 67
+      "fps": 60,
+      "worstFrameMs": 17
     }
   },
   "files": [
@@ -134,6 +143,7 @@
   ],
   "keyboard": {
     "stops": [
+      "a \"Saltar al contenido principal\"",
       "a \"COLEGIO WALDORF Trekan Educamos para la \"",
       "a \"Inicio\"",
       "button \"Nosotros\"",
@@ -144,8 +154,7 @@
       "button \"SONIDO\"",
       "button \"ES\"",
       "a \"Consultar Fechas\"",
-      "input \"INPUT\"",
-      "input \"INPUT\""
+      "input \"Fecha del día 1\""
     ],
     "skipLinkFirst": false,
     "noVisibleFocus": [],
@@ -263,27 +272,16 @@
         "id": "color-contrast",
         "impact": "serious",
         "help": "Elements must meet minimum color contrast ratio thresholds",
-        "count": 17,
+        "count": 11,
         "nodes": [
-          ".max-w-sm > h3 (#4a6b53 on #1a2e25, 2.4:1, needs 3:1)",
-          "div:nth-child(1) > .mb-1.text-white\\/60.tracking-wider (#b7c4ba on #4a6b53, 3.3:1, needs 4.5:1)",
-          "div:nth-child(3) > .mb-1.text-white\\/60.tracking-wider (#b7c4ba on #4a6b53, 3.3:1, needs 4.5:1)",
-          "div:nth-child(4) > .mb-1.text-white\\/60.tracking-wider (#b7c4ba on #4a6b53, 3.3:1, needs 4.5:1)"
-        ]
-      },
-      {
-        "id": "label",
-        "impact": "critical",
-        "help": "Form elements must have labels",
-        "count": 3,
-        "nodes": [
-          "input[min=\"2026-11-24\"]",
-          "div:nth-child(2) > input[type=\"time\"]",
-          "div:nth-child(3) > input[type=\"time\"]"
+          ".max-w-sm > .text-2xl.gap-3 (#1a3526 on #1a2e25, 1.08:1, needs 3:1)",
+          ".bg-\\[var\\(--color-waldorf-mustard\\)\\] (#1a2e25 on #946820, 2.91:1, needs 4.5:1)",
+          ".text-\\[var\\(--color-waldorf-mustard\\)\\].text-4xl.font-serif (#946820 on #31493c, 1.98:1, needs 3:1)",
+          "a[href$=\"puerto-varas\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)"
         ]
       }
     ],
-    "serious": 2,
+    "serious": 1,
     "contrastNeedsReview": 21
   }
 }

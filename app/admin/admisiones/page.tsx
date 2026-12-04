@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createClient } from '@/utils/supabase/client';
+import ADMISION_CONFIG from '@/config/admision';
 import * as XLSX from 'xlsx';
 import { Clock, CheckCircle, MessageSquare, Flame, Trash2, Calendar, User, GripVertical, Download, XCircle, Archive, Edit3 , Search, Table, Columns} from 'lucide-react';
 import MatrizExcelAdmisiones, { extractHorarioPreferido, extractDudasComentarios } from '@/components/admin/MatrizExcelAdmisiones';
@@ -303,45 +304,31 @@ export default function AdmisionesPage() {
   const [filtroCurso, setFiltroCurso] = useState<string>('');
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [viewMode, setViewMode] = useState<'kanban'|'table'>('kanban');
-  const cursosUnicos = Array.from(new Set(leads.map(l => {
-    if (!l.curso_postula) return 'Sin Especificar';
-    if (l.curso_postula.length > 35) return 'Requiere Revisión (Texto Largo)';
-    const c = l.curso_postula.toLowerCase();
-    if (c.includes('kinde')) return 'Kinder (2027)';
-    if (c.includes('1ro') || c.includes('1ero') || c.includes('primero') || c.includes('1 b') || c.includes('1 medio')) return '1ro Básico (2027)';
-    if (c.includes('2do') || c.includes('segundo') || c.includes('2 b') || c.match(/2[^a-z]*b/)) return '2do Básico (2027)';
-    if (c.includes('3ro') || c.includes('tercero') || c.includes('3 b') || c.match(/3[^a-z]*b/)) return '3ro Básico (2027)';
-    if (c.includes('4to') || c.includes('cuarto') || c.includes('4 b') || c.match(/4[^a-z]*b/)) return '4to Básico (2027)';
-    if (c.includes('5to') || c.includes('quinto') || c.includes('5 b') || c.match(/5[^a-z]*b/)) return '5to Básico (2027)';
-    if (c.includes('6to') || c.includes('sexto') || c.includes('6 b') || c.match(/6[^a-z]*b/)) return '6to Básico (2027)';
-    if (c.includes('7mo') || c.includes('septimo') || c.includes('séptimo') || c.match(/7[^a-z]*b/)) return '7mo Básico (2027)';
-    if (c.includes('8vo') || c.includes('octavo') || c.match(/8[^a-z]*b/)) return '8vo Básico (2027)';
+  const normalizeCursoLabel = (curso?: string | null, fallback = 'Sin Especificar') => {
+    if (!curso) return fallback;
+    if (curso.length > 35) return 'Requiere Revisión (Texto Largo)';
+    const yr = ADMISION_CONFIG.activeYear;
+    const c = curso.toLowerCase();
+    if (c.includes('kinde')) return `Kinder (${yr})`;
+    if (c.includes('1ro') || c.includes('1ero') || c.includes('primero') || c.includes('1 b') || c.includes('1 medio')) return `1ro Básico (${yr})`;
+    if (c.includes('2do') || c.includes('segundo') || c.includes('2 b') || c.match(/2[^a-z]*b/)) return `2do Básico (${yr})`;
+    if (c.includes('3ro') || c.includes('tercero') || c.includes('3 b') || c.match(/3[^a-z]*b/)) return `3ro Básico (${yr})`;
+    if (c.includes('4to') || c.includes('cuarto') || c.includes('4 b') || c.match(/4[^a-z]*b/)) return `4to Básico (${yr})`;
+    if (c.includes('5to') || c.includes('quinto') || c.includes('5 b') || c.match(/5[^a-z]*b/)) return `5to Básico (${yr})`;
+    if (c.includes('6to') || c.includes('sexto') || c.includes('6 b') || c.match(/6[^a-z]*b/)) return `6to Básico (${yr})`;
+    if (c.includes('7mo') || c.includes('septimo') || c.includes('séptimo') || c.match(/7[^a-z]*b/)) return `7mo Básico (${yr})`;
+    if (c.includes('8vo') || c.includes('octavo') || c.match(/8[^a-z]*b/)) return `8vo Básico (${yr})`;
     if (c.includes('medio') || c.includes('14 años') || c.includes('13 años')) return 'Ed. Media / Fuera de Rango';
-    return l.curso_postula.split(' | ')[0].trim(); // Fallback to clean raw
-  }).filter(Boolean))).sort();
+    return fallback === 'Otros / Requiere Revisión' ? fallback : curso.split(' | ')[0].trim();
+  };
+
+  const cursosUnicos = Array.from(new Set(leads.map(l => normalizeCursoLabel(l.curso_postula)).filter(Boolean))).sort();
 
   const [filtroOrigen, setFiltroOrigen] = useState<string>('');
   const origenesUnicos = Array.from(new Set(leads.map(l => l.origen || 'Sin Origen').filter(Boolean))).sort();
 
   const filteredLeads = leads.filter(l => {
-    const cleanCurso = (curso: string) => {
-      if (!curso) return 'Sin Especificar';
-      if (curso.length > 35) return 'Requiere Revisión (Texto Largo)';
-      const c = curso.toLowerCase();
-      if (c.includes('kinde')) return 'Kinder (2027)';
-      if (c.includes('1ro') || c.includes('1ero') || c.includes('primero') || c.includes('1 b') || c.includes('1 medio')) return '1ro Básico (2027)';
-      if (c.includes('2do') || c.includes('segundo') || c.includes('2 b') || c.match(/2[^a-z]*b/)) return '2do Básico (2027)';
-      if (c.includes('3ro') || c.includes('tercero') || c.includes('3 b') || c.match(/3[^a-z]*b/)) return '3ro Básico (2027)';
-      if (c.includes('4to') || c.includes('cuarto') || c.includes('4 b') || c.match(/4[^a-z]*b/)) return '4to Básico (2027)';
-      if (c.includes('5to') || c.includes('quinto') || c.includes('5 b') || c.match(/5[^a-z]*b/)) return '5to Básico (2027)';
-      if (c.includes('6to') || c.includes('sexto') || c.includes('6 b') || c.match(/6[^a-z]*b/)) return '6to Básico (2027)';
-      if (c.includes('7mo') || c.includes('septimo') || c.includes('séptimo') || c.match(/7[^a-z]*b/)) return '7mo Básico (2027)';
-      if (c.includes('8vo') || c.includes('octavo') || c.match(/8[^a-z]*b/)) return '8vo Básico (2027)';
-      if (c.includes('medio') || c.includes('14 años') || c.includes('13 años')) return 'Ed. Media / Fuera de Rango';
-      return curso.split(' | ')[0].trim();
-    };
-    
-    if (filtroCurso && cleanCurso(l.curso_postula) !== filtroCurso) return false;
+    if (filtroCurso && normalizeCursoLabel(l.curso_postula) !== filtroCurso) return false;
     
     const leadOrigen = l.origen || 'Sin Origen';
         if (filtroOrigen && leadOrigen !== filtroOrigen) return false;
@@ -358,29 +345,9 @@ export default function AdmisionesPage() {
 
   // Cálculo de Demanda Activa (Omitiendo descartados)
   const activeLeads = leads.filter(l => l.estado !== 'no_corresponde' && l.estado !== 'no_continua');
-  
-  const normalizeCourse = (cursoRaw: string) => {
-    if (!cursoRaw) return 'Sin Especificar';
-    if (cursoRaw.length > 35) return 'Requiere Revisión (Texto Largo)';
-    
-    const c = cursoRaw.toLowerCase();
-    
-    if (c.includes('kinde')) return 'Kinder (2027)';
-    if (c.includes('1ro') || c.includes('1ero') || c.includes('primero') || c.includes('1 b')) return '1ro Básico (2027)';
-    if (c.includes('2do') || c.includes('segundo') || c.includes('2 b') || c.match(/2[^a-z]*b/)) return '2do Básico (2027)';
-    if (c.includes('3ro') || c.includes('tercero') || c.includes('3 b') || c.match(/3[^a-z]*b/)) return '3ro Básico (2027)';
-    if (c.includes('4to') || c.includes('cuarto') || c.includes('4 b') || c.match(/4[^a-z]*b/)) return '4to Básico (2027)';
-    if (c.includes('5to') || c.includes('quinto') || c.includes('5 b') || c.match(/5[^a-z]*b/)) return '5to Básico (2027)';
-    if (c.includes('6to') || c.includes('sexto') || c.includes('6 b') || c.match(/6[^a-z]*b/)) return '6to Básico (2027)';
-    if (c.includes('7mo') || c.includes('septimo') || c.includes('séptimo') || c.match(/7[^a-z]*b/)) return '7mo Básico (2027)';
-    if (c.includes('8vo') || c.includes('octavo') || c.match(/8[^a-z]*b/)) return '8vo Básico (2027)';
-    if (c.includes('medio') || c.includes('14 años') || c.includes('13 años')) return 'Ed. Media / Fuera de Rango';
-    
-    return 'Otros / Requiere Revisión';
-  };
 
   const demandByCourse = activeLeads.reduce((acc, lead) => {
-    const cursoNorm = normalizeCourse(lead.curso_postula || '');
+    const cursoNorm = normalizeCursoLabel(lead.curso_postula || '', 'Otros / Requiere Revisión');
     acc[cursoNorm] = (acc[cursoNorm] || 0) + 1;
     return acc;
   }, {} as Record<string, number>);

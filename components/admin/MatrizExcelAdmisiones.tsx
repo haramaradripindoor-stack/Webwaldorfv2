@@ -21,6 +21,7 @@ import {
   X
 } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
+import ADMISION_CONFIG from '@/config/admision';
 
 export type LeadAdmision = {
   id: string;
@@ -73,7 +74,7 @@ export function extractDudasComentarios(lead: LeadAdmision): string {
 export function updateSerializedCursoField(currentCursoPostula: string | undefined, key: string, newValue: string): string {
   const raw = currentCursoPostula || '';
   if (!raw.includes('|')) {
-    const course = raw.trim() || 'Kinder (2027)';
+    const course = raw.trim() || `Kinder (${ADMISION_CONFIG.activeYear})`;
     return `${course} | ${key}: ${newValue.trim()}`;
   }
   const parts = raw.split('|').map(p => p.trim());
@@ -97,16 +98,18 @@ interface MatrizExcelAdmisionesProps {
   columnsConfig: { id: string; title: string; color: string; bg: string }[];
 }
 
-const officialCourses2027 = [
-  'Kinder (2027)',
-  '1ro Básico (2027)',
-  '2do Básico (2027)',
-  '3ro Básico (2027)',
-  '4to Básico (2027)',
-  '5to Básico (2027)',
-  '6to Básico (2027)',
-  '7mo Básico (2027)',
-  '8vo Básico (2027)',
+const ACTIVE_YEAR = ADMISION_CONFIG.activeYear;
+
+const officialCoursesActive = [
+  `Kinder (${ACTIVE_YEAR})`,
+  `1ro Básico (${ACTIVE_YEAR})`,
+  `2do Básico (${ACTIVE_YEAR})`,
+  `3ro Básico (${ACTIVE_YEAR})`,
+  `4to Básico (${ACTIVE_YEAR})`,
+  `5to Básico (${ACTIVE_YEAR})`,
+  `6to Básico (${ACTIVE_YEAR})`,
+  `7mo Básico (${ACTIVE_YEAR})`,
+  `8vo Básico (${ACTIVE_YEAR})`,
   'Medio Menor-Medio Mayor-Transición',
   'Ed. Media / Fuera de Rango',
   'Consultas / Por coordinar',
@@ -119,17 +122,17 @@ const archetypes = [
   { id: 'interes_estetico', label: '🎨 Afinidad Visual / Estética (Expectativa)', color: 'bg-amber-50 text-amber-700 border border-amber-200' },
 ];
 
-// Metas de quórum por curso para 2027
+// Metas de quórum por curso
 const quorumTargets: Record<string, number> = {
-  'Kinder (2027)': 5,
-  '1ro Básico (2027)': 5,
-  '2do Básico (2027)': 6,
-  '3ro Básico (2027)': 5,
-  '4to Básico (2027)': 5,
-  '5to Básico (2027)': 5,
-  '6to Básico (2027)': 5,
-  '7mo Básico (2027)': 5,
-  '8vo Básico (2027)': 5,
+  [`Kinder (${ACTIVE_YEAR})`]: 5,
+  [`1ro Básico (${ACTIVE_YEAR})`]: 5,
+  [`2do Básico (${ACTIVE_YEAR})`]: 6,
+  [`3ro Básico (${ACTIVE_YEAR})`]: 5,
+  [`4to Básico (${ACTIVE_YEAR})`]: 5,
+  [`5to Básico (${ACTIVE_YEAR})`]: 5,
+  [`6to Básico (${ACTIVE_YEAR})`]: 5,
+  [`7mo Básico (${ACTIVE_YEAR})`]: 5,
+  [`8vo Básico (${ACTIVE_YEAR})`]: 5,
 };
 
 const ARANCEL_REFERENCIAL = 310000; // Arancel mensual estimado
@@ -157,15 +160,15 @@ export default function MatrizExcelAdmisiones({
   const normalizeCourse = (raw: string): string => {
     if (!raw) return 'Consultas / Por coordinar';
     const c = raw.toLowerCase();
-    if (c.includes('kinde')) return 'Kinder (2027)';
-    if (c.includes('1ro') || c.includes('1ero') || c.includes('primero') || c.includes('1 b')) return '1ro Básico (2027)';
-    if (c.includes('2do') || c.includes('segundo') || c.includes('2 b') || c.match(/2[^a-z]*b/)) return '2do Básico (2027)';
-    if (c.includes('3ro') || c.includes('tercero') || c.includes('3 b') || c.match(/3[^a-z]*b/)) return '3ro Básico (2027)';
-    if (c.includes('4to') || c.includes('cuarto') || c.includes('4 b') || c.match(/4[^a-z]*b/)) return '4to Básico (2027)';
-    if (c.includes('5to') || c.includes('quinto') || c.includes('5 b') || c.match(/5[^a-z]*b/)) return '5to Básico (2027)';
-    if (c.includes('6to') || c.includes('sexto') || c.includes('6 b') || c.match(/6[^a-z]*b/)) return '6to Básico (2027)';
-    if (c.includes('7mo') || c.includes('septimo') || c.includes('séptimo') || c.match(/7[^a-z]*b/)) return '7mo Básico (2027)';
-    if (c.includes('8vo') || c.includes('octavo') || c.match(/8[^a-z]*b/)) return '8vo Básico (2027)';
+    if (c.includes('kinde')) return `Kinder (${ACTIVE_YEAR})`;
+    if (c.includes('1ro') || c.includes('1ero') || c.includes('primero') || c.includes('1 b')) return `1ro Básico (${ACTIVE_YEAR})`;
+    if (c.includes('2do') || c.includes('segundo') || c.includes('2 b') || c.match(/2[^a-z]*b/)) return `2do Básico (${ACTIVE_YEAR})`;
+    if (c.includes('3ro') || c.includes('tercero') || c.includes('3 b') || c.match(/3[^a-z]*b/)) return `3ro Básico (${ACTIVE_YEAR})`;
+    if (c.includes('4to') || c.includes('cuarto') || c.includes('4 b') || c.match(/4[^a-z]*b/)) return `4to Básico (${ACTIVE_YEAR})`;
+    if (c.includes('5to') || c.includes('quinto') || c.includes('5 b') || c.match(/5[^a-z]*b/)) return `5to Básico (${ACTIVE_YEAR})`;
+    if (c.includes('6to') || c.includes('sexto') || c.includes('6 b') || c.match(/6[^a-z]*b/)) return `6to Básico (${ACTIVE_YEAR})`;
+    if (c.includes('7mo') || c.includes('septimo') || c.includes('séptimo') || c.match(/7[^a-z]*b/)) return `7mo Básico (${ACTIVE_YEAR})`;
+    if (c.includes('8vo') || c.includes('octavo') || c.match(/8[^a-z]*b/)) return `8vo Básico (${ACTIVE_YEAR})`;
     if (c.includes('medio menor') || c.includes('transición') || c.includes('transicion')) return 'Medio Menor-Medio Mayor-Transición';
     if (c.includes('medio') || c.includes('14 años') || c.includes('13 años')) return 'Ed. Media / Fuera de Rango';
     if (raw.includes(' | ')) return raw.split(' | ')[0].trim();
@@ -1170,7 +1173,7 @@ export default function MatrizExcelAdmisiones({
                       {/* [E] CURSO POSTULADO (Dropdown con cursos oficiales y soporte hermanos) */}
                       <td className="p-2.5 border-r border-gray-100">
                         <select
-                          value={officialCourses2027.includes(lead.curso_postula) ? lead.curso_postula : (lead.curso_postula && lead.curso_postula.includes(',') ? lead.curso_postula : normalizeCourse(lead.curso_postula))}
+                          value={officialCoursesActive.includes(lead.curso_postula) ? lead.curso_postula : (lead.curso_postula && lead.curso_postula.includes(',') ? lead.curso_postula : normalizeCourse(lead.curso_postula))}
                           onChange={(e) => {
                             const newCourse = e.target.value;
                             let fullValue = newCourse;
@@ -1183,12 +1186,12 @@ export default function MatrizExcelAdmisiones({
                           }}
                           className="w-full bg-transparent border-0 font-medium text-gray-800 text-xs py-1 px-1.5 rounded hover:bg-gray-100/80 outline-none cursor-pointer focus:bg-white focus:ring-1 focus:ring-[var(--color-waldorf-mustard)]"
                         >
-                          {!officialCourses2027.includes(lead.curso_postula) && lead.curso_postula && (
+                          {!officialCoursesActive.includes(lead.curso_postula) && lead.curso_postula && (
                             <option value={lead.curso_postula}>
                               {lead.curso_postula.includes(',') ? `👫 ${lead.curso_postula}` : lead.curso_postula}
                             </option>
                           )}
-                          {officialCourses2027.map(curso => (
+                          {officialCoursesActive.map(curso => (
                             <option key={curso} value={curso}>{curso}</option>
                           ))}
                         </select>

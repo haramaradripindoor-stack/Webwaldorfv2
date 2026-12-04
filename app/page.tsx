@@ -6,6 +6,7 @@ import dynamic from 'next/dynamic'
 
 // Lazy loaded client components (Code Splitting)
 const PedagogiaHorizontal = dynamic(() => import('@/components/PedagogiaHorizontal'))
+const TalleresAccordionSection = dynamic(() => import('@/components/TalleresAccordionSection'))
 const ActividadesSection = dynamic(() => import('@/components/ActividadesSection'))
 const NewsSection = dynamic(() => import('@/components/NewsSection'))
 const BentoGrid = dynamic(() => import('@/components/BentoGrid'))
@@ -138,6 +139,7 @@ export default async function Home() {
         {/* 5. CAMINO EDUCATIVO Y BENTO GRID (Fórmula Feature -> Beneficio -> Titular) */}
         <PedagogiaHorizontal />
         <BentoGrid />
+        <TalleresAccordionSection />
         
         {/* 6. ELEMENTO HUMANO, COMUNIDAD Y RITMO */}
         <TeamSection />

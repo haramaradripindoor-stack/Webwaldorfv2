@@ -1,21 +1,54 @@
 {
-  "url": "http://127.0.0.1:4400/__shoot-missing-page-1795523898317",
-  "errors": [],
+  "url": "http://127.0.0.1:4400/__shoot-missing-page-1795539335743",
+  "errors": [
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[keyboard] Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+    "[keyboard] Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+    "[hover] Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+    "[hover] Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_NAME_NOT_RESOLVED",
+    "[mobile] Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "[mobile] Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "[mobile] Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "[mobile] Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "[reduced] Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "[reduced] Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "[reduced] Failed to load resource: net::ERR_INTERNET_DISCONNECTED",
+    "[reduced] Failed to load resource: net::ERR_INTERNET_DISCONNECTED"
+  ],
   "failed": [
     "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[desktop] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_CONNECTION_CLOSED",
     "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[desktop] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_CONNECTION_CLOSED",
     "[keyboard] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[keyboard] https://www.facebook.com/tr?id=1351193506984796&ev=PageView&noscript=1 net::ERR_NAME_NOT_RESOLVED",
+    "[keyboard] https://connect.facebook.net/en_US/fbevents.js net::ERR_NAME_NOT_RESOLVED",
     "[hover] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[hover] https://www.facebook.com/tr?id=1351193506984796&ev=PageView&noscript=1 net::ERR_NAME_NOT_RESOLVED",
+    "[hover] https://connect.facebook.net/en_US/fbevents.js net::ERR_NAME_NOT_RESOLVED",
+    "[hover] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_CONNECTION_CLOSED",
+    "[hover] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_NAME_NOT_RESOLVED",
+    "[mobile] https://www.facebook.com/tr?id=1351193506984796&ev=PageView&noscript=1 net::ERR_INTERNET_DISCONNECTED",
+    "[mobile] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_INTERNET_DISCONNECTED",
+    "[mobile] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_INTERNET_DISCONNECTED",
+    "[mobile] https://connect.facebook.net/en_US/fbevents.js net::ERR_INTERNET_DISCONNECTED",
     "[mobile] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
-    "[reduced] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED"
+    "[reduced] https://www.facebook.com/tr?id=1351193506984796&ev=PageView&noscript=1 net::ERR_INTERNET_DISCONNECTED",
+    "[reduced] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[reduced] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_INTERNET_DISCONNECTED",
+    "[reduced] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_INTERNET_DISCONNECTED",
+    "[reduced] https://connect.facebook.net/en_US/fbevents.js net::ERR_INTERNET_DISCONNECTED"
   ],
   "desktop": {
-    "loadMs": 116,
+    "loadMs": 111,
     "loaderMs": null,
-    "settledMs": 2280,
+    "settledMs": 2286,
     "vitals": {
-      "lcpMs": 92,
-      "lcpElement": null,
+      "lcpMs": 468,
+      "lcpElement": "h1.text-5xl",
       "cls": 0
     },
     "height": 1707,
@@ -25,14 +58,14 @@
       "Un sendero que se ha transformado"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Inicio 32x20",
       "Arriendo de Salón 113x20",
       "Economía Fraterna 117x20",
       "Contacto 56x20",
       "Diario y Noticias 87x16",
       "Recursos Waldorf 97x16",
-      "Contacto Directo 90x16",
-      "Quiénes Somos 98x20"
+      "Contacto Directo 90x16"
     ],
     "glHidden": [],
     "title": "Página no encontrada | Colegio Waldorf Trekan Puerto Varas | Trekan",
@@ -51,11 +84,11 @@
   },
   "mobile": {
     "throttled": true,
-    "loadMs": 2924,
+    "loadMs": 2855,
     "loaderMs": null,
-    "settledMs": 4899,
+    "settledMs": 4837,
     "vitals": {
-      "lcpMs": 3664,
+      "lcpMs": 3632,
       "lcpElement": "h1.text-5xl",
       "cls": 0.008
     },
@@ -66,21 +99,21 @@
       "Un sendero que se ha transformado"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Diario y Noticias 87x16",
       "Recursos Waldorf 97x16",
       "Contacto Directo 90x16",
       "Quiénes Somos 98x20",
       "Pedagogía Waldorf 122x20",
       "Admisión 2027 97x20",
-      "Noticias & Crónicas 121x20",
-      "Arriendo de Salón 113x20"
+      "Noticias & Crónicas 121x20"
     ],
     "glHidden": [],
     "title": "Página no encontrada | Colegio Waldorf Trekan Puerto Varas | Trekan",
     "glOn": false,
     "scrollFps": {
-      "fps": 59,
-      "worstFrameMs": 83
+      "fps": 60,
+      "worstFrameMs": 17
     }
   },
   "files": [
@@ -134,6 +167,7 @@
   ],
   "keyboard": {
     "stops": [
+      "a \"Saltar al contenido principal\"",
       "a \"COLEGIO WALDORF Trekan Educamos para la \"",
       "a \"Inicio\"",
       "button \"Nosotros\"",
@@ -144,8 +178,7 @@
       "button \"SONIDO\"",
       "button \"ES\"",
       "a \"VOLVER AL INICIO\"",
-      "a \"ADMISIÓN 2027\"",
-      "a \"Diario y Noticias\""
+      "a \"ADMISIÓN 2027\""
     ],
     "skipLinkFirst": false,
     "noVisibleFocus": [],
@@ -261,12 +294,12 @@
         "id": "color-contrast",
         "impact": "serious",
         "help": "Elements must meet minimum color contrast ratio thresholds",
-        "count": 12,
+        "count": 10,
         "nodes": [
-          ".text-\\[var\\(--color-waldorf-sage\\)\\].tracking-wider.font-semibold (#6b8e7b on #faf8f5, 3.42:1, needs 4.5:1)",
-          ".text-\\[9px\\] (#e07a5f on #faf8f5, 2.78:1, needs 4.5:1)",
           ".bg-\\[\\#2C3E35\\]\\/5 (#d35d3e on #f0f0ec, 3.4:1, needs 4.5:1)",
-          ".bg-\\[\\#D35D3E\\] (#ffffff on #d35d3e, 3.88:1, needs 4.5:1)"
+          ".bg-\\[\\#D35D3E\\] (#ffffff on #d35d3e, 3.88:1, needs 4.5:1)",
+          "a[href$=\"puerto-varas\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)",
+          "a[href$=\"puerto-montt\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)"
         ]
       }
     ],

@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useScroll, useTransform, AnimatePresence } from 'framer-motion'
+import { motion, useScroll, useTransform, AnimatePresence, useReducedMotion } from 'framer-motion'
 import { ArrowRight, Leaf, Volume2, VolumeX } from 'lucide-react'
 import { useRef, useState, useEffect } from 'react'
 import dynamic from 'next/dynamic'
@@ -11,6 +11,7 @@ import ADMISION_CONFIG from '@/config/admision'
 export default function Hero({ data }: { data?: any }) {
   const containerRef = useRef<HTMLElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
+  const shouldReduceMotion = useReducedMotion()
   const [isMounted, setIsMounted] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const [showScroll, setShowScroll] = useState(false)
@@ -193,20 +194,22 @@ export default function Hero({ data }: { data?: any }) {
       </div>
       
       {/* Scroll Indicator — aparece solo después del splash */}
-      <motion.div
-        className="hidden md:flex absolute bottom-3 left-1/2 -translate-x-1/2 flex-col items-center gap-1.5 z-10 cursor-pointer pointer-events-auto"
-        initial={{ opacity: 0, y: 10 }}
-        animate={showScroll ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-        transition={{ duration: 1.2, ease: [0.16, 1, 0.3, 1] }}
-        onClick={() => window.scrollBy({ top: window.innerHeight * 0.9, behavior: 'smooth' })}
+      <motion.button
+        type="button"
+        aria-label="Desplazarse hacia el contenido"
+        className="hidden md:flex absolute bottom-3 left-1/2 -translate-x-1/2 flex-col items-center gap-1.5 z-10 cursor-pointer pointer-events-auto bg-transparent border-0"
+        initial={shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+        animate={showScroll ? { opacity: 1, y: 0 } : shouldReduceMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
+        transition={{ duration: shouldReduceMotion ? 0 : 1.2, ease: [0.16, 1, 0.3, 1] }}
+        onClick={() => window.scrollBy({ top: window.innerHeight * 0.9, behavior: shouldReduceMotion ? 'auto' : 'smooth' })}
       >
         <span className="text-[10px] uppercase tracking-[0.4em] font-mono text-white/85">Descubrir</span>
         <motion.div
-          animate={{ scaleY: [1, 1.3, 1], opacity: [0.4, 0.9, 0.4] }}
-          transition={{ repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}
+          animate={shouldReduceMotion ? undefined : { scaleY: [1, 1.3, 1], opacity: [0.4, 0.9, 0.4] }}
+          transition={shouldReduceMotion ? undefined : { repeat: Infinity, duration: 2.4, ease: 'easeInOut' }}
           className="w-[1px] h-6 bg-gradient-to-b from-white/60 to-transparent origin-top"
         />
-      </motion.div>
+      </motion.button>
     </section>
   )
 }

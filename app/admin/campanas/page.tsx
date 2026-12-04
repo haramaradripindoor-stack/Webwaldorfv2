@@ -5,6 +5,7 @@ import dynamic from 'next/dynamic';
 import { Mail, Send, Users, History, CheckCircle2, ChevronRight, FileJson, Download, Upload, Plus, Trash2, Edit2, X, Tag } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { emailTemplates } from '@/lib/emailTemplates';
+import ADMISION_CONFIG from '@/config/admision';
 import * as XLSX from 'xlsx';
 
 const EmailEditor = dynamic(() => import('react-email-editor'), { ssr: false });
@@ -90,7 +91,7 @@ export default function CampanasPage() {
       .map(c => c.email);
     
     setSelectedContacts(bigradoEmails);
-    setSubject('🌿 Un espacio que se abre: Apertura del Bigrado 2° y 3° Básico 2027 en Trekan');
+    setSubject(`🌿 Un espacio que se abre: Apertura del Bigrado 2° y 3° Básico ${ADMISION_CONFIG.activeYear} en Trekan`);
     
     const bigradoTemplate = emailTemplates.find(t => t.id === 'apertura-bigrado-2-3');
     if (bigradoTemplate) {
@@ -373,7 +374,7 @@ export default function CampanasPage() {
     const worksheetData = filteredContacts.map(c => ({
       Email: c.email,
       Nombre: c.nombre || '',
-      'Curso (2027)': c.curso || 'Sin Especificar',
+      [`Curso (${ADMISION_CONFIG.activeYear})`]: c.curso || 'Sin Especificar',
       'Hijo/a Postulante': c.nombreNino || '',
       'Edad Niño': c.edadNino || '',
       Estado: c.estado || 'nuevo',
@@ -615,7 +616,7 @@ export default function CampanasPage() {
                     className="bg-white border border-[var(--color-waldorf-sage)]/30 text-[var(--color-waldorf-moss)] text-xs font-bold rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--color-waldorf-moss)] shadow-sm"
                   >
                     <option value="">Todos los Cursos</option>
-                    <option value="BIGRADO_2_3">🌟 Bigrado 2° y 3° Básico (2027) ({bigradoCount} fam.)</option>
+                    <option value="BIGRADO_2_3">🌟 Bigrado 2° y 3° Básico ({ADMISION_CONFIG.activeYear}) ({bigradoCount} fam.)</option>
                     {allCursos.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                   <button 
@@ -686,7 +687,7 @@ export default function CampanasPage() {
                       <th className="px-6 py-4 text-center">Sel.</th>
                       <th className="px-6 py-4">Email</th>
                       <th className="px-6 py-4">Nombre / Origen</th>
-                      <th className="px-6 py-4">Curso (2027)</th>
+                      <th className="px-6 py-4">Curso ({ADMISION_CONFIG.activeYear})</th>
                       <th className="px-6 py-4">Etiquetas</th>
                       <th className="px-6 py-4">Fuente</th>
                       <th className="px-6 py-4">Fecha Captura</th>

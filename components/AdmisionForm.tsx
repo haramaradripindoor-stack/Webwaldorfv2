@@ -1,13 +1,15 @@
 'use client'
 
 import { useState } from 'react'
-import { Send, CalendarClock, Check, Sparkles, Users } from 'lucide-react'
+import { Send, CalendarClock, CalendarDays, ChevronLeft, ChevronRight, Check, Sparkles } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ADMISION_CONFIG, CURSOS_DISPONIBLES } from '@/config/admision'
 import { trackLeadConversion } from '@/lib/tracking'
 
 export default function AdmisionForm() {
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
+  const [calendarOpen, setCalendarOpen] = useState(false)
+  const [monthOffset, setMonthOffset] = useState(0)
   const [selectedCourses, setSelectedCourses] = useState<string[]>(['Jardín Infantil (3 a 5 años)'])
   
   // Handlers para el form
@@ -130,7 +132,7 @@ export default function AdmisionForm() {
               
               <div className="flex items-center gap-4 bg-white/10 rounded-2xl p-4 border border-white/15 text-left max-w-lg mx-auto">
                 <img 
-                  src="/assets/Coordinadora.png" 
+                  src="/assets/Coordinadora.webp" 
                   alt="Ivonne Parada Aravena" 
                   width={56}
                   height={56}
@@ -263,12 +265,123 @@ export default function AdmisionForm() {
               </div>
             </div>
 
-            {/* Selector de Días Integrado */}
-            <div className="bg-black/20 p-6 rounded-2xl border border-white/15 mt-8 mb-6">
-              <h3 className="text-lg font-bold mb-4 flex items-center gap-3 text-white">
-                <CalendarClock className="text-[var(--accent-gold-soft)]" />
-                Día preferido para la visita
-              </h3>
+            {/* Selector de Días + Animated Date Picker Integrado */}
+            <div className="bg-black/20 p-6 rounded-2xl border border-white/15 mt-8 mb-6 relative">
+              <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+                <h3 className="text-lg font-bold flex items-center gap-3 text-white">
+                  <CalendarClock className="text-[var(--accent-gold-soft)]" />
+                  Día preferido para la visita
+                </h3>
+                <button
+                  type="button"
+                  onClick={() => setCalendarOpen((o) => !o)}
+                  aria-expanded={calendarOpen}
+                  className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-xs font-semibold text-[var(--accent-gold-soft)] transition-colors cursor-pointer"
+                >
+                  <CalendarDays size={14} />
+                  <span>{calendarOpen ? 'Ocultar calendario' : 'Elegir fecha exacta'}</span>
+                </button>
+              </div>
+
+              <AnimatePresence>
+                {calendarOpen && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -8, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -8, scale: 0.98 }}
+                    transition={{ type: 'spring', stiffness: 320, damping: 28 }}
+                    className="mb-5 p-4 rounded-2xl bg-[var(--surface-moss-deep)] border border-[var(--accent-gold-soft)]/30 shadow-xl"
+                  >
+                    {(() => {
+                      const base = new Date()
+                      const viewDate = new Date(base.getFullYear(), base.getMonth() + monthOffset, 1)
+                      const year = viewDate.getFullYear()
+                      const month = viewDate.getMonth()
+                      const monthName = viewDate.toLocaleDateString('es-CL', { month: 'long', year: 'numeric' })
+                      const firstWeekday = (viewDate.getDay() + 6) % 7
+                      const daysInMonth = new Date(year, month + 1, 0).getDate()
+                      const todayStart = new Date(base.getFullYear(), base.getMonth(), base.getDate())
+
+                      return (
+                        <div>
+                          <div className="flex items-center justify-between mb-3">
+                            <button
+                              type="button"
+                              onClick={() => setMonthOffset((m) => Math.max(0, m - 1))}
+                              disabled={monthOffset === 0}
+                              aria-label="Mes anterior"
+                              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 disabled:opacity-30 text-white cursor-pointer"
+                            >
+                              <ChevronLeft size={16} />
+                            </button>
+                            <span className="text-sm font-serif font-bold capitalize text-[var(--accent-gold-soft)]">
+                              {monthName}
+                            </span>
+                            <button
+                              type="button"
+                              onClick={() => setMonthOffset((m) => Math.min(3, m + 1))}
+                              disabled={monthOffset >= 3}
+                              aria-label="Mes siguiente"
+                              className="p-1.5 rounded-lg bg-white/5 hover:bg-white/15 disabled:opacity-30 text-white cursor-pointer"
+                            >
+                              <ChevronRight size={16} />
+                            </button>
+                          </div>
+
+                          <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-mono uppercase text-white/55 mb-1.5">
+                            {['Lu', 'Ma', 'Mi', 'Ju', 'Vi', 'Sá', 'Do'].map((d) => (
+                              <div key={d}>{d}</div>
+                            ))}
+                          </div>
+
+                          <div className="grid grid-cols-7 gap-1">
+                            {Array.from({ length: firstWeekday }).map((_, i) => (
+                              <div key={`empty-${i}`} />
+                            ))}
+                            {Array.from({ length: daysInMonth }).map((_, idx) => {
+                              const dayNum = idx + 1
+                              const cellDate = new Date(year, month, dayNum)
+                              const weekday = cellDate.getDay()
+                              const isWeekend = weekday === 0 || weekday === 6
+                              const isPast = cellDate <= todayStart
+                              const disabled = isWeekend || isPast
+                              const label = cellDate.toLocaleDateString('es-CL', {
+                                weekday: 'long',
+                                day: 'numeric',
+                                month: 'long',
+                              })
+                              const formatted = `${label.charAt(0).toUpperCase() + label.slice(1)} (Mañana)`
+                              const active = selectedDay === formatted
+
+                              return (
+                                <button
+                                  key={dayNum}
+                                  type="button"
+                                  disabled={disabled}
+                                  onClick={() => {
+                                    setSelectedDay(formatted)
+                                    setCalendarOpen(false)
+                                  }}
+                                  className={`h-8 rounded-lg text-xs font-medium transition-all ${
+                                    active
+                                      ? 'bg-[var(--accent-gold-soft)] text-[var(--surface-moss-deep)] font-bold shadow-md'
+                                      : disabled
+                                        ? 'text-white/25 cursor-not-allowed'
+                                        : 'text-white/90 hover:bg-white/15 cursor-pointer'
+                                  }`}
+                                >
+                                  {dayNum}
+                                </button>
+                              )
+                            })}
+                          </div>
+                        </div>
+                      )
+                    })()}
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
               <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
                 {['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'].map(dia => (
                   <button 
@@ -282,6 +395,11 @@ export default function AdmisionForm() {
                   </button>
                 ))}
               </div>
+              {selectedDay && !['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'].includes(selectedDay) && (
+                <p className="mt-3 text-xs text-[var(--accent-gold-soft)] font-medium">
+                  Fecha seleccionada: {selectedDay}
+                </p>
+              )}
             </div>
 
             <button 

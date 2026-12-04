@@ -1,20 +1,32 @@
 'use client'
 
 import { useState, useRef, useEffect } from 'react'
-import { Menu, X, ChevronDown, Globe } from 'lucide-react'
+import { Menu, X, ChevronDown, Globe, ArrowUpRight } from 'lucide-react'
+import { motion, AnimatePresence, useReducedMotion } from 'framer-motion'
 import Image from 'next/image'
 import Link from 'next/link'
 import ADMISION_CONFIG from '@/config/admision'
 
+const CURTAIN_LINKS = [
+  { label: 'Quiénes Somos', href: '/#quienes-somos', image: '/assets/galeria/galeria_01_casona_parque.webp' },
+  { label: 'Pedagogía Waldorf', href: '/#viaje', image: '/assets/pedagogia/septenio_01_jardin_infancia.webp' },
+  { label: 'Espacios y Oficios', href: '/#espacios-talleres', image: '/assets/galeria/galeria_02_herramientas_madera.webp' },
+  { label: ADMISION_CONFIG.title, href: '/admision', image: '/assets/pilares/comunidad_admision_ronda.webp' },
+  { label: 'Noticias & Crónicas', href: '/noticias', image: '/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp' },
+  { label: 'Contacto & Casona', href: '/#contacto', image: '/assets/pilares/casona_bosque_parque_ivian.webp' },
+] as const
+
 export default function Navbar() {
   const [isOpen, setIsOpen] = useState(false)
+  const [hoveredCurtainIdx, setHoveredCurtainIdx] = useState(0)
   const [dropdownOpen, setDropdownOpen] = useState<string | null>(null)
   const [langOpen, setLangOpen] = useState(false)
   const [currentLang, setCurrentLang] = useState('es')
+  const shouldReduceMotion = useReducedMotion()
   
   const navRef = useRef<HTMLElement>(null)
 
-  // Cerrar menús al hacer click afuera
+  // Cerrar menús al hacer click afuera o presionar Escape
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (navRef.current && !navRef.current.contains(event.target as Node)) {
@@ -22,8 +34,19 @@ export default function Navbar() {
         setLangOpen(false)
       }
     }
+    function handleKeyDown(event: KeyboardEvent) {
+      if (event.key === 'Escape') {
+        setDropdownOpen(null)
+        setLangOpen(false)
+        setIsOpen(false)
+      }
+    }
     document.addEventListener("mousedown", handleClickOutside)
-    return () => document.removeEventListener("mousedown", handleClickOutside)
+    document.addEventListener("keydown", handleKeyDown)
+    return () => {
+      document.removeEventListener("mousedown", handleClickOutside)
+      document.removeEventListener("keydown", handleKeyDown)
+    }
   }, [])
 
   const changeLanguage = (lang: string) => {
@@ -79,6 +102,9 @@ export default function Navbar() {
         {/* Dropdown: Nosotros */}
         <div className="relative group">
           <button 
+            type="button"
+            aria-expanded={dropdownOpen === 'nosotros'}
+            aria-haspopup="true"
             className="flex items-center gap-1 text-sm font-semibold text-[var(--color-waldorf-moss)] hover:text-[var(--color-waldorf-terracotta)] transition-colors py-2"
             onMouseEnter={() => setDropdownOpen('nosotros')}
             onClick={() => {
@@ -106,9 +132,12 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Dropdown: Admisión 2027 */}
+        {/* Dropdown: Admisión */}
         <div className="relative group">
           <button 
+            type="button"
+            aria-expanded={dropdownOpen === 'admision'}
+            aria-haspopup="true"
             className="flex items-center gap-1 text-sm font-semibold text-[var(--color-waldorf-moss)] hover:text-[var(--color-waldorf-terracotta)] transition-colors py-2"
             onMouseEnter={() => setDropdownOpen('admision')}
             onClick={() => {
@@ -156,6 +185,9 @@ export default function Navbar() {
         {/* Dropdown Selector de Idioma (Despliegue Elegante) */}
         <div className="relative">
           <button
+            type="button"
+            aria-expanded={langOpen}
+            aria-haspopup="true"
             onClick={() => setLangOpen(!langOpen)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-semibold border bg-white hover:bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)] border-[var(--color-waldorf-sage)]/30 shadow-xs transition-all duration-300"
             aria-label="Seleccionar idioma"
@@ -194,6 +226,16 @@ export default function Navbar() {
             </div>
           )}
         </div>
+
+        <button
+          type="button"
+          onClick={() => setIsOpen(true)}
+          aria-expanded={isOpen}
+          aria-controls="curtain-menu"
+          className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-[var(--color-waldorf-moss)] text-[#FAF9F6] hover:bg-[#12261b] transition-colors cursor-pointer"
+        >
+          Índice
+        </button>
       </div>
 
       {/* Mobile Actions */}
@@ -203,84 +245,87 @@ export default function Navbar() {
           onClick={() => setIsOpen(!isOpen)}
           aria-label={isOpen ? 'Cerrar menú de navegación' : 'Abrir menú de navegación'}
           aria-expanded={isOpen}
-          aria-controls="mobile-menu"
+          aria-controls="curtain-menu"
         >
           {isOpen ? <X size={28} /> : <Menu size={28} />}
         </button>
       </div>
 
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div id="mobile-menu" className="absolute top-full left-0 right-0 bg-[#FAF8F5] border-b border-[var(--color-waldorf-sage)]/20 py-6 px-8 flex flex-col gap-2 lg:hidden shadow-xl max-h-[80vh] overflow-y-auto">
-          
-          <Link href="/" onClick={() => setIsOpen(false)} className="text-base font-bold text-[var(--color-waldorf-moss)] py-3 border-b border-[var(--color-waldorf-sage)]/10">
-            Inicio
-          </Link>
-          
-          {/* Mobile Nosotros */}
-          <div className="py-3 border-b border-[var(--color-waldorf-sage)]/10">
-            <div className="text-base font-bold text-[var(--color-waldorf-moss)] mb-2">Nosotros</div>
-            <div className="flex flex-col pl-4 gap-3">
-              <Link href="/#quienes-somos" onClick={() => setIsOpen(false)} className="text-sm font-medium text-[var(--color-waldorf-text)] hover:text-[var(--color-waldorf-moss)]">Quiénes Somos</Link>
-              <Link href="/#pedagogia" onClick={() => setIsOpen(false)} className="text-sm font-medium text-[var(--color-waldorf-text)] hover:text-[var(--color-waldorf-moss)]">Pedagogía Waldorf</Link>
-              <Link href="/recursos" onClick={() => setIsOpen(false)} className="text-sm font-medium text-[var(--color-waldorf-text)] hover:text-[var(--color-waldorf-moss)]">Recursos Waldorf</Link>
-              <Link href="/#comunidad" onClick={() => setIsOpen(false)} className="text-sm font-medium text-[var(--color-waldorf-text)] hover:text-[var(--color-waldorf-moss)]">Comunidad</Link>
-              <Link href="/#actividades" onClick={() => setIsOpen(false)} className="text-sm font-medium text-[var(--color-waldorf-text)] hover:text-[var(--color-waldorf-moss)]">Actividades</Link>
-              <Link href="/noticias" onClick={() => setIsOpen(false)} className="text-sm font-medium text-[var(--color-waldorf-text)] hover:text-[var(--color-waldorf-moss)]">Noticias</Link>
-              <Link href="/trabaja-con-nosotros" onClick={() => setIsOpen(false)} className="text-sm font-medium text-[var(--color-waldorf-text)] hover:text-[var(--color-waldorf-moss)]">Trabaja con Nosotros</Link>
-            </div>
-          </div>
-
-          {/* Mobile Admisión */}
-          <div className="py-3 border-b border-[var(--color-waldorf-sage)]/10">
-            <div className="text-base font-bold text-[var(--color-waldorf-moss)] mb-1">{ADMISION_CONFIG.title}</div>
-            <div className="text-xs text-[var(--color-waldorf-sage)] italic font-serif mb-3 leading-tight pr-4">Un proceso pensado para conocernos con calma.</div>
-            <div className="flex flex-col pl-4 gap-3">
-              <Link href="/admision" onClick={() => setIsOpen(false)} className="text-sm font-medium text-[var(--color-waldorf-text)] hover:text-[var(--color-waldorf-moss)]">Valores y Aranceles</Link>
-              <Link href="/admision#faq" onClick={() => setIsOpen(false)} className="text-sm font-medium text-[var(--color-waldorf-text)] hover:text-[var(--color-waldorf-moss)]">Preguntas Frecuentes</Link>
-            </div>
-          </div>
-
-          <Link href="/arriendo-salon" onClick={() => setIsOpen(false)} className="text-base font-bold text-[var(--color-waldorf-moss)] py-3 border-b border-[var(--color-waldorf-sage)]/10">
-            Arriendo de Salón
-          </Link>
-          <Link href="/economia-fraterna" onClick={() => setIsOpen(false)} className="text-base font-bold text-[var(--color-waldorf-moss)] py-3 border-b border-[var(--color-waldorf-sage)]/10">
-            Economía Fraterna
-          </Link>
-          <Link href="/#contacto" onClick={() => setIsOpen(false)} className="text-base font-bold text-[var(--color-waldorf-moss)] py-3 border-b border-[var(--color-waldorf-sage)]/10">
-            Contacto
-          </Link>
-
-          {/* Selector de idioma móvil */}
-          <div className="py-4 flex items-center justify-between">
-            <span className="text-sm font-semibold text-[var(--color-waldorf-moss)] flex items-center gap-2">
-              <Globe size={16} className="text-[var(--color-waldorf-terracotta)]" />
-              Idioma
-            </span>
-            <div className="flex gap-2">
-              <button 
-                onClick={() => changeLanguage('es')}
-                className={`px-3 py-1 rounded-full text-xs font-bold ${currentLang === 'es' ? 'bg-[var(--color-waldorf-moss)] text-white' : 'bg-black/5 text-[var(--color-waldorf-text)]'}`}
+      {/* Curtain Menu Overlay Editorial (HorizonX Curtain Menu) */}
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            id="curtain-menu"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Navegación editorial"
+            initial={shouldReduceMotion ? { opacity: 0 } : { y: '-100%' }}
+            animate={shouldReduceMotion ? { opacity: 1 } : { y: 0 }}
+            exit={shouldReduceMotion ? { opacity: 0 } : { y: '-100%' }}
+            transition={{ duration: shouldReduceMotion ? 0.15 : 0.75, ease: [0.22, 1, 0.36, 1] }}
+            className="fixed inset-0 z-[100] bg-[#1A3526] text-[#FAF9F6] flex flex-col justify-between p-6 sm:p-10 md:p-14 overflow-y-auto"
+          >
+            <div className="flex items-center justify-between max-w-7xl w-full mx-auto">
+              <span className="font-serif font-bold text-lg tracking-wide text-[var(--accent-gold-soft)]">
+                Colegio Waldorf Trekan · Puerto Varas
+              </span>
+              <button
+                type="button"
+                onClick={() => setIsOpen(false)}
+                aria-label="Cerrar menú"
+                className="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center text-[#FAF9F6] transition-colors cursor-pointer"
               >
-                ES
-              </button>
-              <button 
-                onClick={() => changeLanguage('de')}
-                className={`px-3 py-1 rounded-full text-xs font-bold ${currentLang === 'de' ? 'bg-[var(--color-waldorf-moss)] text-white' : 'bg-black/5 text-[var(--color-waldorf-text)]'}`}
-              >
-                DE
-              </button>
-              <button 
-                onClick={() => changeLanguage('en')}
-                className={`px-3 py-1 rounded-full text-xs font-bold ${currentLang === 'en' ? 'bg-[var(--color-waldorf-moss)] text-white' : 'bg-black/5 text-[var(--color-waldorf-text)]'}`}
-              >
-                EN
+                <X size={22} />
               </button>
             </div>
-          </div>
-          
-        </div>
-      )}
+
+            <div className="max-w-7xl w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-center my-8">
+              <div className="lg:col-span-7 flex flex-col gap-3 sm:gap-4">
+                {CURTAIN_LINKS.map((item, idx) => (
+                  <Link
+                    key={item.label}
+                    href={item.href}
+                    onMouseEnter={() => setHoveredCurtainIdx(idx)}
+                    onFocus={() => setHoveredCurtainIdx(idx)}
+                    onClick={() => setIsOpen(false)}
+                    className="group flex items-center justify-between py-2 border-b border-white/10 hover:border-[var(--accent-gold-soft)]/50 transition-colors"
+                  >
+                    <span className="text-2xl sm:text-4xl md:text-5xl font-serif font-bold text-[#FAF9F6] group-hover:text-[var(--accent-gold-soft)] group-hover:translate-x-2 transition-all duration-300">
+                      {item.label}
+                    </span>
+                    <ArrowUpRight size={22} className="text-white/40 group-hover:text-[var(--accent-gold-soft)] transition-colors" />
+                  </Link>
+                ))}
+              </div>
+
+              <div className="hidden lg:flex lg:col-span-5 flex-col gap-5">
+                <div className="relative aspect-[4/3] w-full rounded-[2rem] overflow-hidden border border-white/15 shadow-2xl">
+                  <Image
+                    src={CURTAIN_LINKS[hoveredCurtainIdx].image}
+                    alt={CURTAIN_LINKS[hoveredCurtainIdx].label}
+                    fill
+                    sizes="440px"
+                    className="object-cover transition-all duration-500"
+                  />
+                </div>
+                <div className="flex items-center justify-between text-xs text-[#D8D2C5]/80 px-1">
+                  <span>{ADMISION_CONFIG.coursesRange}</span>
+                  <span>+56 9 6776 5106</span>
+                </div>
+              </div>
+            </div>
+
+            <div className="max-w-7xl w-full mx-auto flex flex-wrap items-center justify-between gap-4 border-t border-white/10 pt-5 text-xs text-[#D8D2C5]/75">
+              <span>Las Azaleas 96, Parque Ivian 1, Puerto Varas</span>
+              <div className="flex items-center gap-2">
+                <button type="button" onClick={() => changeLanguage('es')} className={`px-2.5 py-1 rounded-full ${currentLang === 'es' ? 'bg-[var(--accent-gold-soft)] text-[#1A3526] font-bold' : 'bg-white/10'}`}>ES</button>
+                <button type="button" onClick={() => changeLanguage('de')} className={`px-2.5 py-1 rounded-full ${currentLang === 'de' ? 'bg-[var(--accent-gold-soft)] text-[#1A3526] font-bold' : 'bg-white/10'}`}>DE</button>
+                <button type="button" onClick={() => changeLanguage('en')} className={`px-2.5 py-1 rounded-full ${currentLang === 'en' ? 'bg-[var(--accent-gold-soft)] text-[#1A3526] font-bold' : 'bg-white/10'}`}>EN</button>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </nav>
   )
 }

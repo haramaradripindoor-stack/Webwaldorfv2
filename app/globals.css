@@ -25,7 +25,7 @@
   --color-waldorf-text-light: #484542;
 
   
-  --font-sans: 'Quicksand', sans-serif;
+  --font-sans: 'Nunito Sans', sans-serif;
   --font-serif: 'Merriweather', serif;
   --font-antroposofia: 'Antroposofia', serif;
 
@@ -215,4 +215,9 @@ div#goog-gt- {
   [data-framer-appear-id] {
     transform: none !important;
   }
+}
+
+/* Textura sutil de papel kraft / fibra natural (< 3% opacidad, HorizonX Kraft Paper) */
+.trekan-kraft-grain {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='kraftGrain'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.72' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23kraftGrain)' opacity='0.025'/%3E%3C/svg%3E");
 }

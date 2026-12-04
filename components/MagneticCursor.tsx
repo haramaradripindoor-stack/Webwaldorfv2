@@ -10,9 +10,10 @@ export default function MagneticCursor() {
     const cursor = cursorRef.current;
     if (!cursor) return;
 
-    // Detect if touch device (we don't want custom cursor on mobile)
+    // Detect if touch device or prefers-reduced-motion (keep native accessible cursor)
     const isTouchDevice = 'ontouchstart' in window || navigator.maxTouchPoints > 0;
-    if (isTouchDevice) {
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (isTouchDevice || prefersReducedMotion) {
       cursor.style.display = 'none';
       return;
     }

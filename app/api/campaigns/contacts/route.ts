@@ -1,6 +1,7 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { createClient as createServerClient } from '@/utils/supabase/server';
+import { requireAdmin } from '@/lib/auth/requireAdmin';
+import ADMISION_CONFIG from '@/config/admision';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -9,30 +10,31 @@ const supabase = createClient(
 
 export const dynamic = 'force-dynamic';
 
-// Helper canónico de normalización de cursos Trekan para Admisión 2027
+// Helper canónico de normalización de cursos Trekan
 function cleanCurso(curso?: string | null, edad?: string | null): string {
+  const yr = ADMISION_CONFIG.activeYear;
   if (!curso && !edad) return 'Consultas Generales';
   const c = (curso || '').toLowerCase();
   const e = (edad || '').trim();
 
-  if (c.includes('kinde')) return 'Kinder (2027)';
-  if (c.includes('playgroup')) return 'Playgroup (2027)';
-  if (c.includes('jardin') || c.includes('jardín')) return 'Jardín Infantil (2027)';
+  if (c.includes('kinde')) return `Kinder (${yr})`;
+  if (c.includes('playgroup')) return `Playgroup (${yr})`;
+  if (c.includes('jardin') || c.includes('jardín')) return `Jardín Infantil (${yr})`;
   if (c.includes('medio') || c.includes('14 años') || c.includes('13 años')) return 'Ed. Media / Fuera de Rango';
-  if (c.includes('1ro') || c.includes('1ero') || c.includes('primero') || c.includes('1 b') || c.includes('1 básico') || c.includes('1°')) return '1ro Básico (2027)';
-  if (c.includes('2do') || c.includes('segundo') || c.includes('2 b') || c.includes('2 básico') || c.includes('2°') || c.match(/2[^a-z]*b/)) return '2do Básico (2027)';
-  if (c.includes('3ro') || c.includes('tercero') || c.includes('3 b') || c.includes('3 básico') || c.includes('3°') || c.match(/3[^a-z]*b/)) return '3ro Básico (2027)';
-  if (c.includes('4to') || c.includes('cuarto') || c.includes('4 b') || c.includes('4 básico') || c.includes('4°')) return '4to Básico (2027)';
-  if (c.includes('5to') || c.includes('quinto') || c.includes('5 b') || c.includes('5 básico') || c.includes('5°')) return '5to Básico (2027)';
-  if (c.includes('6to') || c.includes('sexto') || c.includes('6 b') || c.includes('6 básico') || c.includes('6°')) return '6to Básico (2027)';
-  if (c.includes('7mo') || c.includes('septimo') || c.includes('séptimo') || c.includes('7 b') || c.includes('7°')) return '7mo Básico (2027)';
-  if (c.includes('8vo') || c.includes('octavo') || c.includes('8 b') || c.includes('8°')) return '8vo Básico (2027)';
+  if (c.includes('1ro') || c.includes('1ero') || c.includes('primero') || c.includes('1 b') || c.includes('1 básico') || c.includes('1°')) return `1ro Básico (${yr})`;
+  if (c.includes('2do') || c.includes('segundo') || c.includes('2 b') || c.includes('2 básico') || c.includes('2°') || c.match(/2[^a-z]*b/)) return `2do Básico (${yr})`;
+  if (c.includes('3ro') || c.includes('tercero') || c.includes('3 b') || c.includes('3 básico') || c.includes('3°') || c.match(/3[^a-z]*b/)) return `3ro Básico (${yr})`;
+  if (c.includes('4to') || c.includes('cuarto') || c.includes('4 b') || c.includes('4 básico') || c.includes('4°')) return `4to Básico (${yr})`;
+  if (c.includes('5to') || c.includes('quinto') || c.includes('5 b') || c.includes('5 básico') || c.includes('5°')) return `5to Básico (${yr})`;
+  if (c.includes('6to') || c.includes('sexto') || c.includes('6 b') || c.includes('6 básico') || c.includes('6°')) return `6to Básico (${yr})`;
+  if (c.includes('7mo') || c.includes('septimo') || c.includes('séptimo') || c.includes('7 b') || c.includes('7°')) return `7mo Básico (${yr})`;
+  if (c.includes('8vo') || c.includes('octavo') || c.includes('8 b') || c.includes('8°')) return `8vo Básico (${yr})`;
 
-  // Respaldo por edad del niño para proyectar a 2027
-  if (e === '6' || e === '6 años' || e === '7' || e === '7 años') return '2do Básico (2027)';
-  if (e === '8' || e === '8 años') return '3ro Básico (2027)';
-  if (e === '5' || e === '5 años') return '1ro Básico (2027)';
-  if (e === '4' || e === '4 años') return 'Kinder (2027)';
+  // Respaldo por edad del niño
+  if (e === '6' || e === '6 años' || e === '7' || e === '7 años') return `2do Básico (${yr})`;
+  if (e === '8' || e === '8 años') return `3ro Básico (${yr})`;
+  if (e === '5' || e === '5 años') return `1ro Básico (${yr})`;
+  if (e === '4' || e === '4 años') return `Kinder (${yr})`;
 
   if (curso) {
     const rawFirst = curso.split(' | ')[0].trim();
@@ -43,11 +45,9 @@ function cleanCurso(curso?: string | null, edad?: string | null): string {
 
 export async function GET() {
   try {
-    const supabaseAuth = createServerClient();
-    const { data: { user } } = await supabaseAuth.auth.getUser();
-    
-    if (!user) {
-      return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
+    const auth = await requireAdmin();
+    if (!auth.authorized) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
 
     // 1. Fetch leads_admision (formulario web y widget Hablemos)
@@ -159,11 +159,9 @@ export async function GET() {
 
 export async function POST(req: Request) {
   try {
-    const supabaseAuth = createServerClient();
-    const { data: { user } } = await supabaseAuth.auth.getUser();
-    
-    if (!user) {
-      return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
+    const auth = await requireAdmin();
+    if (!auth.authorized) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
 
     const { email, nombre } = await req.json();
@@ -185,11 +183,9 @@ export async function POST(req: Request) {
 
 export async function PUT(req: Request) {
   try {
-    const supabaseAuth = createServerClient();
-    const { data: { user } } = await supabaseAuth.auth.getUser();
-    
-    if (!user) {
-      return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
+    const auth = await requireAdmin();
+    if (!auth.authorized) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
 
     const { oldEmail, newEmail, newNombre } = await req.json();
@@ -226,11 +222,9 @@ export async function PUT(req: Request) {
 
 export async function DELETE(req: Request) {
   try {
-    const supabaseAuth = createServerClient();
-    const { data: { user } } = await supabaseAuth.auth.getUser();
-    
-    if (!user) {
-      return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
+    const auth = await requireAdmin();
+    if (!auth.authorized) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
 
     const { emails } = await req.json();

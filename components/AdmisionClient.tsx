@@ -5,7 +5,6 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Calendar, Users, MapPin, CheckCircle2, XCircle, ArrowRight, Sprout } from 'lucide-react'
 import { motion, useScroll, useTransform } from 'framer-motion'
-import SmoothScroll from '@/components/SmoothScroll'
 import AdmisionForm from '@/components/AdmisionForm'
 import FAQSection from '@/components/FAQSection'
 import Link from 'next/link'
@@ -28,7 +27,6 @@ export default function AdmisionClient() {
   ]
 
   return (
-    <SmoothScroll>
       <main className="min-h-screen bg-[var(--color-waldorf-cream)]">
         <Navbar />
 
@@ -309,6 +307,5 @@ export default function AdmisionClient() {
 
         <Footer />
       </main>
-    </SmoothScroll>
   )
 }

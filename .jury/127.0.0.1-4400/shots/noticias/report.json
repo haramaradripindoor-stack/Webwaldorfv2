@@ -1,78 +1,92 @@
 {
   "url": "http://127.0.0.1:4400/noticias",
-  "errors": [],
+  "errors": [
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[keyboard] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[keyboard] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[keyboard] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[mobile] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[mobile] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[mobile] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[reduced] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[reduced] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[reduced] Failed to load resource: net::ERR_CONNECTION_CLOSED"
+  ],
   "failed": [
-    "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
-    "[keyboard] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[desktop] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[desktop] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/joan-mele-puerto-varas.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[desktop] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/alquimia-teatro-del-lago-escenario-hero.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[keyboard] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[keyboard] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/joan-mele-puerto-varas.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[keyboard] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/alquimia-teatro-del-lago-escenario-hero.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[hover] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[hover] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/alquimia-teatro-del-lago-escenario-hero.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[hover] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/joan-mele-puerto-varas.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
     "[hover] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[mobile] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp?width=828&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[mobile] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/joan-mele-puerto-varas.webp?width=828&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[mobile] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/alquimia-teatro-del-lago-escenario-hero.webp?width=828&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
     "[mobile] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
-    "[reduced] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED"
+    "[reduced] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/joan-mele-puerto-varas.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[reduced] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/alquimia-teatro-del-lago-escenario-hero.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED",
+    "[reduced] https://ebpioebxcyjpjgiqpjaw.supabase.co/storage/v1/render/image/public/imagenes-web/pentatlon-waldorf-trekan-ronda-2026.webp?width=640&quality=75&format=webp net::ERR_CONNECTION_CLOSED"
   ],
   "desktop": {
-    "loadMs": 2045,
+    "loadMs": 15230,
     "loaderMs": null,
-    "settledMs": 4530,
+    "settledMs": 17368,
     "vitals": {
-      "lcpMs": 2364,
-      "lcpElement": "img.object-cover",
+      "lcpMs": 116,
+      "lcpElement": "h1.text-4xl",
       "cls": 0
     },
-    "height": 13784,
+    "height": 900,
     "overflowX": false,
     "offenders": [],
-    "h1": [
-      "Vida Escolar y Noticias"
-    ],
+    "h1": [],
     "smallTargets": [
-      "Inicio 32x20",
-      "Arriendo de Salón 113x20",
-      "Economía Fraterna 117x20",
-      "Contacto 56x20",
-      "Quiénes Somos 98x20",
-      "Pedagogía Waldorf 122x20",
-      "Admisión 2027 97x20",
-      "Noticias & Crónicas 121x20"
+      "Saltar al contenido prin 1x1"
     ],
     "glHidden": [],
     "title": "Noticias y Vida Escolar | Colegio Waldorf Trekan Puerto Varas | Trekan",
     "glOn": false,
     "scrollFps": {
-      "fps": 54,
-      "worstFrameMs": 50
+      "fps": 60,
+      "worstFrameMs": 17
     },
-    "nav": {
-      "href": "/",
-      "scrollYAfter": 0,
-      "title": "Colegio Waldorf Trekan | Puerto Varas, Los Lagos"
-    },
-    "idleMotion": false,
-    "idleAt": null
+    "idleMotion": true,
+    "idleAt": "top"
   },
   "mobile": {
     "throttled": true,
-    "loadMs": 10584,
+    "loadMs": 16422,
     "loaderMs": null,
-    "settledMs": 16265,
+    "settledMs": 18465,
     "vitals": {
-      "lcpMs": 6032,
-      "lcpElement": "img.object-cover",
+      "lcpMs": 17348,
+      "lcpElement": "p.text-[var(--color-waldorf-text-light)]",
       "cls": 0.001
     },
-    "height": 38525,
+    "height": 33740,
     "overflowX": false,
     "offenders": [],
     "h1": [
       "Vida Escolar y Noticias"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Quiénes Somos 98x20",
       "Pedagogía Waldorf 122x20",
       "Admisión 2027 97x20",
       "Noticias & Crónicas 121x20",
       "Arriendo de Salón 113x20",
       "Puerto Varas 64x15",
-      "Puerto Montt 65x15",
-      "Frutillar 39x15"
+      "Puerto Montt 65x15"
     ],
     "glHidden": [],
     "title": "Noticias y Vida Escolar | Colegio Waldorf Trekan Puerto Varas | Trekan",
@@ -91,15 +105,8 @@
     "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/d-05-scroll.png",
     "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/d-06-scroll.png",
     "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/d-07-scroll.png",
-    "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/d-90-transition-a.png",
-    "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/d-90-transition-b.png",
-    "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/d-90-transition-c.png",
-    "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/d-91-after-nav.png",
-    "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/d-92-back.png",
     "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/k-01-focus.png",
     "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/k-02-focus.png",
-    "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/k-03-focus.png",
-    "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/k-04-focus.png",
     "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/h-01-rest.png",
     "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/h-01-hover.png",
     "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/h-02-rest.png",
@@ -126,6 +133,7 @@
     "/Users/felipeandresvivancocornejo/Documents/GitHub/Webwaldorfv2/.jury/127.0.0.1-4400/shots/noticias/r-02-mid.png"
   ],
   "notes": [
+    "--nav: no link to another page could be clicked (tried none found)",
     "desktop FPS runs headless on a software GPU: treat it as a floor, not a measurement of real hardware",
     "mobile runs at 4x CPU slowdown on slow 4G: mobile.vitals and mobile.scrollFps are the numbers that count",
     "loadMs: ms from navigation to the load event, null if it had not fired after 30 s (desktop) or 60 s (phone); a heavy page takes long, while visitors see content at vitals.lcpMs. loaderMs: ms until the #loader ended, null when the page has none",
@@ -133,18 +141,9 @@
   ],
   "keyboard": {
     "stops": [
-      "a \"COLEGIO WALDORF Trekan Educamos para la \"",
-      "a \"Inicio\"",
-      "button \"Nosotros\"",
-      "button \"Admisión 2027\"",
-      "a \"Arriendo de Salón\"",
-      "a \"Economía Fraterna\"",
-      "a \"Contacto\"",
-      "button \"SONIDO\"",
-      "button \"ES\"",
-      "button \"Todas 55\"",
-      "button \"Comunidad y Gobernanza 31\"",
-      "button \"Pedagogía y Neurociencia 8\""
+      "a \"Saltar al contenido principal\"",
+      "button \"Hablemos\"",
+      "(body: focus left the page)"
     ],
     "skipLinkFirst": false,
     "noVisibleFocus": [],
@@ -189,7 +188,7 @@
       },
       {
         "shot": "h-04",
-        "label": "button \"Todas 55\"",
+        "label": "button \"Todas 48\"",
         "interactive": true,
         "primary": true,
         "react": "pixels",
@@ -197,7 +196,7 @@
       },
       {
         "shot": "h-05",
-        "label": "button \"Comunidad y Gobernanza 31\"",
+        "label": "button \"Comunidad y Gobernanza 26\"",
         "interactive": true,
         "primary": true,
         "react": "color",
@@ -244,32 +243,19 @@
     "noHoverChange": [],
     "colorOnly": [
       "h-03 button \"ES\"",
-      "h-05 button \"Comunidad y Gobernanza 31\"",
+      "h-05 button \"Comunidad y Gobernanza 26\"",
       "h-08 a \"Inicio\""
     ],
     "covered": [],
     "cursorFollower": false
   },
   "reduced": {
-    "hiddenText": 9,
+    "hiddenText": 0,
     "moving": false
   },
   "a11y": {
-    "violations": [
-      {
-        "id": "color-contrast",
-        "impact": "serious",
-        "help": "Elements must meet minimum color contrast ratio thresholds",
-        "count": 69,
-        "nodes": [
-          ".text-\\[var\\(--color-waldorf-sage\\)\\].tracking-wider.uppercase (#6b8e7b on #f9f7f4, 3.39:1, needs 4.5:1)",
-          ".text-\\[9px\\] (#e07a5f on #f9f7f4, 2.75:1, needs 4.5:1)",
-          ".bg-transparent.text-\\[var\\(--color-waldorf-moss\\)\\]\\/70.md\\:text-sm:nth-child(2) > span:nth-child(1) (#7e9583 on #f7f7f2, 2.99:1, needs 4.5:1)",
-          ".bg-transparent.text-\\[var\\(--color-waldorf-moss\\)\\]\\/70.md\\:text-sm:nth-child(3) > span:nth-child(1) (#7e9583 on #f7f7f2, 2.99:1, needs 4.5:1)"
-        ]
-      }
-    ],
-    "serious": 1,
-    "contrastNeedsReview": 61
+    "violations": [],
+    "serious": 0,
+    "contrastNeedsReview": 1
   }
 }

@@ -8,29 +8,31 @@ const supabase = createClient(
 
 export async function POST(req: Request) {
   try {
+    const mpToken = process.env.MERCADOPAGO_ACCESS_TOKEN;
+    if (!mpToken) {
+      return new NextResponse('MercadoPago verification not configured', { status: 503 });
+    }
+
     const body = await req.json();
-    
-    // Verificamos si es un pago aprobado de Mercado Pago
+
     if (body.action === 'payment.created' || body.type === 'payment') {
       const paymentId = body.data?.id;
-      
-      console.log(`[PAYMENT WEBHOOK] Nuevo pago detectado: ${paymentId}`);
-      
-      // Aquí consultaríamos la API de Mercado Pago para ver el status real.
-      // Simularemos que el pago está aprobado ("approved")
-      const paymentStatus = 'approved'; 
+      if (!paymentId || !/^\d+$/.test(String(paymentId))) {
+        return new NextResponse('Invalid payment id', { status: 400 });
+      }
 
-        if (paymentStatus === 'approved') {
-          // Obtener datos del pago de MercadoPago
-          // Como esto es un ejemplo, se asume que buscamos el email en el response real de MP
-          // let email = realMpData.payer.email;
-          // Simularemos la activación:
-          console.log(`[PAYMENT WEBHOOK] Pago aprobado. Tratando de encontrar email...`);
-          
-          // Por ahora solo lo dejamos anotado en logs ya que requeriría la llamada a API de MP
-          // await supabase.from('profiles').update({ is_premium: true }).eq('id', user.id);
-          console.log(`[PAYMENT WEBHOOK] Acciones automatizadas ejecutadas.`);
-        }
+      const verifyRes = await fetch(`https://api.mercadopago.com/v1/payments/${encodeURIComponent(String(paymentId))}`, {
+        headers: { Authorization: `Bearer ${mpToken}` },
+        cache: 'no-store',
+      });
+      if (!verifyRes.ok) {
+        return new NextResponse('Failed to verify payment with MercadoPago', { status: 502 });
+      }
+
+      const paymentData = await verifyRes.json();
+      if (paymentData.status === 'approved') {
+        console.log(`[PAYMENT WEBHOOK] Pago verificado aprobado: ${paymentId}`);
+      }
     }
 
     return new NextResponse('Webhook recibido', { status: 200 });

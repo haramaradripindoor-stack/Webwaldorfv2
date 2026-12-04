@@ -1,6 +1,6 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { createClient as createServerClient } from '@/utils/supabase/server';
+import { requireAdmin } from '@/lib/auth/requireAdmin';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -9,11 +9,9 @@ const supabase = createClient(
 
 export async function POST(req: Request) {
   try {
-    const supabaseAuth = createServerClient();
-    const { data: { user } } = await supabaseAuth.auth.getUser();
-    
-    if (!user) {
-      return NextResponse.json({ success: false, error: 'No autorizado' }, { status: 401 });
+    const auth = await requireAdmin();
+    if (!auth.authorized) {
+      return NextResponse.json({ success: false, error: auth.error }, { status: auth.status });
     }
 
     const { contacts } = await req.json();

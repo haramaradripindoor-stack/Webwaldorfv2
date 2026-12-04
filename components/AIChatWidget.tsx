@@ -106,10 +106,10 @@ export default function AIChatWidget() {
       let mensajeWhatsApp = ''
       if (isMultipleSiblings) {
         const cursosLista = activeCourses.map(c => `  • ${c}`).join('\n')
-        mensajeWhatsApp = `Hola Ivonne, soy ${formData.nombre_apoderado} y me gustaría recibir información de admisión 2027 para mis hijos/as 🌱\n\n*Cursos de interés (Hermanos):*\n${cursosLista}\n\n*Hijos/as postulantes:*\n- Nombres: ${formData.nombre_nino || 'Por coordinar'}\n- Edades: ${formData.edad_nino || 'Por coordinar'}\n\nMi correo es: ${formData.email_apoderado || 'Te lo comparto por aquí'}\n\n¡Quedo muy atento/a para coordinar una visita a Trekan!`
+        mensajeWhatsApp = `Hola Ivonne, soy ${formData.nombre_apoderado} y me gustaría recibir información de admisión ${ADMISION_CONFIG.activeYear} para mis hijos/as 🌱\n\n*Cursos de interés (Hermanos):*\n${cursosLista}\n\n*Hijos/as postulantes:*\n- Nombres: ${formData.nombre_nino || 'Por coordinar'}\n- Edades: ${formData.edad_nino || 'Por coordinar'}\n\nMi correo es: ${formData.email_apoderado || 'Te lo comparto por aquí'}\n\n¡Quedo muy atento/a para coordinar una visita a Trekan!`
       } else {
-        const cursoUnico = activeCourses[0] || 'Admisión 2027'
-        mensajeWhatsApp = `Hola Ivonne, soy ${formData.nombre_apoderado} y me gustaría recibir información sobre el proceso de admisión 2027 en Trekan 🌱\n\n*Curso de interés:*\n• ${cursoUnico}\n\n*Datos del postulante:*\n- Nombre: ${formData.nombre_nino || 'Por coordinar'}\n- Edad: ${formData.edad_nino ? `${formData.edad_nino} años` : 'Por coordinar'}\n\nMi correo es: ${formData.email_apoderado || 'Te lo comparto por aquí'}\n\n¡Quedo muy atento/a para coordinar una visita a la escuela!`
+        const cursoUnico = activeCourses[0] || ADMISION_CONFIG.title
+        mensajeWhatsApp = `Hola Ivonne, soy ${formData.nombre_apoderado} y me gustaría recibir información sobre el proceso de admisión ${ADMISION_CONFIG.activeYear} en Trekan 🌱\n\n*Curso de interés:*\n• ${cursoUnico}\n\n*Datos del postulante:*\n- Nombre: ${formData.nombre_nino || 'Por coordinar'}\n- Edad: ${formData.edad_nino ? `${formData.edad_nino} años` : 'Por coordinar'}\n\nMi correo es: ${formData.email_apoderado || 'Te lo comparto por aquí'}\n\n¡Quedo muy atento/a para coordinar una visita a la escuela!`
       }
 
       const whatsappUrl = `https://wa.me/56967765106?text=${encodeURIComponent(mensajeWhatsApp)}`
@@ -156,7 +156,7 @@ export default function AIChatWidget() {
               </button>
               <div className="flex items-center gap-3.5 pr-6">
                 <img 
-                  src="/assets/Coordinadora.png" 
+                  src="/assets/Coordinadora.webp" 
                   alt="Ivonne Parada Aravena" 
                   width={48}
                   height={48}
@@ -196,9 +196,9 @@ export default function AIChatWidget() {
                   
                   {/* SECCIÓN 1: Datos de Contacto */}
                   <div className="space-y-2.5">
-                    <h5 className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-terracotta)]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-terracotta)]">
                       Tus Datos de Contacto
-                    </h5>
+                    </p>
                     <input
                       required
                       placeholder="Tu nombre completo *"
@@ -228,9 +228,9 @@ export default function AIChatWidget() {
                   {/* SECCIÓN 2: Selector Táctil Multiselección de Cursos (CRO Boost) */}
                   <div className="space-y-2 pt-1">
                     <div className="flex items-center justify-between">
-                      <h5 className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-terracotta)]">
-                        Curso(s) de Interés 2027
-                      </h5>
+                      <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-terracotta)]">
+                        Curso(s) de Interés {ADMISION_CONFIG.activeYear}
+                      </p>
                       <span className="text-[10px] text-[var(--color-waldorf-moss)] font-semibold bg-[var(--color-waldorf-moss)]/10 px-2 py-0.5 rounded-full">
                         {isMultipleSiblings ? '👫 Modo Hermanos' : 'Multiselección activa'}
                       </span>
@@ -277,9 +277,9 @@ export default function AIChatWidget() {
 
                   {/* SECCIÓN 3: Datos de Postulante(s) adaptativo */}
                   <div className="space-y-2 pt-1">
-                    <h5 className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-terracotta)]">
+                    <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-terracotta)]">
                       {isMultipleSiblings ? 'Sobre tus Hijos/as' : 'Sobre el Niño/a'}
-                    </h5>
+                    </p>
                     <input
                       placeholder={isMultipleSiblings ? 'Nombres de tus hijos/as (ej: Mateo y Clara)' : 'Nombre del niño o niña'}
                       value={formData.nombre_nino}
@@ -332,7 +332,7 @@ export default function AIChatWidget() {
               exit={{ opacity: 0, x: -10 }}
               className="hidden md:block absolute right-[110%] mr-4 bg-white px-4 py-2.5 rounded-2xl shadow-xl border border-[var(--color-waldorf-sage)]/20 whitespace-nowrap text-sm font-bold text-[var(--color-waldorf-moss)] pointer-events-none"
             >
-              Admisión 2027 🌱
+              Admisión {ADMISION_CONFIG.activeYear} 🌱
               <div className="absolute top-1/2 -right-2 -translate-y-1/2 border-[6px] border-transparent border-l-white" />
             </motion.div>
           )}

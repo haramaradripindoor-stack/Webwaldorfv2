@@ -1,20 +1,30 @@
 {
   "url": "http://127.0.0.1:4400/trabaja-con-nosotros",
-  "errors": [],
+  "errors": [
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[desktop] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED",
+    "[hover] Failed to load resource: net::ERR_CONNECTION_CLOSED"
+  ],
   "failed": [
     "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[desktop] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_CONNECTION_CLOSED",
+    "[desktop] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_CONNECTION_CLOSED",
+    "[desktop] http://127.0.0.1:4400/assets/testimonial.mp4 net::ERR_ABORTED",
     "[desktop] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[keyboard] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[hover] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
+    "[hover] https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit net::ERR_CONNECTION_CLOSED",
+    "[hover] https://www.googletagmanager.com/gtm.js?id=GTM-NWT7GVSD net::ERR_CONNECTION_CLOSED",
     "[mobile] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED",
     "[reduced] http://127.0.0.1:4400/audio/calm_nature_glow.mp3 net::ERR_ABORTED"
   ],
   "desktop": {
-    "loadMs": 110,
+    "loadMs": 132,
     "loaderMs": null,
-    "settledMs": 2266,
+    "settledMs": 2449,
     "vitals": {
-      "lcpMs": 92,
+      "lcpMs": 516,
       "lcpElement": "h1.font-serif",
       "cls": 0
     },
@@ -25,17 +35,17 @@
       "Únete a nuestro\nImpulso Pedagógico"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Inicio 32x20",
       "Arriendo de Salón 113x20",
       "Economía Fraterna 117x20",
       "Contacto 56x20",
       "Quiénes Somos 98x20",
       "Pedagogía Waldorf 122x20",
-      "Admisión 2027 97x20",
-      "Noticias & Crónicas 121x20"
+      "Admisión 2027 97x20"
     ],
     "glHidden": [],
-    "title": "Trabaja con Nosotros | Convocatoria Docente Colegio Waldorf Trekan | Trekan",
+    "title": "Trabaja con Nosotros | Docentes Colegio Waldorf Trekan | Trekan",
     "glOn": false,
     "scrollFps": {
       "fps": 60,
@@ -46,16 +56,16 @@
       "scrollYAfter": 0,
       "title": "Colegio Waldorf Trekan | Puerto Varas, Los Lagos"
     },
-    "idleMotion": true,
-    "idleAt": "top"
+    "idleMotion": false,
+    "idleAt": null
   },
   "mobile": {
     "throttled": true,
-    "loadMs": 3415,
+    "loadMs": 3392,
     "loaderMs": null,
-    "settledMs": 5554,
+    "settledMs": 5357,
     "vitals": {
-      "lcpMs": 1436,
+      "lcpMs": 1200,
       "lcpElement": "h1.font-serif",
       "cls": 0.07
     },
@@ -66,21 +76,21 @@
       "Únete a nuestro Impulso Pedagógico"
     ],
     "smallTargets": [
+      "Saltar al contenido prin 1x1",
       "Quiénes Somos 98x20",
       "Pedagogía Waldorf 122x20",
       "Admisión 2027 97x20",
       "Noticias & Crónicas 121x20",
       "Arriendo de Salón 113x20",
       "Puerto Varas 64x15",
-      "Puerto Montt 65x15",
-      "Frutillar 39x15"
+      "Puerto Montt 65x15"
     ],
     "glHidden": [],
-    "title": "Trabaja con Nosotros | Convocatoria Docente Colegio Waldorf Trekan | Trekan",
+    "title": "Trabaja con Nosotros | Docentes Colegio Waldorf Trekan | Trekan",
     "glOn": false,
     "scrollFps": {
-      "fps": 55,
-      "worstFrameMs": 117
+      "fps": 60,
+      "worstFrameMs": 17
     }
   },
   "files": [
@@ -134,6 +144,7 @@
   ],
   "keyboard": {
     "stops": [
+      "a \"Saltar al contenido principal\"",
       "a \"COLEGIO WALDORF Trekan Educamos para la \"",
       "a \"Inicio\"",
       "button \"Nosotros\"",
@@ -144,8 +155,7 @@
       "button \"SONIDO\"",
       "button \"ES\"",
       "input \"INPUT\"",
-      "input \"INPUT\"",
-      "select \"Selecciona un área... Maestro/a de Clase\""
+      "input \"INPUT\""
     ],
     "skipLinkFirst": false,
     "noVisibleFocus": [],
@@ -263,34 +273,16 @@
         "id": "color-contrast",
         "impact": "serious",
         "help": "Elements must meet minimum color contrast ratio thresholds",
-        "count": 10,
+        "count": 8,
         "nodes": [
-          ".text-\\[var\\(--color-waldorf-sage\\)\\].tracking-wider.uppercase (#6b8e7b on #faf8f5, 3.42:1, needs 4.5:1)",
-          ".text-\\[9px\\] (#e07a5f on #faf8f5, 2.78:1, needs 4.5:1)",
           "a[href$=\"puerto-varas\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)",
-          "a[href$=\"puerto-montt\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)"
-        ]
-      },
-      {
-        "id": "label",
-        "impact": "critical",
-        "help": "Form elements must have labels",
-        "count": 1,
-        "nodes": [
-          ".file\\:mr-4"
-        ]
-      },
-      {
-        "id": "select-name",
-        "impact": "critical",
-        "help": "Select element must have an accessible name",
-        "count": 1,
-        "nodes": [
-          "select"
+          "a[href$=\"puerto-montt\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)",
+          "a[href$=\"frutillar\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)",
+          "a[href$=\"llanquihue\"] (#667970 on #0b1710, 3.96:1, needs 4.5:1)"
         ]
       }
     ],
-    "serious": 3,
+    "serious": 1,
     "contrastNeedsReview": 6
   }
 }

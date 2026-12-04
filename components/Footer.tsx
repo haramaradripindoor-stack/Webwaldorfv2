@@ -176,9 +176,9 @@ export default function Footer() {
             <span className="inline-block px-2.5 py-1 rounded-full bg-[#EBBA7A]/15 border border-[#EBBA7A]/30 text-[#EBBA7A] text-[10px] font-mono uppercase tracking-widest font-semibold mb-3">
               {ADMISION_CONFIG.badge}
             </span>
-            <h5 className="font-serif text-lg font-bold text-[#F7F4EE] mb-2">
+            <h3 className="font-serif text-lg font-bold text-[#F7F4EE] mb-2">
               Admisión {ADMISION_CONFIG.activeYear}
-            </h5>
+            </h3>
             <p className="text-xs text-[#D8D2C5]/75 leading-relaxed mb-4">
               Vacantes limitadas para Jardín Infantil y Enseñanza Básica. Conoce las etapas de postulación y agenda una visita guiada a la Casona.
             </p>
@@ -206,21 +206,21 @@ export default function Footer() {
         
         {/* Enlaces de SEO Local Programático (Autopista de Rastreo de Googlebot) */}
         <div className="flex flex-wrap justify-center items-center gap-x-3 gap-y-2 mt-4 max-w-3xl text-[11px] text-[#8DA399]/70">
-          <Link href="/ciudades/puerto-varas" className="hover:text-[#EBBA7A] transition-colors">Puerto Varas</Link>
+          <Link href="/colegio-waldorf-puerto-varas" className="hover:text-[#EBBA7A] transition-colors">Puerto Varas</Link>
           <span className="text-[#EBBA7A]/40">&bull;</span>
-          <Link href="/ciudades/puerto-montt" className="hover:text-[#EBBA7A] transition-colors">Puerto Montt</Link>
+          <Link href="/colegio-waldorf-puerto-montt" className="hover:text-[#EBBA7A] transition-colors">Puerto Montt</Link>
           <span className="text-[#EBBA7A]/40">&bull;</span>
-          <Link href="/ciudades/frutillar" className="hover:text-[#EBBA7A] transition-colors">Frutillar</Link>
+          <Link href="/colegio-waldorf-frutillar" className="hover:text-[#EBBA7A] transition-colors">Frutillar</Link>
           <span className="text-[#EBBA7A]/40">&bull;</span>
-          <Link href="/ciudades/llanquihue" className="hover:text-[#EBBA7A] transition-colors">Llanquihue</Link>
+          <Link href="/colegio-waldorf-llanquihue" className="hover:text-[#EBBA7A] transition-colors">Llanquihue</Link>
           <span className="text-[#EBBA7A]/40">&bull;</span>
-          <Link href="/ciudades/osorno" className="hover:text-[#EBBA7A] transition-colors">Osorno</Link>
+          <Link href="/colegio-waldorf-osorno" className="hover:text-[#EBBA7A] transition-colors">Osorno</Link>
           <span className="text-[#EBBA7A]/40">&bull;</span>
-          <Link href="/ciudades/valdivia" className="hover:text-[#EBBA7A] transition-colors">Valdivia</Link>
+          <Link href="/colegio-waldorf-valdivia" className="hover:text-[#EBBA7A] transition-colors">Valdivia</Link>
           <span className="text-[#EBBA7A]/40">&bull;</span>
-          <Link href="/ciudades/chiloe" className="hover:text-[#EBBA7A] transition-colors">Chiloé</Link>
+          <Link href="/colegio-waldorf-chiloe" className="hover:text-[#EBBA7A] transition-colors">Chiloé</Link>
           <span className="text-[#EBBA7A]/40">&bull;</span>
-          <Link href="/ciudades/santiago" className="hover:text-[#EBBA7A] transition-colors">Santiago (Admisión Zona Central)</Link>
+          <Link href="/colegio-waldorf-santiago" className="hover:text-[#EBBA7A] transition-colors">Santiago (Admisión Zona Central)</Link>
         </div>
 
         <Link 
