@@ -18,7 +18,8 @@ import {
   HeartHandshake,
   ShieldCheck,
   TrendingUp,
-  X
+  X,
+  ChevronDown
 } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 import ADMISION_CONFIG from '@/config/admision';
@@ -148,8 +149,10 @@ export default function MatrizExcelAdmisiones({
 
   // Estados de edición y selección
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedStatus, setSelectedStatus] = useState<string>('all');
-  const [selectedCourse, setSelectedCourse] = useState<string>('all');
+  const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
+  const [selectedCourses, setSelectedCourses] = useState<string[]>([]);
+  const [isStatusDropdownOpen, setIsStatusDropdownOpen] = useState(false);
+  const statusDropdownRef = useRef<HTMLDivElement>(null);
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [editingCell, setEditingCell] = useState<{ id: string; field: keyof LeadAdmision | 'horario_preferido' | 'dudas_comentarios' } | null>(null);
   const [editValue, setEditValue] = useState<string>('');
@@ -175,18 +178,44 @@ export default function MatrizExcelAdmisiones({
     return raw.trim();
   };
 
+  // Cerrar dropdown de etapas al hacer clic fuera
+  useEffect(() => {
+    const handleClickOutside = (event: MouseEvent) => {
+      if (statusDropdownRef.current && !statusDropdownRef.current.contains(event.target as Node)) {
+        setIsStatusDropdownOpen(false);
+      }
+    };
+    document.addEventListener('mousedown', handleClickOutside);
+    return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  const toggleCourseFilter = (curso: string) => {
+    setSelectedCourses(prev =>
+      prev.includes(curso) ? prev.filter(c => c !== curso) : [...prev, curso]
+    );
+  };
+
+  const toggleStatusFilter = (statusId: string) => {
+    setSelectedStatuses(prev =>
+      prev.includes(statusId) ? prev.filter(s => s !== statusId) : [...prev, statusId]
+    );
+  };
+
   // Leads filtrados
   const filteredLeads = useMemo(() => {
     return leads.filter(lead => {
-      // Filtro por Estado
-      if (selectedStatus !== 'all' && lead.estado !== selectedStatus) return false;
+      // Filtro por Etapa(s) CRM (OR entre seleccionadas)
+      if (selectedStatuses.length > 0 && !selectedStatuses.includes(lead.estado)) return false;
 
-      // Filtro por Curso (soporta cursos múltiples / hermanos)
-      if (selectedCourse !== 'all') {
+      // Filtro por Curso(s) (OR entre seleccionados; soporta cursos múltiples / hermanos)
+      if (selectedCourses.length > 0) {
         const norm = normalizeCourse(lead.curso_postula);
-        const courseKeyword = selectedCourse.replace(' (2027)', '').toLowerCase();
-        const matchesMulti = lead.curso_postula && lead.curso_postula.toLowerCase().includes(courseKeyword);
-        if (norm !== selectedCourse && !matchesMulti) return false;
+        const matchesAnyCourse = selectedCourses.some(course => {
+          const courseKeyword = course.replace(` (${ACTIVE_YEAR})`, '').toLowerCase();
+          const matchesMulti = lead.curso_postula && lead.curso_postula.toLowerCase().includes(courseKeyword);
+          return norm === course || Boolean(matchesMulti);
+        });
+        if (!matchesAnyCourse) return false;
       }
 
       // Filtro por Búsqueda libre
@@ -205,7 +234,7 @@ export default function MatrizExcelAdmisiones({
 
       return true;
     });
-  }, [leads, selectedStatus, selectedCourse, searchQuery]);
+  }, [leads, selectedStatuses, selectedCourses, searchQuery]);
 
   // Cálculos para Dashboard de Toma de Decisiones
   const activeLeads = useMemo(() => {
@@ -803,7 +832,7 @@ export default function MatrizExcelAdmisiones({
         {/* Monitoreo Visual de Quórum por Curso (Decision Grid) */}
         <div className="mt-5">
           <p className="text-xs font-bold text-[var(--color-waldorf-moss)] uppercase tracking-wider mb-3">
-            Avance de Quórum por Nivel (Clic en un curso para filtrar la matriz):
+            Avance de Quórum por Nivel (Clic en uno o más cursos para filtrar la matriz):
           </p>
 
           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
@@ -811,12 +840,13 @@ export default function MatrizExcelAdmisiones({
               const current = courseCounts[curso] || 0;
               const percentage = Math.min(100, Math.round((current / target) * 100));
               const isFull = current >= target;
-              const isSelected = selectedCourse === curso;
+              const isSelected = selectedCourses.includes(curso);
 
               return (
                 <button
                   key={curso}
-                  onClick={() => setSelectedCourse(isSelected ? 'all' : curso)}
+                  type="button"
+                  onClick={() => toggleCourseFilter(curso)}
                   className={`p-3 rounded-2xl border text-left transition-all ${
                     isSelected 
                       ? 'bg-[var(--color-waldorf-moss)] text-white border-transparent shadow-md scale-102' 
@@ -825,7 +855,7 @@ export default function MatrizExcelAdmisiones({
                 >
                   <div className="flex items-center justify-between text-xs mb-1.5">
                     <span className={`font-serif font-bold truncate max-w-[110px] ${isSelected ? 'text-white' : 'text-[var(--color-waldorf-moss)]'}`}>
-                      {curso.replace(' (2027)', '')}
+                      {curso.replace(` (${ACTIVE_YEAR})`, '')}
                     </span>
                     <span className={`text-[10px] font-bold px-1.5 py-0.5 rounded-full ${
                       isFull 
@@ -880,24 +910,104 @@ export default function MatrizExcelAdmisiones({
             )}
           </div>
 
-          {/* Filtro por Etapa CRM */}
-          <select
-            value={selectedStatus}
-            onChange={(e) => setSelectedStatus(e.target.value)}
-            className="bg-[#FAF8F5] border border-[var(--color-waldorf-sage)]/20 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--color-waldorf-moss)] outline-none cursor-pointer"
-          >
-            <option value="all">Todas las etapas ({leads.length})</option>
-            {columnsConfig.map(col => (
-              <option key={col.id} value={col.id}>{col.title} ({leads.filter(l => l.estado === col.id).length})</option>
-            ))}
-          </select>
-
-          {selectedCourse !== 'all' && (
+          {/* Filtro Multi-Selección por Etapa CRM */}
+          <div className="relative" ref={statusDropdownRef}>
             <button
-              onClick={() => setSelectedCourse('all')}
+              type="button"
+              onClick={() => setIsStatusDropdownOpen(prev => !prev)}
+              className="inline-flex items-center gap-2 bg-[#FAF8F5] border border-[var(--color-waldorf-sage)]/20 rounded-xl px-3 py-2 text-xs font-semibold text-[var(--color-waldorf-moss)] outline-none cursor-pointer hover:border-[var(--color-waldorf-sage)]/40 transition-colors"
+            >
+              <span>
+                {selectedStatuses.length === 0
+                  ? `Todas las etapas (${leads.length})`
+                  : selectedStatuses.length === 1
+                    ? `${columnsConfig.find(c => c.id === selectedStatuses[0])?.title || selectedStatuses[0]} (${leads.filter(l => l.estado === selectedStatuses[0]).length})`
+                    : `${selectedStatuses.length} etapas seleccionadas`}
+              </span>
+              <ChevronDown size={14} className={`transition-transform ${isStatusDropdownOpen ? 'rotate-180' : ''}`} />
+            </button>
+
+            {isStatusDropdownOpen && (
+              <div className="absolute left-0 mt-1.5 w-64 bg-white border border-[var(--color-waldorf-sage)]/25 rounded-2xl shadow-lg p-1.5 z-30">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSelectedStatuses([]);
+                    setIsStatusDropdownOpen(false);
+                  }}
+                  className={`w-full flex items-center justify-between px-2.5 py-2 rounded-xl text-xs transition-colors ${
+                    selectedStatuses.length === 0
+                      ? 'bg-[var(--color-waldorf-moss)]/10 font-bold text-[var(--color-waldorf-moss)]'
+                      : 'text-gray-700 hover:bg-[#FAF8F5]'
+                  }`}
+                >
+                  <span>Todas las etapas</span>
+                  <span className="text-[11px] font-mono text-gray-400">{leads.length}</span>
+                </button>
+                <div className="my-1 border-t border-[var(--color-waldorf-sage)]/10" />
+                {columnsConfig.map(col => {
+                  const isChecked = selectedStatuses.includes(col.id);
+                  const count = leads.filter(l => l.estado === col.id).length;
+                  return (
+                    <button
+                      key={col.id}
+                      type="button"
+                      onClick={() => toggleStatusFilter(col.id)}
+                      className="w-full flex items-center justify-between gap-2 px-2.5 py-2 rounded-xl text-xs text-gray-800 hover:bg-[#FAF8F5] transition-colors"
+                    >
+                      <span className="flex items-center gap-2 truncate">
+                        <span className={`w-4 h-4 rounded border flex items-center justify-center shrink-0 ${
+                          isChecked
+                            ? 'bg-[var(--color-waldorf-moss)] border-[var(--color-waldorf-moss)] text-white'
+                            : 'border-gray-300 bg-white'
+                        }`}>
+                          {isChecked && <Check size={11} />}
+                        </span>
+                        <span className="truncate font-medium">{col.title}</span>
+                      </span>
+                      <span className="text-[11px] font-mono text-gray-400 shrink-0">{count}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          {selectedStatuses.map(statusId => {
+            const colTitle = columnsConfig.find(c => c.id === statusId)?.title || statusId;
+            return (
+              <button
+                key={statusId}
+                type="button"
+                onClick={() => toggleStatusFilter(statusId)}
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--color-waldorf-moss)]/10 text-[var(--color-waldorf-moss)] text-xs font-bold hover:bg-[var(--color-waldorf-moss)]/20 transition-colors"
+              >
+                Etapa: {colTitle} <X size={12} />
+              </button>
+            );
+          })}
+
+          {selectedCourses.map(curso => (
+            <button
+              key={curso}
+              type="button"
+              onClick={() => toggleCourseFilter(curso)}
               className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[var(--color-waldorf-mustard)]/20 text-[#1a2e25] text-xs font-bold hover:bg-[var(--color-waldorf-mustard)]/30 transition-colors"
             >
-              Curso: {selectedCourse.replace(' (2027)', '')} <X size={12} />
+              Curso: {curso.replace(` (${ACTIVE_YEAR})`, '')} <X size={12} />
+            </button>
+          ))}
+
+          {(selectedCourses.length + selectedStatuses.length) >= 2 && (
+            <button
+              type="button"
+              onClick={() => {
+                setSelectedCourses([]);
+                setSelectedStatuses([]);
+              }}
+              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-gray-500 hover:text-gray-800 hover:bg-gray-100 transition-colors"
+            >
+              Limpiar filtros
             </button>
           )}
 

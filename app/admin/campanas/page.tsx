@@ -95,7 +95,9 @@ export default function CampanasPage() {
       .map(c => c.email);
     
     setSelectedContacts(bigradoEmails);
-    setSubject(`🌿 Un espacio que se abre: Apertura del Bigrado 2° y 3° Básico ${ADMISION_CONFIG.activeYear} en Trekan`);
+    setSelectedCampaignTag('curso:BIGRADO_2_3');
+    setSelectAll(false);
+    setSubject(`🌿 Convocatoria Bigrado 2° y 3° Básico ${ADMISION_CONFIG.activeYear} en Trekan`);
     
     const bigradoTemplate = emailTemplates.find(t => t.id === 'apertura-bigrado-2-3');
     if (bigradoTemplate) {
@@ -541,6 +543,19 @@ export default function CampanasPage() {
                           if (!val) {
                             setSelectedContacts(contacts.map(c => c.email));
                             setSelectAll(true);
+                          } else if (val === 'curso:BIGRADO_2_3') {
+                            const filtered = contacts
+                              .filter(c => c.curso?.includes('2do Básico') || c.curso?.includes('3ro Básico'))
+                              .map(c => c.email);
+                            setSelectedContacts(filtered);
+                            setSelectAll(false);
+                          } else if (val.startsWith('curso:')) {
+                            const curso = val.replace('curso:', '');
+                            const filtered = contacts
+                              .filter(c => (c.curso || 'Sin Especificar') === curso)
+                              .map(c => c.email);
+                            setSelectedContacts(filtered);
+                            setSelectAll(false);
                           } else if (val.startsWith('tag:')) {
                             const tag = val.replace('tag:', '');
                             const filtered = contacts.filter(c => c.tags?.includes(tag)).map(c => c.email);
@@ -556,6 +571,12 @@ export default function CampanasPage() {
                         className="w-full bg-white border border-[var(--color-waldorf-sage)]/30 text-[var(--color-waldorf-moss)] text-sm font-bold rounded-xl px-4 py-2 focus:outline-none focus:border-[var(--color-waldorf-moss)] cursor-pointer transition-colors shadow-sm"
                       >
                         <option value="">Enviar a todos los contactos ({contacts.length})</option>
+                        <optgroup label="Por Nivel / Curso">
+                          <option value="curso:BIGRADO_2_3">🌟 Bigrado 2° y 3° Básico ({ADMISION_CONFIG.activeYear}) ({bigradoCount})</option>
+                          {allCursos.map(c => (
+                            <option key={`curso:${c}`} value={`curso:${c}`}>Solo curso: {c}</option>
+                          ))}
+                        </optgroup>
                         <optgroup label="Por Etiqueta">
                           {allTags.map(t => (
                             <option key={`tag:${t}`} value={`tag:${t}`}>Solo a etiqueta: {t}</option>
@@ -576,7 +597,7 @@ export default function CampanasPage() {
                       type="text" 
                       value={subject} 
                       onChange={e => setSubject(e.target.value)} 
-                      placeholder="Ej: ¡Aprovecha un 20% de descuento en tu evaluación!" 
+                      placeholder={`Ej: Convocatoria Bigrado 2° y 3° Básico ${ADMISION_CONFIG.activeYear} en Trekan`} 
                       className="w-full bg-[var(--color-waldorf-paper)] border border-[var(--color-waldorf-sage)]/20 rounded-xl p-3 text-sm focus:border-[var(--color-waldorf-moss)] outline-none transition-colors text-[var(--color-waldorf-text)] shadow-inner" 
                     />
                   </div>
