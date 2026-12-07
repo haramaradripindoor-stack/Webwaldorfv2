@@ -1,162 +1,622 @@
 import ADMISION_CONFIG from '@/config/admision';
 
 const yr = ADMISION_CONFIG.activeYear;
+const BASE_URL = 'https://www.colegiowaldorftrekan.cl';
+
+const ASSETS = {
+  cremaSeal: `${BASE_URL}/assets/sello-trekan-circular-avatar.png`,
+  watercolorLogo: `${BASE_URL}/assets/logo.png`,
+  casonaPhoto: `${BASE_URL}/assets/email/casona-parque.jpg`,
+  oficiosPhoto: `${BASE_URL}/assets/email/oficios-lana.jpg`,
+  jardinPhoto: `${BASE_URL}/assets/email/jardin-cobijo.jpg`,
+  salaPhoto: `${BASE_URL}/assets/email/sala-luz.jpg`,
+  aficheAdmision: `${BASE_URL}/afiche_${yr}.jpg`,
+};
+
+const PALETTE = {
+  canvas: '#EFEAE0',
+  paper: '#FDFBF7',
+  linen: '#F5EFE4',
+  alerce: '#2C3E35',
+  moss: '#1A3526',
+  terracotta: '#B85C3A',
+  gold: '#D4A359',
+  ink: '#1F2420',
+  muted: '#5C665E',
+  cream: '#F7F4EE',
+  border: '#E5DEC9',
+};
+
+const SERIF = { label: 'Georgia', value: 'Georgia, serif' };
+
+type ImageBlockOpts = {
+  url: string;
+  altText: string;
+  width: number;
+  height: number;
+  maxWidth?: string;
+  containerPadding?: string;
+};
+
+const imageBlock = ({
+  url,
+  altText,
+  width,
+  height,
+  maxWidth = `${width}px`,
+  containerPadding = '0px',
+}: ImageBlockOpts) => ({
+  type: 'image',
+  values: {
+    containerPadding,
+    src: {
+      url,
+      width,
+      height,
+      autoWidth: false,
+      maxWidth,
+    },
+    textAlign: 'center',
+    altText,
+  },
+});
+
+const dividerBlock = (color = PALETTE.gold, width = '48px', padding = '8px 20px 14px') => ({
+  type: 'divider',
+  values: {
+    containerPadding: padding,
+    padding: '0px',
+    width,
+    textAlign: 'center',
+    border: {
+      borderTopWidth: '1px',
+      borderTopStyle: 'solid',
+      borderTopColor: color,
+    },
+  },
+});
+
+const buttonBlock = (
+  text: string,
+  href: string,
+  backgroundColor = PALETTE.alerce,
+  color = PALETTE.cream,
+  containerPadding = '10px 28px'
+) => ({
+  type: 'button',
+  values: {
+    containerPadding,
+    href: {
+      name: 'web',
+      values: { href, target: '_blank' },
+    },
+    buttonColors: {
+      color,
+      backgroundColor,
+      hoverColor: color,
+      hoverBackgroundColor: backgroundColor === PALETTE.alerce ? PALETTE.moss : '#9A482B',
+    },
+    size: {
+      autoWidth: false,
+      width: '78%',
+    },
+    textAlign: 'center',
+    lineHeight: '120%',
+    padding: '15px 28px',
+    borderRadius: '8px',
+    fontFamily: SERIF,
+    fontSize: '15px',
+    fontWeight: 700,
+    text: `<span>${text}</span>`,
+  },
+});
+
+const darkEditorialHeader = (eyebrow: string, title: string, subtitle?: string) => ({
+  cells: [1],
+  columns: [
+    {
+      contents: [
+        imageBlock({
+          url: ASSETS.cremaSeal,
+          altText: 'Sello Colegio Waldorf Trekan',
+          width: 118,
+          height: 118,
+          maxWidth: '118px',
+          containerPadding: '34px 20px 12px',
+        }),
+        {
+          type: 'text',
+          values: {
+            containerPadding: '2px 28px 6px',
+            text: `<p style="margin:0;text-align:center;font-family:Georgia,serif;font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:${PALETTE.gold};font-weight:bold;">${eyebrow}</p>`,
+          },
+        },
+        {
+          type: 'heading',
+          values: {
+            headingType: 'h1',
+            text: `<span>${title}</span>`,
+            color: PALETTE.cream,
+            fontSize: '26px',
+            fontWeight: 400,
+            lineHeight: '132%',
+            textAlign: 'center',
+            fontFamily: SERIF,
+            containerPadding: '4px 32px 10px',
+          },
+        },
+        ...(subtitle
+          ? [
+              {
+                type: 'text',
+                values: {
+                  containerPadding: '0px 32px 14px',
+                  text: `<p style="margin:0;text-align:center;font-family:Georgia,serif;font-size:14px;font-style:italic;color:#DDD5C3;">${subtitle}</p>`,
+                },
+              },
+            ]
+          : []),
+        dividerBlock(PALETTE.gold, '52px', '4px 20px 28px'),
+      ],
+    },
+  ],
+  values: {
+    backgroundColor: PALETTE.alerce,
+    columnsBackgroundColor: PALETTE.alerce,
+    padding: '0px',
+  },
+});
+
+const lightEditorialHeader = (eyebrow: string, title: string, subtitle?: string) => ({
+  cells: [1],
+  columns: [
+    {
+      contents: [
+        imageBlock({
+          url: ASSETS.watercolorLogo,
+          altText: 'Colegio Waldorf Trekan',
+          width: 112,
+          height: 112,
+          maxWidth: '112px',
+          containerPadding: '30px 20px 10px',
+        }),
+        {
+          type: 'text',
+          values: {
+            containerPadding: '4px 28px 6px',
+            text: `<p style="margin:0;text-align:center;font-family:Georgia,serif;font-size:11px;letter-spacing:2.4px;text-transform:uppercase;color:${PALETTE.terracotta};font-weight:bold;">${eyebrow}</p>`,
+          },
+        },
+        {
+          type: 'heading',
+          values: {
+            headingType: 'h1',
+            text: `<span>${title}</span>`,
+            color: PALETTE.moss,
+            fontSize: '26px',
+            fontWeight: 400,
+            lineHeight: '132%',
+            textAlign: 'center',
+            fontFamily: SERIF,
+            containerPadding: '4px 32px 8px',
+          },
+        },
+        ...(subtitle
+          ? [
+              {
+                type: 'text',
+                values: {
+                  containerPadding: '0px 32px 10px',
+                  text: `<p style="margin:0;text-align:center;font-family:Georgia,serif;font-size:14px;font-style:italic;color:${PALETTE.muted};">${subtitle}</p>`,
+                },
+              },
+            ]
+          : []),
+        dividerBlock(PALETTE.gold, '52px', '6px 20px 22px'),
+      ],
+    },
+  ],
+  values: {
+    backgroundColor: PALETTE.paper,
+    columnsBackgroundColor: PALETTE.paper,
+    padding: '0px',
+  },
+});
+
+const photoRow = (url: string, altText: string) => ({
+  cells: [1],
+  columns: [
+    {
+      contents: [
+        imageBlock({
+          url,
+          altText,
+          width: 560,
+          height: 290,
+          maxWidth: '100%',
+          containerPadding: '0px 28px 8px',
+        }),
+      ],
+    },
+  ],
+  values: {
+    backgroundColor: PALETTE.paper,
+    columnsBackgroundColor: PALETTE.paper,
+    padding: '0px',
+  },
+});
+
+const editorialFooter = (signature = 'Ivonne y el Equipo Pedagógico') => ({
+  cells: [1],
+  columns: [
+    {
+      contents: [
+        {
+          type: 'text',
+          values: {
+            containerPadding: '22px 32px 10px',
+            text: `<p style="margin:0;text-align:center;font-family:Georgia,serif;font-size:14px;line-height:1.7;color:${PALETTE.ink};">Con afecto y respeto por la infancia,<br/><strong style="color:${PALETTE.moss};">${signature}</strong><br/><span style="font-style:italic;color:${PALETTE.muted};font-size:13px;">Colegio Waldorf Trekan · Educamos para la vida</span></p>`,
+          },
+        },
+        dividerBlock(PALETTE.border, '100%', '10px 32px'),
+        {
+          type: 'text',
+          values: {
+            containerPadding: '6px 28px 26px',
+            text: `<p style="margin:0;text-align:center;font-family:Georgia,serif;font-size:12px;line-height:1.7;color:${PALETTE.muted};">Las Azaleas 96, Parque Ivian 1 · Puerto Varas, Chile<br/><a href="${BASE_URL}" style="color:${PALETTE.alerce};text-decoration:none;font-weight:bold;">colegiowaldorftrekan.cl</a> · <a href="${BASE_URL}/darse-de-baja" style="color:${PALETTE.muted};text-decoration:underline;">Darse de baja de esta lista</a></p>`,
+          },
+        },
+      ],
+    },
+  ],
+  values: {
+    backgroundColor: PALETTE.linen,
+    columnsBackgroundColor: PALETTE.linen,
+    padding: '0px',
+  },
+});
+
+const wrapDesign = (rows: unknown[]) => ({
+  schemaVersion: 16,
+  body: {
+    rows,
+    values: {
+      backgroundColor: PALETTE.canvas,
+      contentWidth: '620px',
+      fontFamily: SERIF,
+      textColor: PALETTE.ink,
+    },
+  },
+});
+
+const bodyParagraph = (html: string, padding = '22px 32px 12px') => ({
+  type: 'text',
+  values: {
+    containerPadding: padding,
+    text: `<div style="font-family:Georgia,serif;font-size:15.5px;line-height:1.78;color:${PALETTE.ink};text-align:left;">${html}</div>`,
+  },
+});
 
 export const emailTemplates = [
   {
     id: 'apertura-bigrado-2-3',
-    name: `🌟 Convocatoria Bigrado 2° y 3° Básico (${yr})`,
+    name: `Convocatoria Bigrado 2° y 3° Básico (${yr})`,
     description: 'Propuesta pedagógica e invitación a visita para el Bigrado 2°-3°.',
-    design: {
-      body: {
-        rows: [
+    design: wrapDesign([
+      darkEditorialHeader(
+        `Ciclo Escolar ${yr} · Puerto Varas`,
+        'Convocatoria Bigrado 2° y 3° Básico',
+        'Educamos para la vida en grupos pequeños y cercanos'
+      ),
+      {
+        cells: [1],
+        columns: [
           {
-            cells: [1],
-            columns: [{
-              contents: [
-                { type: "image", values: { src: { url: "https://www.colegiowaldorftrekan.cl/brand/trekan_sello_completo_crema_2048px.png" }, altText: "Colegio Waldorf Trekan", containerPadding: "32px 20px 14px", width: "135px" } },
-                { type: "divider", values: { containerPadding: "6px 20px 12px", padding: "0px", width: "56px", border: { borderTopWidth: "1px", borderTopStyle: "solid", borderTopColor: "#B69B66" } } },
-                { type: "heading", values: { headingType: "h2", text: `Convocatoria Bigrado 2° y 3° Básico · Ciclo ${yr}`, color: "#F3EDE0", textAlign: "center", fontFamily: { label: "Georgia", value: "Georgia, serif" }, containerPadding: "4px 28px 30px" } }
-              ]
-            }],
-            values: { backgroundColor: "#3d472f" }
+            contents: [
+              imageBlock({
+                url: ASSETS.casonaPhoto,
+                altText: 'Casona del Colegio Waldorf Trekan en Parque Ivian, Puerto Varas',
+                width: 560,
+                height: 290,
+                maxWidth: '100%',
+                containerPadding: '24px 28px 6px',
+              }),
+              bodyParagraph(
+                `<p style="margin:0 0 16px;">Estimada familia,</p>
+                 <p style="margin:0 0 16px;">Nos dirigimos a ustedes con especial alegría y gratitud. Hace algún tiempo nos compartieron su interés en formar parte de nuestro colegio para el camino escolar de su hijo/a, y hoy queremos compartirles una oportunidad muy concreta para el ciclo ${yr}.</p>
+                 <p style="margin:0;">Al reunir a las familias interesadas en <strong style="color:${PALETTE.moss};">2° y 3° Básico (${yr})</strong>, estamos muy cerca de completar el quórum para confirmar la apertura del <strong style="color:${PALETTE.moss};">Bigrado 2° y 3° Básico</strong>. Por ello convocamos directamente a quienes mantienen un interés vivo en el proyecto para dar este paso juntos.</p>`,
+                '20px 32px 18px'
+              ),
+              {
+                type: 'text',
+                values: {
+                  containerPadding: '4px 32px 10px',
+                  text: `<h2 style="margin:0;font-family:Georgia,serif;font-size:19px;font-weight:normal;color:${PALETTE.moss};text-align:left;">¿Por qué un Bigrado en la pedagogía Waldorf?</h2>`,
+                },
+              },
+            ],
+          },
+        ],
+        values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+      },
+      {
+        cells: [1, 1],
+        columns: [
+          {
+            contents: [
+              {
+                type: 'text',
+                values: {
+                  containerPadding: '18px 20px',
+                  text: `<div style="border-top:2px solid ${PALETTE.gold};padding-top:12px;font-family:Georgia,serif;color:${PALETTE.ink};">
+                    <p style="margin:0 0 6px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:${PALETTE.terracotta};font-weight:bold;">7 – 8 años</p>
+                    <p style="margin:0 0 8px;font-size:16px;font-weight:bold;color:${PALETTE.moss};">2° Básico</p>
+                    <p style="margin:0;font-size:14px;line-height:1.65;color:${PALETTE.ink};">El niño transita la época de las fábulas y leyendas. Aprende desde el asombro y encuentra en los compañeros mayores un referente sereno y fraterno.</p>
+                  </div>`,
+                },
+              },
+            ],
+            values: { backgroundColor: PALETTE.linen, padding: '4px' },
           },
           {
-            cells: [1],
-            columns: [{
-              contents: [
-                { type: "text", values: { text: `<p style="text-align: left; color: #2E3328; font-size: 15px; line-height: 1.75; font-family: 'Georgia', serif; padding: 24px 28px 8px;">Estimada familia,<br/><br/>Nos dirigimos a ustedes con especial alegría y gratitud. Hace algún tiempo nos compartieron su interés en formar parte de nuestro colegio para el proceso escolar de su hijo/a, y hoy queremos compartirles una oportunidad muy concreta para el ciclo ${yr}.<br/><br/>Al reunir a las familias interesadas en <strong style="color: #3d472f;">2° y 3° Básico para el ciclo ${yr}</strong>, estamos muy cerca de completar el quórum necesario para abrir el <strong style="color: #3d472f;">Bigrado 2° y 3° Básico</strong>. Por eso estamos convocando directamente a quienes mantienen un interés real en el proyecto, para confirmar juntos este grupo y dar el paso.<br/><br/><strong style="color: #3d472f;">¿Por qué un Bigrado en la pedagogía Waldorf?</strong><br/>Lejos de ser una medida improvisada, el aula multigrado en la tradición Waldorf es un organismo social cercano y profundamente humano:<br/>• <strong style="color: #3d472f;">En 2° Básico (7-8 años):</strong> El niño transita la época de las fábulas y leyendas. Aprende observando con asombro y encuentra en los compañeros mayores un referente cercano, sereno y fraterno.<br/>• <strong style="color: #3d472f;">En 3° Básico (8-9 años):</strong> El niño cruza el silencioso hito del «Rubicón» hacia la época de los oficios y el arraigo en la tierra. Asume un rol natural de cuidado, guía y responsabilidad hacia los más pequeños, fortaleciendo su confianza y empatía.<br/><br/>Esta convivencia entre dos etapas continuas deja atrás la masividad, cuida los ritmos diarios de la infancia y recrea la calidez de un grupo pequeño bajo el acompañamiento de maestros dedicados, con un <strong style="color: #3d472f;">límite estricto de máximo 16 niños</strong>.<br/><br/><strong style="color: #3d472f;">Los invitamos a conocernos de cerca:</strong><br/>Queremos abrirles las puertas de nuestra casona en <strong style="color: #3d472f;">Las Azaleas 96, Parque Ivian 1, Puerto Varas</strong> para recibirlos en una <strong style="color: #3d472f;">visita pedagógica tranquila</strong>: recorrer la sala, respirar el entorno natural y conversar en calma con nuestro equipo sobre el proyecto para confirmar su interés y asegurar el quórum de apertura.<br/><br/>Para coordinar día y horario, pueden responder este correo o escribirnos directamente al WhatsApp de Admisión coordinado por Ivonne haciendo clic en el botón a continuación.<br/><br/>Con afecto y esperanza en la infancia,<br/><strong style="color: #3d472f;">Ivonne y el Equipo Pedagógico</strong><br/><em>Colegio Waldorf Trekan · Puerto Varas</em></p>` } },
-                { type: "button", values: { href: { values: { href: `https://wa.me/56967765106?text=${encodeURIComponent(`Hola Ivonne, recibí el correo sobre el Bigrado 2° y 3° Básico ${yr} y nos gustaría coordinar una visita pedagógica.`)}` } }, text: "Coordinar Visita por WhatsApp", backgroundColor: "#3d472f", color: "#F3EDE0", borderRadius: "6px", containerPadding: "14px 20px 6px", padding: "14px 30px", fontWeight: "bold", fontFamily: { label: "Georgia", value: "Georgia, serif" } } },
-                { type: "button", values: { href: { values: { href: "https://colegiowaldorftrekan.cl/admision" } }, text: `Conocer más sobre Admisión ${yr}`, backgroundColor: "#B85D43", color: "#ffffff", borderRadius: "6px", containerPadding: "6px 20px 24px", padding: "13px 28px", fontWeight: "bold", fontFamily: { label: "Georgia", value: "Georgia, serif" } } },
-                { type: "divider", values: { containerPadding: "6px 28px", padding: "0px", width: "100%", border: { borderTopWidth: "1px", borderTopStyle: "solid", borderTopColor: "#E4E0D5" } } },
-                { type: "text", values: { text: "<p style=\"text-align: center; color: #7C8772; font-size: 12px; line-height: 1.6; padding: 8px 20px 20px;\">Colegio Waldorf Trekan · Las Azaleas 96, Parque Ivian 1, Puerto Varas<br/><a href=\"https://www.colegiowaldorftrekan.cl/darse-de-baja\" style=\"color: #7C8772; text-decoration: underline;\">Darse de baja de nuestra lista</a></p>" } }
-              ]
-            }],
-            values: { backgroundColor: "#F9F8F5" }
-          }
+            contents: [
+              {
+                type: 'text',
+                values: {
+                  containerPadding: '18px 20px',
+                  text: `<div style="border-top:2px solid ${PALETTE.gold};padding-top:12px;font-family:Georgia,serif;color:${PALETTE.ink};">
+                    <p style="margin:0 0 6px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:${PALETTE.terracotta};font-weight:bold;">8 – 9 años</p>
+                    <p style="margin:0 0 8px;font-size:16px;font-weight:bold;color:${PALETTE.moss};">3° Básico</p>
+                    <p style="margin:0;font-size:14px;line-height:1.65;color:${PALETTE.ink};">Cruza el hito del «Rubicón» hacia los oficios y el arraigo en la tierra, asumiendo un rol natural de cuidado y guía hacia los más pequeños.</p>
+                  </div>`,
+                },
+              },
+            ],
+            values: { backgroundColor: PALETTE.linen, padding: '4px' },
+          },
         ],
-        values: { backgroundColor: "#EAE6DC", fontFamily: { label: "Georgia", value: "Georgia, serif" } }
-      }
-    }
+        values: {
+          backgroundColor: PALETTE.paper,
+          columnsBackgroundColor: PALETTE.linen,
+          padding: '6px 28px 14px',
+        },
+      },
+      {
+        cells: [1],
+        columns: [
+          {
+            contents: [
+              bodyParagraph(
+                `<p style="margin:0 0 16px;">Esta convivencia entre dos etapas continuas deja atrás la masividad, cuida los ritmos diarios de la infancia y preserva la calidez de una sala pequeña bajo el acompañamiento de maestros dedicados, con un <strong style="color:${PALETTE.moss};">límite estricto de máximo 16 niños</strong>.</p>
+                 <div style="background-color:${PALETTE.linen};border-left:3px solid ${PALETTE.gold};padding:14px 18px;margin:18px 0;border-radius:4px;">
+                   <p style="margin:0 0 6px;font-weight:bold;color:${PALETTE.moss};">Los invitamos a una visita pedagógica tranquila</p>
+                   <p style="margin:0;font-size:14.5px;line-height:1.65;">Abrimos las puertas de nuestra casona en <strong>Las Azaleas 96, Parque Ivian 1, Puerto Varas</strong> para recorrer la sala, respirar el entorno natural y conversar en calma sobre su confirmación y el quórum de apertura.</p>
+                 </div>
+                 <p style="margin:0;">Para coordinar día y horario, pueden responder este correo o escribir directamente al WhatsApp de Admisión coordinado por Ivonne:</p>`,
+                '14px 32px 16px'
+              ),
+              buttonBlock(
+                'Coordinar Visita por WhatsApp',
+                `https://wa.me/56967765106?text=${encodeURIComponent(`Hola Ivonne, recibí el correo sobre el Bigrado 2° y 3° Básico ${yr} y nos gustaría coordinar una visita pedagógica.`)}`,
+                PALETTE.alerce,
+                PALETTE.cream,
+                '6px 28px 8px'
+              ),
+              buttonBlock(
+                `Conocer más sobre Admisión ${yr}`,
+                `${BASE_URL}/admision`,
+                PALETTE.terracotta,
+                '#FFFFFF',
+                '4px 28px 28px'
+              ),
+            ],
+          },
+        ],
+        values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+      },
+      editorialFooter('Ivonne y el Equipo Pedagógico'),
+    ]),
   },
   {
     id: 'charla-informativa',
-    name: 'Invitación a Charla',
-    description: 'Invita a familias nuevas a conocer la pedagogía.',
-    design: {
-      body: {
-        rows: [{
-          cells: [1],
-          columns: [{
+    name: 'Invitación a Charla Informativa',
+    description: 'Invita a familias nuevas a conocer la casona y la pedagogía.',
+    design: wrapDesign([
+      lightEditorialHeader(
+        `Encuentro Presencial · Admisión ${yr}`,
+        'Descubre una educación con sentido',
+        'Una conversación tranquila en nuestra casona de Parque Ivian'
+      ),
+      photoRow(ASSETS.salaPhoto, 'Sala de clases y trabajo manual en Colegio Waldorf Trekan'),
+      {
+        cells: [1],
+        columns: [
+          {
             contents: [
-              { type: "image", values: { src: { url: "https://www.colegiowaldorftrekan.cl/brand/trekan_sello_completo_verde_2048px.png" }, altText: "Colegio Waldorf Trekan", containerPadding: "28px 20px 10px", width: "120px" } },
-              { type: "divider", values: { containerPadding: "10px", padding: "10px", width: "100%", border: { borderTopWidth: "1px", borderTopStyle: "solid", borderTopColor: "#A3B19B" } } },
-              { type: "heading", values: { headingType: "h2", text: "🌿 Descubre una educación con sentido", color: "#2F483A", textAlign: "center", fontFamily: { label: "Georgia", value: "Georgia, serif" } } },
-              { type: "text", values: { text: `<p style="text-align: left; color: #4A4A4A; font-size: 16px; line-height: 1.6; font-family: 'Helvetica', sans-serif; padding: 20px;">Estimada familia,<br/><br/>Creemos profundamente que un colegio no se conoce leyendo un folleto, sino sintiendo el espacio. Por eso, antes de avanzar en nuestro proceso de Admisión ${yr}, queremos extenderles una invitación muy especial.<br/><br/>Nos encantaría que vengan a compartir una jornada con nosotros. Queremos abrirles las puertas de nuestro refugio en Puerto Varas para tomarnos un té, conversar sin apuros y que puedan vivenciar en primera persona cómo acompañamos el aprendizaje y desarrollo de los niños y niñas.<br/><br/>Será una instancia íntima donde podrán resolver todas sus inquietudes sobre nuestra pedagogía, conocer a los maestros y respirar el ambiente en el que sus hijos pasarían sus próximos años.<br/><br/><strong>Como queremos mantener la calidad y calidez de la conversación, los cupos para este encuentro son limitados.</strong><br/><br/>Si desean acompañarnos, por favor confirmen su asistencia haciendo clic en el botón de abajo.<br/><br/>Los esperamos con los brazos abiertos,<br/><strong>Ivonne y el Equipo Trekan</strong></p>` } },
-              { type: "button", values: { href: { values: { href: "https://colegiowaldorftrekan.cl/admision" } }, text: "Inscribirse a la Charla", backgroundColor: "#C86240", color: "#ffffff", borderRadius: "8px", containerPadding: "20px", padding: "14px 28px", fontWeight: "bold" } },
-              { type: "text", values: { text: "<p style=\"text-align: center; color: #A3B19B; font-size: 12px; margin-top: 30px;\">Colegio Waldorf Trekan · Puerto Varas<br/><br/><a href=\"https://www.colegiowaldorftrekan.cl/darse-de-baja\" style=\"color: #A3B19B; text-decoration: underline;\">Darse de baja de nuestra lista</a></p>" } }
-            ]
-          }],
-          values: { backgroundColor: "#F9F8F5" }
-        }],
-        values: { backgroundColor: "#EBE8E0", fontFamily: { label: "Arial", value: "arial,helvetica,sans-serif" } }
-      }
-    }
+              bodyParagraph(
+                `<p style="margin:0 0 16px;">Estimada familia,</p>
+                 <p style="margin:0 0 16px;">Creemos profundamente que un colegio no se conoce leyendo un folleto, sino sintiendo el espacio. Por eso, antes de avanzar en nuestro proceso de <strong style="color:${PALETTE.moss};">Admisión ${yr}</strong>, queremos extenderles una invitación muy especial.</p>
+                 <p style="margin:0 0 16px;">Nos encantaría abrirles las puertas de nuestro refugio en Puerto Varas para tomarnos un té, conversar sin apuros y que puedan vivenciar en primera persona cómo acompañamos el aprendizaje y desarrollo de los niños y niñas.</p>
+                 <p style="margin:0;">Será una instancia íntima donde podrán resolver todas sus inquietudes sobre nuestra pedagogía, conocer a los maestros y respirar el ambiente donde sus hijos pasarán sus próximos años. <strong style="color:${PALETTE.moss};">Los cupos para este encuentro son limitados.</strong></p>`,
+                '20px 32px 18px'
+              ),
+              buttonBlock(
+                'Inscribirse a la Charla',
+                `${BASE_URL}/admision`,
+                PALETTE.terracotta,
+                '#FFFFFF',
+                '6px 28px 28px'
+              ),
+            ],
+          },
+        ],
+        values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+      },
+      editorialFooter('Ivonne y el Equipo Trekan'),
+    ]),
   },
   {
     id: 'boletin-temporada',
-    name: 'Boletín de Temporada',
-    description: 'Envía novedades sobre los ritmos y festividades.',
-    design: {
-      body: {
-        rows: [{
-          cells: [1],
-          columns: [{
+    name: 'Boletín de Temporada y Ritmos',
+    description: 'Envía novedades sobre los ritmos y festividades de la escuela.',
+    design: wrapDesign([
+      darkEditorialHeader(
+        'Crónica de la Comunidad',
+        'El Ritmo de las Estaciones en Trekan',
+        'Cuidar el tiempo interior de la infancia'
+      ),
+      photoRow(ASSETS.oficiosPhoto, 'Estudiantes tejiendo con lana natural en Colegio Waldorf Trekan'),
+      {
+        cells: [1],
+        columns: [
+          {
             contents: [
-              { type: "image", values: { src: { url: "https://www.colegiowaldorftrekan.cl/brand/trekan_sello_completo_verde_2048px.png" }, altText: "Colegio Waldorf Trekan", containerPadding: "28px 20px 10px", width: "120px" } },
-              { type: "divider", values: { containerPadding: "10px", padding: "10px", width: "100%", border: { borderTopWidth: "1px", borderTopStyle: "solid", borderTopColor: "#A3B19B" } } },
-              { type: "heading", values: { headingType: "h2", text: "🍂 El Ritmo del Otoño en la Escuela", color: "#C86240", textAlign: "center", fontFamily: { label: "Georgia", value: "Georgia, serif" } } },
-              { type: "text", values: { text: "<p style=\"text-align: left; color: #4A4A4A; font-size: 15px; line-height: 1.6; padding: 0 20px; font-family: 'Helvetica', sans-serif;\">Querida comunidad,<br/><br/>A medida que los días se acortan y la naturaleza comienza a replegarse hacia su interior, en la escuela también acompañamos este proceso de recogimiento.<br/><br/>Nuestros niños están preparando sus faroles con mucha dedicación para iluminar las noches frías que se avecinan. La Fiesta de los Faroles nos recuerda que, incluso en la oscuridad, cada uno de nosotros porta una luz interior.<br/><br/>Lee el artículo completo sobre cómo acompañar el ritmo de esta época en casa.</p>" } },
-              { type: "button", values: { href: { values: { href: "https://colegiowaldorftrekan.cl/blog" } }, text: "Leer Reflexión Completa", backgroundColor: "#2F483A", color: "#ffffff", borderRadius: "8px", containerPadding: "20px", padding: "14px 28px", fontWeight: "bold" } },
-              { type: "text", values: { text: "<p style=\"text-align: center; color: #A3B19B; font-size: 12px; margin-top: 30px;\">Colegio Waldorf Trekan · Puerto Varas<br/><br/><a href=\"https://www.colegiowaldorftrekan.cl/darse-de-baja\" style=\"color: #A3B19B; text-decoration: underline;\">Darse de baja de nuestra lista</a></p>" } }
-            ]
-          }],
-          values: { backgroundColor: "#F9F8F5" }
-        }],
-        values: { backgroundColor: "#EBE8E0", fontFamily: { label: "Arial", value: "arial,helvetica,sans-serif" } }
-      }
-    }
+              bodyParagraph(
+                `<p style="margin:0 0 16px;">Querida comunidad,</p>
+                 <p style="margin:0 0 16px;">A medida que cambia la luz del sur y la naturaleza transforma sus colores alrededor de nuestra casona, en la escuela también acompañamos cada época con gestos concretos, música, trabajo manual y relato vivo.</p>
+                 <p style="margin:0;">Nuestros niños preparan con dedicación sus oficios, sus faroles y sus cuadernos de época, recordándonos que el aprendizaje duradero nace de la calma, del hacer con las manos y del encuentro entre familias y maestros.</p>`,
+                '20px 32px 18px'
+              ),
+              buttonBlock(
+                'Leer Crónicas en Nuestra Web',
+                `${BASE_URL}/noticias`,
+                PALETTE.alerce,
+                PALETTE.cream,
+                '6px 28px 28px'
+              ),
+            ],
+          },
+        ],
+        values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+      },
+      editorialFooter('Comunidad y Maestros Trekan'),
+    ]),
   },
   {
     id: 'recordatorio-entrevista',
-    name: 'Recordatorio Entrevista',
+    name: 'Recordatorio de Entrevista Familiar',
     description: 'Recordatorio cálido de asistencia a entrevistas.',
-    design: {
-      body: {
-        rows: [{
-          cells: [1],
-          columns: [{
+    design: wrapDesign([
+      lightEditorialHeader(
+        'Equipo de Acogida',
+        'Confirmación de Encuentro Familiar',
+        'Los esperamos con calma y un té cálido'
+      ),
+      photoRow(ASSETS.jardinPhoto, 'Espacio de madera y juego libre en Colegio Waldorf Trekan'),
+      {
+        cells: [1],
+        columns: [
+          {
             contents: [
-              { type: "image", values: { src: { url: "https://www.colegiowaldorftrekan.cl/brand/trekan_sello_completo_verde_2048px.png" }, altText: "Colegio Waldorf Trekan", containerPadding: "28px 20px 10px", width: "120px" } },
-              { type: "divider", values: { containerPadding: "10px", padding: "10px", width: "100%", border: { borderTopWidth: "1px", borderTopStyle: "solid", borderTopColor: "#A3B19B" } } },
-              { type: "heading", values: { headingType: "h2", text: "☕ Confirmación de Encuentro", color: "#2F483A", textAlign: "center", fontFamily: { label: "Georgia", value: "Georgia, serif" } } },
-              { type: "text", values: { text: "<p style=\"text-align: center; color: #4A4A4A; font-size: 16px; line-height: 1.6; font-family: 'Helvetica', sans-serif;\">Hola,<br/><br/>Te escribimos desde el equipo de acogida del Colegio Waldorf Trekan para recordarte que se acerca nuestra entrevista familiar.<br/><br/>Para nosotros es un momento muy especial conocer a quienes desean formar parte de esta comunidad educativa. Te esperamos con los brazos abiertos y un té cálido.<br/><br/><span style=\"color: #7A7A7A; font-size: 13px;\">Si por alguna razón necesitas reagendar, por favor avísanos respondiendo a este correo para poder reorganizar nuestros ritmos.</span></p>" } },
-              { type: "button", values: { href: { values: { href: "https://wa.me/56967765106" } }, text: "Confirmar Asistencia", backgroundColor: "#A3B19B", color: "#2F483A", borderRadius: "8px", containerPadding: "20px", padding: "14px 28px", fontWeight: "bold" } },
-              { type: "text", values: { text: "<p style=\"text-align: center; color: #A3B19B; font-size: 12px; margin-top: 30px;\">Colegio Waldorf Trekan · Puerto Varas<br/><br/><a href=\"https://www.colegiowaldorftrekan.cl/darse-de-baja\" style=\"color: #A3B19B; text-decoration: underline;\">Darse de baja</a></p>" } }
-            ]
-          }],
-          values: { backgroundColor: "#F9F8F5" }
-        }],
-        values: { backgroundColor: "#EBE8E0", fontFamily: { label: "Arial", value: "arial,helvetica,sans-serif" } }
-      }
-    }
+              bodyParagraph(
+                `<p style="margin:0 0 16px;">Hola,</p>
+                 <p style="margin:0 0 16px;">Te escribimos desde el equipo de acogida del <strong style="color:${PALETTE.moss};">Colegio Waldorf Trekan</strong> para recordarte que se acerca nuestra entrevista familiar.</p>
+                 <p style="margin:0 0 16px;">Para nosotros es un momento muy especial conocer a quienes desean caminar junto a esta comunidad educativa. Te esperamos en nuestra casona de Las Azaleas 96, Parque Ivian 1, Puerto Varas.</p>
+                 <p style="margin:0;font-size:14px;color:${PALETTE.muted};">Si por algún motivo necesitan reagendar, por favor avísanos respondiendo a este correo o por WhatsApp para organizar nuestros ritmos.</p>`,
+                '20px 32px 18px'
+              ),
+              buttonBlock(
+                'Confirmar Asistencia por WhatsApp',
+                'https://wa.me/56967765106',
+                PALETTE.alerce,
+                PALETTE.cream,
+                '6px 28px 28px'
+              ),
+            ],
+          },
+        ],
+        values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+      },
+      editorialFooter('Ivonne · Admisión y Acogida'),
+    ]),
   },
   {
     id: 'apertura-admision',
     name: `Apertura Admisión ${yr} (Estratégico)`,
-    description: 'Anuncio de matrículas con sondaje Multigrado 1ro-3ro.',
-    design: {
-      body: {
-        rows: [{
-          cells: [1],
-          columns: [{
+    description: 'Anuncio oficial de matrículas y vacantes en grupos reducidos.',
+    design: wrapDesign([
+      darkEditorialHeader(
+        `Admisión Oficial ${yr}`,
+        `Matrículas Abiertas · Ciclo ${yr}`,
+        'Raíces para crecer libres en Puerto Varas'
+      ),
+      {
+        cells: [1],
+        columns: [
+          {
             contents: [
-              { type: "image", values: { src: { url: `https://colegiowaldorftrekan.cl/afiche_${yr}.jpg` }, width: "100%", containerPadding: "0px" } },
-              { type: "text", values: { text: `<p style="text-align: left; color: #4A4A4A; font-size: 16px; line-height: 1.6; font-family: 'Helvetica', sans-serif; padding: 20px;">Estimada familia,<br/><br/>Nos dirigimos a ustedes con especial entusiasmo porque, en el pasado, nos confiaron su interés en nuestro proyecto educativo. Hoy, queremos honrar esa cercanía dándoles un aviso prioritario: <strong>hemos abierto oficialmente el proceso de Admisión y Matrículas para el Ciclo Escolar ${yr}.</strong><br/><br/>Sabemos que elegir el entorno donde sus hijos crecerán y se formarán es una de las decisiones más profundas que toman como padres. En el Colegio Waldorf Trekan, no solo ofrecemos un modelo académico, sino un refugio de aprendizaje; un ecosistema donde respetamos los ritmos biológicos de la infancia, alejados de la sobreestimulación y enfocados en el desarrollo integral de cada niño.<br/><br/>Para garantizar la calidad absoluta de este acompañamiento y proteger la calidez de nuestras salas, <strong>mantenemos un límite estricto e innegociable de máximo 16 niños por curso.</strong><br/><br/>Por la naturaleza de nuestro modelo, los cupos disponibles son escasos. Como ustedes ya habían demostrado interés previo, queríamos asegurarnos de que recibieran esta información a tiempo.<br/><br/>Si sienten el llamado de sumarse a nuestra comunidad, los invitamos a dar el siguiente paso. Toda la información sobre nuestra propuesta, valores y el formulario de postulación ya se encuentran disponibles en nuestra plataforma web.<br/><br/><strong>El Equipo del Colegio Waldorf Trekan</strong></p>` } },
-              { type: "button", values: { href: { values: { href: "https://colegiowaldorftrekan.cl/admision" } }, text: `Ir al Portal de Admisión ${yr}`, backgroundColor: "#4A5D23", color: "#ffffff", borderRadius: "8px", containerPadding: "10px 20px 10px", padding: "14px 28px", fontWeight: "bold" } },
-              { type: "button", values: { href: { values: { href: `https://wa.me/56967765106?text=${encodeURIComponent(`Hola Ivonne, recibí el correo sobre Admisiones ${yr} y tengo una duda.`)}` } }, text: "Escribir a Ivonne por WhatsApp", backgroundColor: "#25D366", color: "#ffffff", borderRadius: "8px", containerPadding: "0px 20px 20px", padding: "14px 28px", fontWeight: "bold" } },
-              { type: "image", values: { src: { url: `https://colegiowaldorftrekan.cl/logo_color_${yr}.jpg` }, width: "80px", containerPadding: "20px" } },
-              { type: "text", values: { text: "<p style=\"text-align: center; color: #A3B19B; font-size: 12px; margin-top: 10px;\">Colegio Waldorf Trekan · Puerto Varas<br/><br/><a href=\"https://colegiowaldorftrekan.cl/darse-de-baja\" style=\"color: #A3B19B; text-decoration: underline;\">Darse de baja</a></p>" } }
-            ]
-          }],
-          values: { backgroundColor: "#F9F8F6" }
-        }],
-        values: { backgroundColor: "#EBE8E0", fontFamily: { label: "Arial", value: "arial,helvetica,sans-serif" } }
-      }
-    }
+              imageBlock({
+                url: ASSETS.aficheAdmision,
+                altText: `Afiche Admisión ${yr} Colegio Waldorf Trekan`,
+                width: 420,
+                height: 746,
+                maxWidth: '420px',
+                containerPadding: '26px 28px 8px',
+              }),
+              bodyParagraph(
+                `<p style="margin:0 0 16px;">Estimada familia,</p>
+                 <p style="margin:0 0 16px;">Nos dirigimos a ustedes con especial entusiasmo porque, en el pasado, nos confiaron su interés en nuestro proyecto educativo. Hoy queremos honrar esa cercanía dándoles un aviso prioritario: <strong style="color:${PALETTE.moss};">hemos abierto oficialmente el proceso de Admisión y Matrículas para el Ciclo Escolar ${yr}.</strong></p>
+                 <p style="margin:0 0 16px;">En el Colegio Waldorf Trekan cultivamos un refugio de aprendizaje donde respetamos los ritmos biológicos de la infancia, alejados de la sobreestimulación y enfocados en el desarrollo integral de cada niño.</p>
+                 <p style="margin:0;">Para cuidar la calidad humana de nuestras salas, <strong style="color:${PALETTE.moss};">mantenemos un límite estricto de máximo 16 niños por curso</strong>. Si sienten el llamado de sumarse a nuestra comunidad, pueden revisar nuestra propuesta y postular en línea:</p>`,
+                '18px 32px 18px'
+              ),
+              buttonBlock(
+                `Ir al Portal de Admisión ${yr}`,
+                `${BASE_URL}/admision`,
+                PALETTE.alerce,
+                PALETTE.cream,
+                '6px 28px 8px'
+              ),
+              buttonBlock(
+                'Escribir a Ivonne por WhatsApp',
+                `https://wa.me/56967765106?text=${encodeURIComponent(`Hola Ivonne, recibí el correo sobre Admisiones ${yr} y tengo una duda.`)}`,
+                PALETTE.terracotta,
+                '#FFFFFF',
+                '4px 28px 28px'
+              ),
+            ],
+          },
+        ],
+        values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+      },
+      editorialFooter('El Equipo del Colegio Waldorf Trekan'),
+    ]),
   },
   {
     id: 'nurturing-comunidad',
     name: 'Mensaje de los Maestros',
-    description: 'Mensaje profundo y cálido sobre educación.',
-    design: {
-      body: {
-        rows: [{
-          cells: [1],
-          columns: [{
+    description: 'Mensaje profundo y cálido sobre pedagogía y ritmo infantil.',
+    design: wrapDesign([
+      lightEditorialHeader(
+        'Carta de los Maestros',
+        '«Recibe al niño con reverencia...»',
+        '«...edúcalo con amor y envíalo adelante con libertad.» — Rudolf Steiner'
+      ),
+      photoRow(ASSETS.casonaPhoto, 'Entorno natural del Colegio Waldorf Trekan en Puerto Varas'),
+      {
+        cells: [1],
+        columns: [
+          {
             contents: [
-              { type: "image", values: { src: { url: "https://www.colegiowaldorftrekan.cl/brand/trekan_sello_completo_verde_2048px.png" }, altText: "Colegio Waldorf Trekan", containerPadding: "28px 20px 10px", width: "120px" } },
-              { type: "divider", values: { containerPadding: "10px", padding: "10px", width: "100%", border: { borderTopWidth: "1px", borderTopStyle: "solid", borderTopColor: "#A3B19B" } } },
-              { type: "heading", values: { headingType: "h2", text: "\"Recibe al niño con reverencia...\"", color: "#2F483A", textAlign: "center", fontFamily: { label: "Georgia", value: "Georgia, serif" } } },
-              { type: "text", values: { text: "<p style=\"text-align: left; color: #4A4A4A; font-size: 15px; line-height: 1.6; padding: 0 20px; font-family: 'Helvetica', sans-serif;\"><em>\"...edúcalo con amor y envíalo adelante con libertad.\"</em> - Rudolf Steiner<br/><br/>A ti, que nos leíste hace algún tiempo, queremos enviarte un cálido saludo desde nuestro colegio.<br/><br/>La labor de la crianza en el mundo actual plantea inmensos desafíos. La sobreestimulación y el acelere de los tiempos nos exigen cultivar, más que nunca, espacios de calma, de juego libre y de desarrollo genuino de la voluntad.<br/><br/>Nuestras puertas siguen abiertas si deseas profundizar en este camino con nosotros.</p>" } },
-              { type: "button", values: { href: { values: { href: "https://colegiowaldorftrekan.cl" } }, text: "Visitar Nuestra Web", backgroundColor: "#C86240", color: "#ffffff", borderRadius: "8px", containerPadding: "20px", padding: "14px 28px", fontWeight: "bold" } },
-              { type: "text", values: { text: "<p style=\"text-align: center; color: #A3B19B; font-size: 12px; margin-top: 30px;\">Colegio Waldorf Trekan · Puerto Varas<br/><br/><a href=\"https://www.colegiowaldorftrekan.cl/darse-de-baja\" style=\"color: #A3B19B; text-decoration: underline;\">Darse de baja</a></p>" } }
-            ]
-          }],
-          values: { backgroundColor: "#F9F8F5" }
-        }],
-        values: { backgroundColor: "#EBE8E0", fontFamily: { label: "Arial", value: "arial,helvetica,sans-serif" } }
-      }
-    }
-  }
+              bodyParagraph(
+                `<p style="margin:0 0 16px;">A ustedes, que se acercaron a conocernos hace algún tiempo, queremos enviarles un saludo cálido desde nuestra escuela.</p>
+                 <p style="margin:0 0 16px;">Acompañar la crianza hoy plantea desafíos profundos. Frente al acelere cotidiano y la sobreestimulación, en Trekan protegemos espacios de silencio, juego libre, contacto vivo con la naturaleza y desarrollo genuino de la voluntad.</p>
+                 <p style="margin:0;">Nuestras puertas siguen abiertas si desean conversar o visitar la casona para profundizar juntos en este camino.</p>`,
+                '20px 32px 18px'
+              ),
+              buttonBlock(
+                'Visitar Nuestra Web',
+                BASE_URL,
+                PALETTE.terracotta,
+                '#FFFFFF',
+                '6px 28px 28px'
+              ),
+            ],
+          },
+        ],
+        values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+      },
+      editorialFooter('El Claustro de Maestros · Trekan'),
+    ]),
+  },
 ];

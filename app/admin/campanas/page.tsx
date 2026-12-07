@@ -53,6 +53,8 @@ export default function CampanasPage() {
   const [selectAll, setSelectAll] = useState(true);
   const [sending, setSending] = useState(false);
   const [editorInstance, setEditorInstance] = useState<EmailEditorApi | null>(null);
+  const [editorReady, setEditorReady] = useState(false);
+  const pendingDesignRef = useRef<unknown | null>(null);
 
   // Contact CRUD state
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
@@ -101,12 +103,14 @@ export default function CampanasPage() {
     
     const bigradoTemplate = emailTemplates.find(t => t.id === 'apertura-bigrado-2-3');
     if (bigradoTemplate) {
-      if (editorInstance) {
+      if (editorInstance && activeTab === 'compose') {
         editorInstance.loadDesign(bigradoTemplate.design);
-      } else if (emailEditorRef.current?.editor) {
-        (emailEditorRef.current.editor as unknown as EmailEditorApi).loadDesign(bigradoTemplate.design);
+      } else {
+        pendingDesignRef.current = bigradoTemplate.design;
       }
     }
+    setEditorReady(false);
+    setEditorInstance(null);
     setActiveTab('compose');
     showMessage('success', `Audiencia de Bigrado cargada (${bigradoEmails.length} familias seleccionadas)`);
   };
@@ -278,6 +282,7 @@ export default function CampanasPage() {
 
   const onEditorReady = (unlayer: unknown) => {
     setEditorInstance(unlayer as EmailEditorApi);
+    setEditorReady(true);
     const editor = unlayer as {
       registerCallback: (
         event: string,
@@ -289,9 +294,11 @@ export default function CampanasPage() {
       loadDesign: (design: any) => void;
     };
     
-    // Cargar la primera plantilla automáticamente para que no esté en blanco
-    if (emailTemplates && emailTemplates.length > 0) {
-      editor.loadDesign(emailTemplates[0].design);
+    // Cargar plantilla pendiente (si se eligió antes de montar) o la primera por defecto
+    const initialDesign = pendingDesignRef.current || emailTemplates?.[0]?.design;
+    pendingDesignRef.current = null;
+    if (initialDesign) {
+      editor.loadDesign(initialDesign);
     }
     editor.registerCallback('image', async (file, done) => {
       try {
@@ -453,10 +460,10 @@ export default function CampanasPage() {
           <button onClick={() => setActiveTab('compose')} className={`flex items-center whitespace-nowrap gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'compose' ? 'bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)] shadow-sm' : 'text-gray-500 hover:text-[var(--color-waldorf-moss)]'}`}>
             <Send className="w-4 h-4" /> Componer
           </button>
-          <button onClick={() => setActiveTab('contacts')} className={`flex items-center whitespace-nowrap gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'contacts' ? 'bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)] shadow-sm' : 'text-gray-500 hover:text-[var(--color-waldorf-moss)]'}`}>
+          <button onClick={() => { setEditorReady(false); setEditorInstance(null); setActiveTab('contacts'); }} className={`flex items-center whitespace-nowrap gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'contacts' ? 'bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)] shadow-sm' : 'text-gray-500 hover:text-[var(--color-waldorf-moss)]'}`}>
             <Users className="w-4 h-4" /> Directorio ({contacts.length})
           </button>
-          <button onClick={() => setActiveTab('history')} className={`flex items-center whitespace-nowrap gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'history' ? 'bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)] shadow-sm' : 'text-gray-500 hover:text-[var(--color-waldorf-moss)]'}`}>
+          <button onClick={() => { setEditorReady(false); setEditorInstance(null); setActiveTab('history'); }} className={`flex items-center whitespace-nowrap gap-2 px-4 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'history' ? 'bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)] shadow-sm' : 'text-gray-500 hover:text-[var(--color-waldorf-moss)]'}`}>
             <History className="w-4 h-4" /> Historial
           </button>
         </div>
@@ -489,6 +496,11 @@ export default function CampanasPage() {
                   
                   {/* Selector de Plantillas Pre-armadas */}
                   <div className="flex items-center gap-2">
+                    {!editorReady && (
+                      <span className="text-[11px] font-medium text-[var(--color-waldorf-text-light)] bg-[var(--color-waldorf-cream)] px-2.5 py-1 rounded-full border border-[var(--color-waldorf-sage)]/20">
+                        Cargando editor...
+                      </span>
+                    )}
                     <span className="text-xs text-[var(--color-waldorf-text-light)] font-bold uppercase tracking-widest hidden md:inline-block">Plantillas:</span>
                     <div className="relative">
                       <select 
@@ -502,7 +514,8 @@ export default function CampanasPage() {
                               (emailEditorRef.current.editor as unknown as EmailEditorApi).loadDesign(template.design);
                               showMessage('success', `Plantilla '${template.name}' cargada con éxito`);
                             } else {
-                              showMessage('error', 'El editor aún no está listo. Espera unos segundos.');
+                              pendingDesignRef.current = template.design;
+                              showMessage('success', `Cargando plantilla '${template.name}' en el editor...`);
                             }
                           }
                           e.target.value = ''; // Reset select
@@ -603,14 +616,17 @@ export default function CampanasPage() {
                   </div>
                 </div>
 
-                <div className="mb-6 rounded-xl overflow-hidden border border-[var(--color-waldorf-sage)]/20 bg-white shadow-sm" style={{ minHeight: '600px' }}>
+                <div className="mb-6 rounded-xl overflow-hidden border border-[var(--color-waldorf-sage)]/20 bg-white shadow-sm" style={{ minHeight: '680px' }}>
                   <EmailEditor 
                     ref={emailEditorRef} 
-                    minHeight="600px"
+                    minHeight="680px"
                     onReady={onEditorReady}
                     options={{
                       projectId: 0,
                       locale: 'es-ES',
+                      appearance: {
+                        theme: 'modern_light',
+                      },
                     }}
                   />
                 </div>
