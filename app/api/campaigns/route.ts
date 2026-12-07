@@ -84,8 +84,9 @@ export async function POST(req: Request) {
       
       try {
         await transporter.sendMail({
-          from: `"Colegio Waldorf Trekan" <administracion@colegiowaldorftrekan.cl>`,
-          to: 'administracion@colegiowaldorftrekan.cl', // Se envía a sí mismo (como blind carbon copy a los demás)
+          from: `"Admisión Colegio Waldorf Trekan" <admision@colegiowaldorftrekan.cl>`,
+          to: 'admision@colegiowaldorftrekan.cl', // Se envía a sí mismo (como blind carbon copy a los demás)
+          replyTo: 'admision@colegiowaldorftrekan.cl',
           bcc: chunk,
           subject: subject,
           html: body_html
