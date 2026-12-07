@@ -69,12 +69,27 @@ export default function CampanasPage() {
   const [selectedTagFilter, setSelectedTagFilter] = useState(''); 
   const [selectedFuenteFilter, setSelectedFuenteFilter] = useState('');
   const [selectedCursoFilter, setSelectedCursoFilter] = useState('');
+  const [segmentMode, setSegmentMode] = useState<'all' | 'curso' | 'fuente' | 'tag'>('all');
   const [selectedCampaignTag, setSelectedCampaignTag] = useState('');
 
   const allTags = Array.from(new Set(contacts.flatMap(c => c.tags || []))).sort();
   const allFuentes = Array.from(new Set(contacts.map(c => c.fuente || 'Desconocida').filter(Boolean))).sort();
   const allCursos = Array.from(new Set(contacts.map(c => c.curso || 'Sin Especificar').filter(c => c && c !== 'Consultas Generales'))).sort();
   const bigradoCount = contacts.filter(c => c.curso?.includes('2do Básico') || c.curso?.includes('3ro Básico')).length;
+  const cursoCounts = contacts.reduce<Record<string, number>>((acc, c) => {
+    const key = c.curso || 'Sin Especificar';
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+  const fuenteCounts = contacts.reduce<Record<string, number>>((acc, c) => {
+    const key = c.fuente || 'Desconocida';
+    acc[key] = (acc[key] || 0) + 1;
+    return acc;
+  }, {});
+  const tagCounts = contacts.reduce<Record<string, number>>((acc, c) => {
+    for (const tag of c.tags || []) acc[tag] = (acc[tag] || 0) + 1;
+    return acc;
+  }, {});
 
   const filteredContacts = contacts.filter(c => {
     if (selectedTagFilter && !c.tags?.includes(selectedTagFilter)) return false;
@@ -540,68 +555,136 @@ export default function CampanasPage() {
                     <label className="block text-xs font-bold text-[var(--color-waldorf-text-light)] uppercase tracking-widest mb-2">Destinatarios ({selectedContacts.length})</label>
                     <div className="bg-[var(--color-waldorf-paper)] border border-[var(--color-waldorf-sage)]/20 rounded-xl p-3 flex justify-between items-center text-sm shadow-inner mb-3">
                       <span className="text-[var(--color-waldorf-moss)] font-medium">
-                        {selectedContacts.length === contacts.length ? 'Todos los contactos de la base (60+)' : `${selectedContacts.length} destinatarios filtrados`}
+                        {selectedContacts.length === contacts.length ? `Todos los contactos de la base (${contacts.length})` : `${selectedContacts.length} destinatarios filtrados`}
                       </span>
                       <button onClick={() => setActiveTab('contacts')} className="text-[var(--color-waldorf-terracotta)] hover:opacity-80 font-bold text-xs flex items-center">
                         Editar Lista <ChevronRight className="w-4 h-4" />
                       </button>
                     </div>
-                    {/* Tag filter for compose */}
-                    <div className="relative">
-                      <select 
+                    <div className="flex flex-wrap gap-1.5 mb-2.5">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSegmentMode('all');
+                          setSelectedCampaignTag('');
+                          setSelectedContacts(contacts.map(c => c.email));
+                          setSelectAll(true);
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border ${segmentMode === 'all' ? 'bg-[var(--color-waldorf-moss)] text-white border-[var(--color-waldorf-moss)]' : 'bg-white text-[var(--color-waldorf-moss)] border-[var(--color-waldorf-sage)]/30 hover:bg-[var(--color-waldorf-cream)]'}`}
+                      >
+                        Todos ({contacts.length})
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSegmentMode('curso');
+                          if (!selectedCampaignTag.startsWith('curso:')) setSelectedCampaignTag('');
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border ${segmentMode === 'curso' ? 'bg-[var(--color-waldorf-moss)] text-white border-[var(--color-waldorf-moss)]' : 'bg-white text-[var(--color-waldorf-moss)] border-[var(--color-waldorf-sage)]/30 hover:bg-[var(--color-waldorf-cream)]'}`}
+                      >
+                        Por Curso
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSegmentMode('fuente');
+                          if (!selectedCampaignTag.startsWith('fuente:')) setSelectedCampaignTag('');
+                        }}
+                        className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border ${segmentMode === 'fuente' ? 'bg-[var(--color-waldorf-moss)] text-white border-[var(--color-waldorf-moss)]' : 'bg-white text-[var(--color-waldorf-moss)] border-[var(--color-waldorf-sage)]/30 hover:bg-[var(--color-waldorf-cream)]'}`}
+                      >
+                        Por Origen
+                      </button>
+                      {allTags.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setSegmentMode('tag');
+                            if (!selectedCampaignTag.startsWith('tag:')) setSelectedCampaignTag('');
+                          }}
+                          className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors border ${segmentMode === 'tag' ? 'bg-[var(--color-waldorf-moss)] text-white border-[var(--color-waldorf-moss)]' : 'bg-white text-[var(--color-waldorf-moss)] border-[var(--color-waldorf-sage)]/30 hover:bg-[var(--color-waldorf-cream)]'}`}
+                        >
+                          Etiquetas
+                        </button>
+                      )}
+                    </div>
+                    {segmentMode !== 'all' && (
+                      <select
                         value={selectedCampaignTag}
                         onChange={(e) => {
                           const val = e.target.value;
                           setSelectedCampaignTag(val);
-                          if (!val) {
-                            setSelectedContacts(contacts.map(c => c.email));
-                            setSelectAll(true);
-                          } else if (val === 'curso:BIGRADO_2_3') {
-                            const filtered = contacts
-                              .filter(c => c.curso?.includes('2do Básico') || c.curso?.includes('3ro Básico'))
-                              .map(c => c.email);
-                            setSelectedContacts(filtered);
+                          if (!val) return;
+                          if (val === 'curso:BIGRADO_2_3') {
+                            setSelectedContacts(
+                              contacts
+                                .filter(c => c.curso?.includes('2do Básico') || c.curso?.includes('3ro Básico'))
+                                .map(c => c.email)
+                            );
                             setSelectAll(false);
                           } else if (val.startsWith('curso:')) {
                             const curso = val.replace('curso:', '');
-                            const filtered = contacts
-                              .filter(c => (c.curso || 'Sin Especificar') === curso)
-                              .map(c => c.email);
-                            setSelectedContacts(filtered);
+                            setSelectedContacts(
+                              contacts.filter(c => (c.curso || 'Sin Especificar') === curso).map(c => c.email)
+                            );
                             setSelectAll(false);
                           } else if (val.startsWith('tag:')) {
                             const tag = val.replace('tag:', '');
-                            const filtered = contacts.filter(c => c.tags?.includes(tag)).map(c => c.email);
-                            setSelectedContacts(filtered);
+                            setSelectedContacts(contacts.filter(c => c.tags?.includes(tag)).map(c => c.email));
                             setSelectAll(false);
                           } else if (val.startsWith('fuente:')) {
                             const fuente = val.replace('fuente:', '');
-                            const filtered = contacts.filter(c => (c.fuente || 'Desconocida') === fuente).map(c => c.email);
-                            setSelectedContacts(filtered);
+                            setSelectedContacts(
+                              contacts.filter(c => (c.fuente || 'Desconocida') === fuente).map(c => c.email)
+                            );
                             setSelectAll(false);
                           }
                         }}
                         className="w-full bg-white border border-[var(--color-waldorf-sage)]/30 text-[var(--color-waldorf-moss)] text-sm font-bold rounded-xl px-4 py-2 focus:outline-none focus:border-[var(--color-waldorf-moss)] cursor-pointer transition-colors shadow-sm"
                       >
-                        <option value="">Enviar a todos los contactos ({contacts.length})</option>
-                        <optgroup label="Por Nivel / Curso">
-                          <option value="curso:BIGRADO_2_3">🌟 Bigrado 2° y 3° Básico ({ADMISION_CONFIG.activeYear}) ({bigradoCount})</option>
-                          {allCursos.map(c => (
-                            <option key={`curso:${c}`} value={`curso:${c}`}>Solo curso: {c}</option>
-                          ))}
-                        </optgroup>
-                        <optgroup label="Por Etiqueta">
-                          {allTags.map(t => (
-                            <option key={`tag:${t}`} value={`tag:${t}`}>Solo a etiqueta: {t}</option>
-                          ))}
-                        </optgroup>
-                        <optgroup label="Por Fuente (Origen)">
-                          {allFuentes.map(f => (
-                            <option key={`fuente:${f}`} value={`fuente:${f}`}>Solo a fuente: {f}</option>
-                          ))}
-                        </optgroup>
+                        {segmentMode === 'curso' && (
+                          <>
+                            <option value="">Seleccionar curso...</option>
+                            {bigradoCount > 0 && (
+                              <option value="curso:BIGRADO_2_3">
+                                🌟 Bigrado 2° y 3° Básico ({ADMISION_CONFIG.activeYear}) ({bigradoCount})
+                              </option>
+                            )}
+                            {allCursos
+                              .filter(c => (cursoCounts[c] || 0) > 0)
+                              .map(c => (
+                                <option key={`curso:${c}`} value={`curso:${c}`}>
+                                  {c} ({cursoCounts[c]})
+                                </option>
+                              ))}
+                          </>
+                        )}
+                        {segmentMode === 'fuente' && (
+                          <>
+                            <option value="">Seleccionar origen...</option>
+                            {allFuentes
+                              .filter(f => (fuenteCounts[f] || 0) > 0)
+                              .sort((a, b) => (fuenteCounts[b] || 0) - (fuenteCounts[a] || 0))
+                              .map(f => (
+                                <option key={`fuente:${f}`} value={`fuente:${f}`} title={f}>
+                                  {f.length > 46 ? `${f.slice(0, 43)}...` : f} ({fuenteCounts[f]})
+                                </option>
+                              ))}
+                          </>
+                        )}
+                        {segmentMode === 'tag' && (
+                          <>
+                            <option value="">Seleccionar etiqueta...</option>
+                            {allTags
+                              .filter(t => (tagCounts[t] || 0) > 0)
+                              .map(t => (
+                                <option key={`tag:${t}`} value={`tag:${t}`}>
+                                  {t} ({tagCounts[t]})
+                                </option>
+                              ))}
+                          </>
+                        )}
                       </select>
-                    </div>
+                    )}
                   </div>
 
                   <div>
