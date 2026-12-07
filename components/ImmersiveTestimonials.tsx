@@ -76,7 +76,7 @@ export default function ImmersiveTestimonials() {
                 <div className="absolute inset-0 bg-[var(--color-waldorf-moss)]/20 mix-blend-multiply pointer-events-none transition-colors duration-700 group-hover:bg-[var(--color-waldorf-moss)]/10" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1a2e25]/90 via-[#1a2e25]/30 to-transparent pointer-events-none" />
                 <div className="absolute bottom-0 left-0 p-8 md:p-10 w-full whitespace-normal relative z-10 transition-transform duration-700 md:group-hover:translate-x-4">
-                  <p className="text-2xl md:text-3xl font-serif font-bold mb-4 leading-tight drop-shadow-md">"{t.text}"</p>
+                  <p className="text-2xl md:text-3xl font-serif font-bold mb-4 leading-tight drop-shadow-md">&quot;{t.text}&quot;</p>
                   <p className="text-base font-serif italic opacity-90 drop-shadow-sm">— {t.author}</p>
                 </div>
               </div>
@@ -106,7 +106,7 @@ export default function ImmersiveTestimonials() {
                 <div className="absolute inset-0 bg-[var(--color-waldorf-moss)]/20 mix-blend-multiply pointer-events-none transition-colors duration-700 group-hover:bg-[var(--color-waldorf-moss)]/10" />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#1a2e25]/90 via-[#1a2e25]/30 to-transparent pointer-events-none" />
                 <div className="absolute bottom-0 left-0 p-8 md:p-10 w-full whitespace-normal relative z-10 transition-transform duration-700 md:group-hover:translate-x-4">
-                  <p className="text-2xl md:text-3xl font-serif font-bold mb-4 leading-tight drop-shadow-md">"{t.text}"</p>
+                  <p className="text-2xl md:text-3xl font-serif font-bold mb-4 leading-tight drop-shadow-md">&quot;{t.text}&quot;</p>
                   <p className="text-base font-serif italic opacity-90 drop-shadow-sm">— {t.author}</p>
                 </div>
               </div>

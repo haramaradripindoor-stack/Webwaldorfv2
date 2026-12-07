@@ -132,7 +132,7 @@ export default function MasonryGallery({ data }: { data?: any }) {
         {/* Testimonio - Neuronas Espejo */}
         <div className="max-w-sm text-center md:text-left md:border-l-2 border-[var(--color-waldorf-sage)]/20 md:pl-8 mx-auto md:mx-0">
           <p className="text-[var(--color-waldorf-text-light)] italic text-lg leading-relaxed font-serif">
-            "Trekan le devolvió la tranquilidad a mi hijo. Volver a verlo ir feliz al colegio ha sido el mayor regalo para nuestra familia."
+            &quot;Trekan le devolvió la tranquilidad a mi hijo. Volver a verlo ir feliz al colegio ha sido el mayor regalo para nuestra familia.&quot;
           </p>
           <p className="text-[var(--color-waldorf-moss)] font-bold text-sm mt-4 uppercase tracking-widest">— Mamá de 4to Básico</p>
         </div>

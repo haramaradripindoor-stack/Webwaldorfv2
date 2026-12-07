@@ -109,7 +109,7 @@ export default function EconomiaFraternaPage() {
                 </p>
                 <div className="mt-6 pt-6 border-t border-[#E5E0D8]">
                   <p className="text-sm font-medium italic text-[#657A54] text-center">
-                    "Tu aporte no es una transacción, es un regalo directo a la infancia."
+                    &quot;Tu aporte no es una transacción, es un regalo directo a la infancia.&quot;
                   </p>
                 </div>
               </div>

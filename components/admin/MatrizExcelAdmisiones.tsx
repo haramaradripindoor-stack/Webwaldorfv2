@@ -1049,7 +1049,7 @@ export default function MatrizExcelAdmisiones({
                   <td colSpan={13} className="py-16 text-center text-gray-400 bg-[#FAF8F5]">
                     <FileSpreadsheet className="w-12 h-12 mx-auto text-gray-300 mb-3" />
                     <p className="font-serif text-sm font-bold text-gray-600">No hay filas que coincidan con los filtros</p>
-                    <p className="text-xs text-gray-400 mt-1">Puedes pegar celdas copiadas con Ctrl+V o presionar "+ Nueva Fila".</p>
+                    <p className="text-xs text-gray-400 mt-1">Puedes pegar celdas copiadas con Ctrl+V o presionar &quot;+ Nueva Fila&quot;.</p>
                   </td>
                 </tr>
               ) : (

@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef } from 'react';
 import dynamic from 'next/dynamic';
+import type { EditorRef } from 'react-email-editor';
 import { Mail, Send, Users, History, CheckCircle2, ChevronRight, FileJson, Download, Upload, Plus, Trash2, Edit2, X, Tag } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { emailTemplates } from '@/lib/emailTemplates';
@@ -9,6 +10,11 @@ import ADMISION_CONFIG from '@/config/admision';
 import * as XLSX from 'xlsx';
 
 const EmailEditor = dynamic(() => import('react-email-editor'), { ssr: false });
+
+type EmailEditorApi = {
+  loadDesign: (design: unknown) => void;
+  exportHtml: (cb: (data: { html: string }) => void) => void;
+};
 
 type Contact = { 
   email: string; 
@@ -42,13 +48,11 @@ export default function CampanasPage() {
 
   // Compose State
   const [subject, setSubject] = useState('');
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const emailEditorRef = useRef<any>(null);
+  const emailEditorRef = useRef<EditorRef<'email' | 'web' | 'popup' | 'document' | undefined>>(null);
   const [selectedContacts, setSelectedContacts] = useState<string[]>([]);
   const [selectAll, setSelectAll] = useState(true);
   const [sending, setSending] = useState(false);
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const [editorInstance, setEditorInstance] = useState<any>(null);
+  const [editorInstance, setEditorInstance] = useState<EmailEditorApi | null>(null);
 
   // Contact CRUD state
   const [isContactModalOpen, setIsContactModalOpen] = useState(false);
@@ -98,7 +102,7 @@ export default function CampanasPage() {
       if (editorInstance) {
         editorInstance.loadDesign(bigradoTemplate.design);
       } else if (emailEditorRef.current?.editor) {
-        emailEditorRef.current.editor.loadDesign(bigradoTemplate.design);
+        (emailEditorRef.current.editor as unknown as EmailEditorApi).loadDesign(bigradoTemplate.design);
       }
     }
     setActiveTab('compose');
@@ -271,7 +275,7 @@ export default function CampanasPage() {
   };
 
   const onEditorReady = (unlayer: unknown) => {
-    setEditorInstance(unlayer);
+    setEditorInstance(unlayer as EmailEditorApi);
     const editor = unlayer as {
       registerCallback: (
         event: string,
@@ -493,7 +497,7 @@ export default function CampanasPage() {
                               editorInstance.loadDesign(template.design);
                               showMessage('success', `Plantilla '${template.name}' cargada con éxito`);
                             } else if (emailEditorRef.current?.editor) {
-                              emailEditorRef.current.editor.loadDesign(template.design);
+                              (emailEditorRef.current.editor as unknown as EmailEditorApi).loadDesign(template.design);
                               showMessage('success', `Plantilla '${template.name}' cargada con éxito`);
                             } else {
                               showMessage('error', 'El editor aún no está listo. Espera unos segundos.');

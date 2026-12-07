@@ -126,12 +126,32 @@ export async function POST(req: Request) {
     ) : '';
     
     let { nombre_apoderado, telefono_apoderado, email_apoderado, nombre_nino, edad_nino, curso_postula, datos_extra_postulacion, origen } = data;
-    nombre_apoderado = escapeHTML(nombre_apoderado);
-    telefono_apoderado = escapeHTML(telefono_apoderado);
-    email_apoderado = escapeHTML(email_apoderado);
-    nombre_nino = escapeHTML(nombre_nino);
-    edad_nino = escapeHTML(edad_nino);
-    curso_postula = escapeHTML(curso_postula);
+    const rawNombre = String(nombre_apoderado ?? '').trim();
+    const rawTelefono = String(telefono_apoderado ?? '').trim();
+    const rawEmail = String(email_apoderado ?? '').trim();
+
+    const isMissingOrPlaceholder = (value: string, placeholders: string[]) => {
+      const normalized = value.trim().toLowerCase();
+      return !normalized || placeholders.includes(normalized);
+    };
+
+    const hasRealName = !isMissingOrPlaceholder(rawNombre, ['consulta whatsapp', 'sin nombre', 'por definir', '-']);
+    const hasRealPhone = !isMissingOrPlaceholder(rawTelefono, ['vía whatsapp (pendiente)', 'via whatsapp (pendiente)', 'pendiente', '-']);
+    const hasRealEmail = !isMissingOrPlaceholder(rawEmail, ['pendiente', 'por definir', '-']);
+
+    if (!hasRealName || (!hasRealPhone && !hasRealEmail)) {
+      return NextResponse.json(
+        { error: 'Se requiere nombre real y al menos teléfono o correo de contacto.' },
+        { status: 400 }
+      );
+    }
+
+    nombre_apoderado = escapeHTML(rawNombre);
+    telefono_apoderado = escapeHTML(rawTelefono);
+    email_apoderado = escapeHTML(rawEmail);
+    nombre_nino = escapeHTML(String(nombre_nino ?? '').trim());
+    edad_nino = escapeHTML(String(edad_nino ?? '').trim());
+    curso_postula = escapeHTML(String(curso_postula ?? '').trim());
     const leadOrigen = origen ? escapeHTML(origen) : (datos_extra_postulacion ? 'Formulario Completo' : 'Formulario Web');
 
     // Si viene el payload completo (datos_extra_postulacion), empaquetamos la info en curso_postula para no alterar la DB

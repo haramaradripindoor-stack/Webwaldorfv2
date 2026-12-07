@@ -182,7 +182,7 @@ export default function RecursosAdminPage() {
           ))}
           {magnets.length === 0 && (
             <div className="col-span-full text-center py-12 text-gray-500 border border-dashed border-hairline rounded-2xl">
-              No has creado ningún recurso aún. Haz clic en "Crear Nuevo Recurso" para empezar.
+              No has creado ningún recurso aún. Haz clic en &quot;Crear Nuevo Recurso&quot; para empezar.
             </div>
           )}
         </div>

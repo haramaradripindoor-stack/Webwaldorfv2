@@ -258,7 +258,7 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
                 </div>
                 <div className="w-full h-[1px] bg-gray-200" />
                 <p className="text-xs font-bold uppercase tracking-widest text-[#D35D3E] leading-relaxed">
-                  "Educar no es llenar un cubo, es encender un fuego."
+                  &quot;Educar no es llenar un cubo, es encender un fuego.&quot;
                 </p>
               </div>
             </aside>

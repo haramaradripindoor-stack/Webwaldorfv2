@@ -146,7 +146,7 @@ const faqs: FAQItem[] = [
           Sí. Oficios como carpintería en madera nativa, tejido y telar, acuarela, cocina consciente, música coral e instrumental, huerta biodinámica, euritmia y juego en el bosque están <strong>incorporados dentro del ritmo de la jornada escolar</strong>.
         </p>
         <p className="text-sm text-[#1a2e25]/80">
-          En la pedagogía Waldorf no consideramos el arte como un simple "anexo extracurricular", sino como la respiración medular a través de la cual el pensamiento y la voluntad maduran.
+          En la pedagogía Waldorf no consideramos el arte como un simple &quot;anexo extracurricular&quot;, sino como la respiración medular a través de la cual el pensamiento y la voluntad maduran.
         </p>
       </div>
     ),

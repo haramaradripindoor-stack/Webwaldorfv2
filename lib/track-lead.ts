@@ -38,16 +38,29 @@ export async function trackAndPersistLead(input: TrackLeadInput) {
     cursos: input.curso_postula,
   })
 
+  const nombre = input.nombre_apoderado?.trim() || ''
+  const telefono = input.telefono_apoderado?.trim() || ''
+  const email = input.email_apoderado?.trim() || ''
+  const hasRealName = Boolean(nombre) && nombre.toLowerCase() !== 'consulta whatsapp'
+  const hasRealPhone =
+    Boolean(telefono) && telefono.toLowerCase() !== 'vía whatsapp (pendiente)'
+  const hasRealEmail = Boolean(email) && email.toLowerCase() !== 'pendiente'
+
+  // No persistir filas fantasma en el CRM cuando el visitante solo abrió WhatsApp sin dejar datos.
+  if (!hasRealName || (!hasRealPhone && !hasRealEmail)) {
+    return
+  }
+
   try {
     await fetch('/api/leads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        nombre_apoderado: input.nombre_apoderado || 'Consulta WhatsApp',
-        telefono_apoderado: input.telefono_apoderado || 'Vía WhatsApp (Pendiente)',
-        email_apoderado: input.email_apoderado || 'Pendiente',
-        nombre_nino: input.nombre_nino || 'Por definir',
-        edad_nino: input.edad_nino || '',
+        nombre_apoderado: nombre,
+        telefono_apoderado: hasRealPhone ? telefono : 'Vía WhatsApp (Pendiente)',
+        email_apoderado: hasRealEmail ? email : 'Pendiente',
+        nombre_nino: input.nombre_nino?.trim() || 'Por definir',
+        edad_nino: input.edad_nino?.trim() || '',
         curso_postula: input.curso_postula,
         origen: input.origen,
         ...trackingMeta,

@@ -115,7 +115,7 @@ function NarrativeQuote({ text, index }: { text: string; index: number }) {
   return (
     <motion.div ref={ref} style={{ opacity, y, filter }} className="py-10 px-6 md:px-20 max-w-4xl mx-auto text-center">
       <p className="text-xl md:text-3xl font-serif italic text-[var(--color-waldorf-moss)]/70 leading-relaxed">
-        "{text}"
+        &quot;{text}&quot;
       </p>
     </motion.div>
   )

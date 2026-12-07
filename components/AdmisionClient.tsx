@@ -222,7 +222,7 @@ export default function AdmisionClient() {
             className="mb-16 bg-[#FAF8F5] border border-[var(--color-waldorf-moss)]/20 p-8 md:p-10 rounded-3xl relative overflow-hidden"
           >
             <div className="absolute top-0 right-0 p-8 opacity-10 pointer-events-none">
-              <span className="text-9xl font-serif">"</span>
+              <span className="text-9xl font-serif">&quot;</span>
             </div>
             <div className="flex flex-col md:flex-row gap-8 items-start relative z-10">
               <div className="w-16 h-16 rounded-full bg-[#1a2e25] flex items-center justify-center shrink-0">

@@ -37,7 +37,7 @@ export default function TrimembracionSocial() {
             Trimembración <span className="font-bold italic">Social</span>
           </h2>
           <p className="text-xl md:text-2xl font-serif text-[var(--color-waldorf-mustard)] font-light italic leading-relaxed">
-            "Trekan significa caminante en mapudungun: un ser que decide encaminarse hacia el mundo… y hacia sí mismo."
+            &quot;Trekan significa caminante en mapudungun: un ser que decide encaminarse hacia el mundo… y hacia sí mismo.&quot;
           </p>
           <p className="text-lg opacity-80 font-medium max-w-3xl mx-auto">
             Inspirados en Rudolf Steiner, entendemos al niño como un ser espiritual en evolución. Nuestra educación armoniza el pensamiento, el sentir y la voluntad. Una escuela Waldorf no es solo un centro educativo, es un organismo vivo bajo tres esferas autónomas.
