@@ -297,11 +297,44 @@ const bodyParagraph = (html: string, padding = '22px 32px 12px') => ({
   },
 });
 
+const twoColumnHighlightRow = (
+  left: { eyebrow: string; title: string; body: string },
+  right: { eyebrow: string; title: string; body: string }
+) => {
+  const renderCard = (card: { eyebrow: string; title: string; body: string }) => ({
+    contents: [
+      {
+        type: 'text',
+        values: {
+          containerPadding: '18px 20px',
+          text: `<div style="border-top:2px solid ${PALETTE.gold};padding-top:12px;font-family:Georgia,serif;color:${PALETTE.ink};">
+                    <p style="margin:0 0 6px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:${PALETTE.terracotta};font-weight:bold;">${card.eyebrow}</p>
+                    <p style="margin:0 0 8px;font-size:16px;font-weight:bold;color:${PALETTE.moss};">${card.title}</p>
+                    <p style="margin:0;font-size:14px;line-height:1.65;color:${PALETTE.ink};">${card.body}</p>
+                  </div>`,
+        },
+      },
+    ],
+    values: { backgroundColor: PALETTE.linen, padding: '4px' },
+  });
+
+  return {
+    cells: [1, 1],
+    columns: [renderCard(left), renderCard(right)],
+    values: {
+      backgroundColor: PALETTE.paper,
+      columnsBackgroundColor: PALETTE.linen,
+      padding: '6px 28px 14px',
+    },
+  };
+};
+
 export const emailTemplates = [
   {
     id: 'apertura-bigrado-2-3',
     name: `Convocatoria Bigrado 2° y 3° Básico (${yr})`,
     description: 'Propuesta pedagógica e invitación a visita para el Bigrado 2°-3°.',
+    defaultSubject: `🌿 Convocatoria Bigrado 2° y 3° Básico ${yr} en Trekan`,
     design: wrapDesign([
       darkEditorialHeader(
         `Ciclo Escolar ${yr} · Puerto Varas`,
@@ -339,48 +372,18 @@ export const emailTemplates = [
         ],
         values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
       },
-      {
-        cells: [1, 1],
-        columns: [
-          {
-            contents: [
-              {
-                type: 'text',
-                values: {
-                  containerPadding: '18px 20px',
-                  text: `<div style="border-top:2px solid ${PALETTE.gold};padding-top:12px;font-family:Georgia,serif;color:${PALETTE.ink};">
-                    <p style="margin:0 0 6px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:${PALETTE.terracotta};font-weight:bold;">7 – 8 años</p>
-                    <p style="margin:0 0 8px;font-size:16px;font-weight:bold;color:${PALETTE.moss};">2° Básico</p>
-                    <p style="margin:0;font-size:14px;line-height:1.65;color:${PALETTE.ink};">El niño transita la época de las fábulas y leyendas. Aprende desde el asombro y encuentra en los compañeros mayores un referente sereno y fraterno.</p>
-                  </div>`,
-                },
-              },
-            ],
-            values: { backgroundColor: PALETTE.linen, padding: '4px' },
-          },
-          {
-            contents: [
-              {
-                type: 'text',
-                values: {
-                  containerPadding: '18px 20px',
-                  text: `<div style="border-top:2px solid ${PALETTE.gold};padding-top:12px;font-family:Georgia,serif;color:${PALETTE.ink};">
-                    <p style="margin:0 0 6px;font-size:12px;letter-spacing:1.4px;text-transform:uppercase;color:${PALETTE.terracotta};font-weight:bold;">8 – 9 años</p>
-                    <p style="margin:0 0 8px;font-size:16px;font-weight:bold;color:${PALETTE.moss};">3° Básico</p>
-                    <p style="margin:0;font-size:14px;line-height:1.65;color:${PALETTE.ink};">Cruza el hito del «Rubicón» hacia los oficios y el arraigo en la tierra, asumiendo un rol natural de cuidado y guía hacia los más pequeños.</p>
-                  </div>`,
-                },
-              },
-            ],
-            values: { backgroundColor: PALETTE.linen, padding: '4px' },
-          },
-        ],
-        values: {
-          backgroundColor: PALETTE.paper,
-          columnsBackgroundColor: PALETTE.linen,
-          padding: '6px 28px 14px',
+      twoColumnHighlightRow(
+        {
+          eyebrow: '7 – 8 años',
+          title: '2° Básico',
+          body: 'El niño transita la época de las fábulas y leyendas. Aprende desde el asombro y encuentra en los compañeros mayores un referente sereno y fraterno.',
         },
-      },
+        {
+          eyebrow: '8 – 9 años',
+          title: '3° Básico',
+          body: 'Cruza el hito del «Rubicón» hacia los oficios y el arraigo en la tierra, asumiendo un rol natural de cuidado y guía hacia los más pequeños.',
+        }
+      ),
       {
         cells: [1],
         columns: [
@@ -415,6 +418,96 @@ export const emailTemplates = [
         values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
       },
       editorialFooter('Ivonne y el Equipo Pedagógico'),
+    ]),
+  },
+  {
+    id: 'apertura-kinder',
+    name: `Convocatoria Jardín Infantil y Kínder (${yr})`,
+    description: 'Invitación pedagógica y visita a la sala del Primer Septenio (3 a 5 años).',
+    defaultSubject: `🌱 Jardín Infantil y Kínder ${yr} en Trekan`,
+    design: wrapDesign([
+      darkEditorialHeader(
+        `Primer Septenio · Ciclo ${yr}`,
+        'Jardín Infantil y Kínder en Trekan',
+        'Juego libre, ritmo y cobijo entre los 3 y 5 años'
+      ),
+      {
+        cells: [1],
+        columns: [
+          {
+            contents: [
+              imageBlock({
+                url: ASSETS.jardinPhoto,
+                altText: 'Sala de Jardín Infantil y Kínder con madera y materiales nobles en Colegio Waldorf Trekan',
+                width: 560,
+                height: 290,
+                maxWidth: '100%',
+                containerPadding: '24px 28px 6px',
+              }),
+              bodyParagraph(
+                `<p style="margin:0 0 16px;">Estimada familia,</p>
+                 <p style="margin:0 0 16px;">Hace un tiempo se acercaron a conocernos consultando por nuestro <strong style="color:${PALETTE.moss};">Jardín Infantil y Kínder (${yr})</strong>. Hoy queremos contarles cómo cuidamos esta primera etapa y extenderles una invitación personal a conocer nuestra sala en Puerto Varas.</p>
+                 <p style="margin:0;">En la pedagogía Waldorf, el primer septenio vive bajo una certeza sencilla y profunda: <strong style="color:${PALETTE.moss};">el mundo es bueno</strong>. En Trekan protegemos ese tiempo sin apuros ni pantallas, permitiendo que cada niño madure desde el movimiento, la imitación y el juego genuino.</p>`,
+                '20px 32px 18px'
+              ),
+              {
+                type: 'text',
+                values: {
+                  containerPadding: '4px 32px 10px',
+                  text: `<h2 style="margin:0;font-family:Georgia,serif;font-size:19px;font-weight:normal;color:${PALETTE.moss};text-align:left;">¿Cómo viven el día en nuestro Jardín?</h2>`,
+                },
+              },
+            ],
+          },
+        ],
+        values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+      },
+      twoColumnHighlightRow(
+        {
+          eyebrow: '3 – 5 años · Sala hogareña',
+          title: 'Materiales nobles e imaginación',
+          body: 'Maderas, sedas y lanas dejan espacio a lo que el niño crea por sí mismo. Sin sobreestimulación ni juguetes cerrados, la voluntad crece desde el hacer.',
+        },
+        {
+          eyebrow: 'Respiración diaria',
+          title: 'Ritmo, pan y naturaleza',
+          body: 'La jornada alterna rondas, cuentos, amasado de pan y juego libre al aire libre en el entorno verde de Parque Ivian, dando seguridad y calma.',
+        }
+      ),
+      {
+        cells: [1],
+        columns: [
+          {
+            contents: [
+              bodyParagraph(
+                `<p style="margin:0 0 16px;">Cuidamos un ambiente íntimo y familiar con un <strong style="color:${PALETTE.moss};">límite estricto de máximo 16 niños</strong>, acompañados con calidez y presencia por nuestras educadoras de jardín.</p>
+                 <div style="background-color:${PALETTE.linen};border-left:3px solid ${PALETTE.gold};padding:14px 18px;margin:18px 0;border-radius:4px;">
+                   <p style="margin:0 0 6px;font-weight:bold;color:${PALETTE.moss};">Los invitamos a conocer la sala de Jardín en persona</p>
+                   <p style="margin:0;font-size:14.5px;line-height:1.65;">Más allá de cualquier descripción, un jardín se siente al entrar. Las puertas de nuestra casona en <strong>Las Azaleas 96, Parque Ivian 1, Puerto Varas</strong> están abiertas para recibirlos en una visita tranquila y conversar sobre las vacantes ${yr}.</p>
+                 </div>
+                 <p style="margin:0;">Pueden responder este correo o escribirnos directamente al WhatsApp de Admisión para coordinar su visita:</p>`,
+                '14px 32px 16px'
+              ),
+              buttonBlock(
+                'Coordinar Visita al Jardín por WhatsApp',
+                `https://wa.me/56967765106?text=${encodeURIComponent(`Hola Ivonne, recibí el correo sobre Jardín Infantil y Kínder ${yr} y nos gustaría coordinar una visita pedagógica.`)}`,
+                PALETTE.alerce,
+                PALETTE.cream,
+                '6px 28px 8px'
+              ),
+              buttonBlock(
+                `Conocer más sobre Admisión ${yr}`,
+                `${BASE_URL}/admision`,
+                PALETTE.terracotta,
+                '#FFFFFF',
+                '4px 28px 28px'
+              ),
+            ],
+          },
+        ],
+        values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+      },
+      editorialFooter('Ivonne y el Equipo de Jardín Trekan'),
     ]),
   },
   {
