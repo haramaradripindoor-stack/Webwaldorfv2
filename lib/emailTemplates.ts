@@ -329,6 +329,97 @@ const twoColumnHighlightRow = (
   };
 };
 
+type ConvocatoriaTemplateOpts = {
+  id: string;
+  name: string;
+  description: string;
+  defaultSubject: string;
+  eyebrow: string;
+  headerTitle: string;
+  headerSubtitle: string;
+  photoUrl: string;
+  photoAlt: string;
+  introHtml: string;
+  sectionTitle: string;
+  leftCard: { eyebrow: string; title: string; body: string };
+  rightCard: { eyebrow: string; title: string; body: string };
+  closingHtml: string;
+  visitBoxTitle: string;
+  visitBoxBody: string;
+  whatsappText: string;
+};
+
+const buildConvocatoriaTemplate = (opts: ConvocatoriaTemplateOpts) => ({
+  id: opts.id,
+  name: opts.name,
+  description: opts.description,
+  defaultSubject: opts.defaultSubject,
+  design: wrapDesign([
+    darkEditorialHeader(opts.eyebrow, opts.headerTitle, opts.headerSubtitle),
+    {
+      cells: [1],
+      columns: [
+        {
+          contents: [
+            imageBlock({
+              url: opts.photoUrl,
+              altText: opts.photoAlt,
+              width: 560,
+              height: 290,
+              maxWidth: '100%',
+              containerPadding: '24px 28px 6px',
+            }),
+            bodyParagraph(opts.introHtml, '20px 32px 18px'),
+            {
+              type: 'text',
+              values: {
+                containerPadding: '4px 32px 10px',
+                text: `<h2 style="margin:0;font-family:Georgia,serif;font-size:19px;font-weight:normal;color:${PALETTE.moss};text-align:left;">${opts.sectionTitle}</h2>`,
+              },
+            },
+          ],
+        },
+      ],
+      values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+    },
+    twoColumnHighlightRow(opts.leftCard, opts.rightCard),
+    {
+      cells: [1],
+      columns: [
+        {
+          contents: [
+            bodyParagraph(
+              `${opts.closingHtml}
+               <div style="background-color:${PALETTE.linen};border-left:3px solid ${PALETTE.gold};padding:14px 18px;margin:18px 0;border-radius:4px;">
+                 <p style="margin:0 0 6px;font-weight:bold;color:${PALETTE.moss};">${opts.visitBoxTitle}</p>
+                 <p style="margin:0;font-size:14.5px;line-height:1.65;">${opts.visitBoxBody}</p>
+               </div>
+               <p style="margin:0;">Para coordinar día y horario, pueden responder este correo o escribir directamente al WhatsApp de Admisión coordinado por Ivonne:</p>`,
+              '14px 32px 16px'
+            ),
+            buttonBlock(
+              'Coordinar Visita por WhatsApp',
+              `https://wa.me/56967765106?text=${encodeURIComponent(opts.whatsappText)}`,
+              PALETTE.alerce,
+              PALETTE.cream,
+              '6px 28px 8px'
+            ),
+            buttonBlock(
+              `Conocer más sobre Admisión ${yr}`,
+              `${BASE_URL}/admision`,
+              PALETTE.terracotta,
+              '#FFFFFF',
+              '4px 28px 28px'
+            ),
+          ],
+        },
+      ],
+      values: { backgroundColor: PALETTE.paper, columnsBackgroundColor: PALETTE.paper, padding: '0px' },
+    },
+    editorialFooter('Ivonne y el Equipo Pedagógico'),
+  ]),
+});
+
 export const emailTemplates = [
   {
     id: 'apertura-bigrado-2-3',
@@ -420,6 +511,64 @@ export const emailTemplates = [
       editorialFooter('Ivonne y el Equipo Pedagógico'),
     ]),
   },
+  buildConvocatoriaTemplate({
+    id: 'apertura-bigrado-4-5',
+    name: `Convocatoria Bigrado 4° y 5° Básico (${yr})`,
+    description: 'Propuesta pedagógica e invitación a visita para el Bigrado 4°-5°.',
+    defaultSubject: `🌿 Convocatoria Bigrado 4° y 5° Básico ${yr} en Trekan`,
+    eyebrow: `Ciclo Escolar ${yr} · Puerto Varas`,
+    headerTitle: 'Convocatoria Bigrado 4° y 5° Básico',
+    headerSubtitle: 'Arraigo, oficio y armonía en grupos pequeños',
+    photoUrl: ASSETS.oficiosPhoto,
+    photoAlt: 'Estudiantes trabajando con lana natural y oficios en Colegio Waldorf Trekan',
+    introHtml: `<p style="margin:0 0 16px;">Estimada familia,</p>
+      <p style="margin:0 0 16px;">Nos dirigimos a ustedes con especial alegría. Hace algún tiempo nos compartieron su interés en nuestro colegio para el camino escolar de su hijo/a, y hoy queremos presentarles una oportunidad concreta para el ciclo ${yr}.</p>
+      <p style="margin:0;">Al reunir a las familias interesadas en <strong style="color:${PALETTE.moss};">4° y 5° Básico (${yr})</strong>, estamos avanzando para consolidar el grupo de nuestro <strong style="color:${PALETTE.moss};">Bigrado 4° y 5° Básico</strong>. Convocamos directamente a quienes buscan una educación viva, profunda y sin apuros para esta etapa.</p>`,
+    sectionTitle: '¿Cómo acompañamos esta etapa en un Bigrado Waldorf?',
+    leftCard: {
+      eyebrow: '9 – 10 años',
+      title: '4° Básico',
+      body: 'Tras el hito de los nueve años, el niño observa el mundo con mayor arraigo. Trabaja la mitología nórdica, la zoología comparada, las fracciones y la geografía local.',
+    },
+    rightCard: {
+      eyebrow: '10 – 11 años',
+      title: '5° Básico',
+      body: 'Transita la armonía de la infancia media junto a la botánica, las antiguas civilizaciones y la Grecia Clásica, fortaleciendo la confianza y el ejemplo sereno hacia los menores.',
+    },
+    closingHtml: `<p style="margin:0 0 16px;">En una escuela Waldorf, aprender entre dos cursos cercanos fortalece la colaboración por sobre la competencia, cuidando los ritmos diarios y el trabajo con las manos en salas con un <strong style="color:${PALETTE.moss};">límite estricto de máximo 16 niños</strong>.</p>`,
+    visitBoxTitle: 'Los invitamos a una visita pedagógica tranquila',
+    visitBoxBody: `Abrimos las puertas de nuestra casona en <strong>Las Azaleas 96, Parque Ivian 1, Puerto Varas</strong> para conocer la sala, conversar con el equipo pedagógico y revisar juntos las vacantes ${yr} de 4° y 5° Básico.`,
+    whatsappText: `Hola Ivonne, recibí el correo sobre el Bigrado 4° y 5° Básico ${yr} y nos gustaría coordinar una visita pedagógica.`,
+  }),
+  buildConvocatoriaTemplate({
+    id: 'apertura-bigrado-6-7',
+    name: `Convocatoria Bigrado 6° y 7° Básico (${yr})`,
+    description: 'Propuesta pedagógica e invitación a visita para el Bigrado 6°-7°.',
+    defaultSubject: `🌿 Convocatoria Bigrado 6° y 7° Básico ${yr} en Trekan`,
+    eyebrow: `Ciclo Escolar ${yr} · Puerto Varas`,
+    headerTitle: 'Convocatoria Bigrado 6° y 7° Básico',
+    headerSubtitle: 'Pensamiento vivo, observación rigurosa y autonomía',
+    photoUrl: ASSETS.salaPhoto,
+    photoAlt: 'Sala de clases luminosa con materiales nobles en Colegio Waldorf Trekan',
+    introHtml: `<p style="margin:0 0 16px;">Estimada familia,</p>
+      <p style="margin:0 0 16px;">Nos ponemos en contacto con ustedes porque en su momento nos manifestaron interés en una educación más humana y consciente para esta etapa decisiva del crecimiento. Hoy queremos compartirles nuestra propuesta para el ciclo ${yr}.</p>
+      <p style="margin:0;">Junto a las familias interesadas en <strong style="color:${PALETTE.moss};">6° y 7° Básico (${yr})</strong>, estamos convocando a quienes desean confirmar un cupo en nuestro <strong style="color:${PALETTE.moss};">Bigrado 6° y 7° Básico</strong>, un espacio cuidado para entrar a la preadolescencia con solidez y sentido.</p>`,
+    sectionTitle: '¿Qué distingue al Bigrado 6° y 7° en la pedagogía Waldorf?',
+    leftCard: {
+      eyebrow: '11 – 12 años',
+      title: '6° Básico',
+      body: 'Despierta el pensamiento causal y el juicio propio a través de Roma, la Edad Media, la geometría con compás, la mineralogía y los primeros experimentos de física.',
+    },
+    rightCard: {
+      eyebrow: '12 – 13 años',
+      title: '7° Básico',
+      body: 'Se abre a los descubrimientos del Renacimiento, la astronomía, el álgebra y la química fenomenológica, canalizando su fuerza interior en proyectos concretos.',
+    },
+    closingHtml: `<p style="margin:0 0 16px;">Lejos de la masividad y de la sobreexposición a pantallas, este grupo aprende desde la observación directa del fenómeno, la palabra viva y el diálogo cercano con maestros dedicados, manteniendo un <strong style="color:${PALETTE.moss};">límite estricto de máximo 16 estudiantes</strong>.</p>`,
+    visitBoxTitle: 'Los invitamos a conversar en nuestra casona',
+    visitBoxBody: `Las puertas de <strong>Las Azaleas 96, Parque Ivian 1, Puerto Varas</strong> están abiertas para recibirlos en una visita tranquila, recorrer el espacio y conversar sobre la organización del grupo y las vacantes ${yr}.`,
+    whatsappText: `Hola Ivonne, recibí el correo sobre el Bigrado 6° y 7° Básico ${yr} y nos gustaría coordinar una visita pedagógica.`,
+  }),
   {
     id: 'apertura-kinder',
     name: `Convocatoria Jardín Infantil y Kínder (${yr})`,

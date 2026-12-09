@@ -77,11 +77,74 @@ export default function CampanasPage() {
   const allCursos = Array.from(new Set(contacts.map(c => c.curso || 'Sin Especificar').filter(c => c && c !== 'Consultas Generales'))).sort();
   const isBigradoContact = (c: Contact) =>
     Boolean(c.curso?.includes('2do Básico') || c.curso?.includes('3ro Básico'));
+  const isBigrado45Contact = (c: Contact) =>
+    Boolean(
+      c.curso?.includes('4to Básico') ||
+      c.curso?.includes('5to Básico') ||
+      c.curso?.includes('4° Básico') ||
+      c.curso?.includes('5° Básico')
+    );
+  const isBigrado67Contact = (c: Contact) =>
+    Boolean(
+      c.curso?.includes('6to Básico') ||
+      c.curso?.includes('7mo Básico') ||
+      c.curso?.includes('6° Básico') ||
+      c.curso?.includes('7° Básico')
+    );
   const isKinderContact = (c: Contact) =>
     Boolean(c.curso?.includes('Kinder') || c.curso?.includes('Jardín') || c.curso?.includes('Playgroup'));
 
-  const bigradoCount = contacts.filter(isBigradoContact).length;
-  const kinderCount = contacts.filter(isKinderContact).length;
+  const coursePresets = [
+    {
+      key: 'BIGRADO_2_3',
+      matcher: isBigradoContact,
+      optionLabel: `🌟 Bigrado 2° y 3° Básico (${ADMISION_CONFIG.activeYear})`,
+      buttonLabel: '✨ Campaña Bigrado 2°-3°',
+      buttonClass: 'bg-amber-100 text-amber-900 border-amber-300 hover:bg-amber-200',
+      buttonTitle: 'Carga la plantilla y selecciona las familias de 2° y 3° Básico para enviar campaña',
+      subject: `🌿 Convocatoria Bigrado 2° y 3° Básico ${ADMISION_CONFIG.activeYear} en Trekan`,
+      templateId: 'apertura-bigrado-2-3',
+      label: 'Bigrado 2°-3°',
+    },
+    {
+      key: 'BIGRADO_4_5',
+      matcher: isBigrado45Contact,
+      optionLabel: `🌿 Bigrado 4° y 5° Básico (${ADMISION_CONFIG.activeYear})`,
+      buttonLabel: '🌿 Campaña Bigrado 4°-5°',
+      buttonClass: 'bg-teal-50 text-teal-900 border-teal-300 hover:bg-teal-100',
+      buttonTitle: 'Carga la plantilla y selecciona las familias de 4° y 5° Básico para enviar campaña',
+      subject: `🌿 Convocatoria Bigrado 4° y 5° Básico ${ADMISION_CONFIG.activeYear} en Trekan`,
+      templateId: 'apertura-bigrado-4-5',
+      label: 'Bigrado 4°-5°',
+    },
+    {
+      key: 'BIGRADO_6_7',
+      matcher: isBigrado67Contact,
+      optionLabel: `🧭 Bigrado 6° y 7° Básico (${ADMISION_CONFIG.activeYear})`,
+      buttonLabel: '🧭 Campaña Bigrado 6°-7°',
+      buttonClass: 'bg-slate-100 text-slate-900 border-slate-300 hover:bg-slate-200',
+      buttonTitle: 'Carga la plantilla y selecciona las familias de 6° y 7° Básico para enviar campaña',
+      subject: `🌿 Convocatoria Bigrado 6° y 7° Básico ${ADMISION_CONFIG.activeYear} en Trekan`,
+      templateId: 'apertura-bigrado-6-7',
+      label: 'Bigrado 6°-7°',
+    },
+    {
+      key: 'KINDER_JARDIN',
+      matcher: isKinderContact,
+      optionLabel: `🌱 Jardín Infantil y Kínder (${ADMISION_CONFIG.activeYear})`,
+      buttonLabel: '🌱 Campaña Kínder',
+      buttonClass: 'bg-emerald-50 text-emerald-900 border-emerald-300 hover:bg-emerald-100',
+      buttonTitle: 'Carga la plantilla y selecciona las familias de Jardín Infantil y Kínder para enviar campaña',
+      subject: `🌱 Jardín Infantil y Kínder ${ADMISION_CONFIG.activeYear} en Trekan`,
+      templateId: 'apertura-kinder',
+      label: 'Jardín y Kínder',
+    },
+  ].map(preset => ({
+    ...preset,
+    tag: `curso:${preset.key}`,
+    count: contacts.filter(preset.matcher).length,
+  }));
+
   const cursoCounts = contacts.reduce<Record<string, number>>((acc, c) => {
     const key = c.curso || 'Sin Especificar';
     acc[key] = (acc[key] || 0) + 1;
@@ -101,10 +164,9 @@ export default function CampanasPage() {
     if (selectedTagFilter && !c.tags?.includes(selectedTagFilter)) return false;
     if (selectedFuenteFilter && (c.fuente || 'Desconocida') !== selectedFuenteFilter) return false;
     if (selectedCursoFilter) {
-      if (selectedCursoFilter === 'BIGRADO_2_3') {
-        if (!isBigradoContact(c)) return false;
-      } else if (selectedCursoFilter === 'KINDER_JARDIN') {
-        if (!isKinderContact(c)) return false;
+      const preset = coursePresets.find(p => p.key === selectedCursoFilter);
+      if (preset) {
+        if (!preset.matcher(c)) return false;
       } else if (c.curso !== selectedCursoFilter) {
         return false;
       }
@@ -139,24 +201,6 @@ export default function CampanasPage() {
     setActiveTab('compose');
     showMessage('success', `Audiencia de ${opts.label} cargada (${emails.length} familias seleccionadas)`);
   };
-
-  const launchBigradoCampaign = () =>
-    launchPresetCampaign({
-      matcher: isBigradoContact,
-      tag: 'curso:BIGRADO_2_3',
-      subject: `🌿 Convocatoria Bigrado 2° y 3° Básico ${ADMISION_CONFIG.activeYear} en Trekan`,
-      templateId: 'apertura-bigrado-2-3',
-      label: 'Bigrado',
-    });
-
-  const launchKinderCampaign = () =>
-    launchPresetCampaign({
-      matcher: isKinderContact,
-      tag: 'curso:KINDER_JARDIN',
-      subject: `🌱 Jardín Infantil y Kínder ${ADMISION_CONFIG.activeYear} en Trekan`,
-      templateId: 'apertura-kinder',
-      label: 'Jardín y Kínder',
-    });
 
   // Plantillas eliminadas, ahora usamos el editor visual de Unlayer
 
@@ -645,11 +689,9 @@ export default function CampanasPage() {
                           const val = e.target.value;
                           setSelectedCampaignTag(val);
                           if (!val) return;
-                          if (val === 'curso:BIGRADO_2_3') {
-                            setSelectedContacts(contacts.filter(isBigradoContact).map(c => c.email));
-                            setSelectAll(false);
-                          } else if (val === 'curso:KINDER_JARDIN') {
-                            setSelectedContacts(contacts.filter(isKinderContact).map(c => c.email));
+                          const preset = coursePresets.find(p => p.tag === val);
+                          if (preset) {
+                            setSelectedContacts(contacts.filter(preset.matcher).map(c => c.email));
                             setSelectAll(false);
                           } else if (val.startsWith('curso:')) {
                             const curso = val.replace('curso:', '');
@@ -674,16 +716,13 @@ export default function CampanasPage() {
                         {segmentMode === 'curso' && (
                           <>
                             <option value="">Seleccionar curso...</option>
-                            {bigradoCount > 0 && (
-                              <option value="curso:BIGRADO_2_3">
-                                🌟 Bigrado 2° y 3° Básico ({ADMISION_CONFIG.activeYear}) ({bigradoCount})
-                              </option>
-                            )}
-                            {kinderCount > 0 && (
-                              <option value="curso:KINDER_JARDIN">
-                                🌱 Jardín Infantil y Kínder ({ADMISION_CONFIG.activeYear}) ({kinderCount})
-                              </option>
-                            )}
+                            {coursePresets
+                              .filter(p => p.count > 0)
+                              .map(p => (
+                                <option key={p.tag} value={p.tag}>
+                                  {p.optionLabel} ({p.count})
+                                </option>
+                              ))}
                             {allCursos
                               .filter(c => (cursoCounts[c] || 0) > 0)
                               .map(c => (
@@ -775,24 +814,23 @@ export default function CampanasPage() {
                     className="bg-white border border-[var(--color-waldorf-sage)]/30 text-[var(--color-waldorf-moss)] text-xs font-bold rounded-lg px-3 py-1.5 focus:outline-none focus:ring-1 focus:ring-[var(--color-waldorf-moss)] shadow-sm"
                   >
                     <option value="">Todos los Cursos</option>
-                    <option value="BIGRADO_2_3">🌟 Bigrado 2° y 3° Básico ({ADMISION_CONFIG.activeYear}) ({bigradoCount} fam.)</option>
-                    <option value="KINDER_JARDIN">🌱 Jardín Infantil y Kínder ({ADMISION_CONFIG.activeYear}) ({kinderCount} fam.)</option>
+                    {coursePresets.map(p => (
+                      <option key={p.key} value={p.key}>
+                        {p.optionLabel} ({p.count} fam.)
+                      </option>
+                    ))}
                     {allCursos.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
-                  <button 
-                    onClick={launchBigradoCampaign}
-                    className="flex items-center gap-1.5 text-xs font-bold bg-amber-100 text-amber-900 border border-amber-300 hover:bg-amber-200 px-3 py-1.5 rounded-lg transition-colors shadow-sm"
-                    title="Carga la plantilla y selecciona las familias de 2° y 3° Básico para enviar campaña"
-                  >
-                    ✨ Campaña Bigrado 2°-3° ({bigradoCount})
-                  </button>
-                  <button
-                    onClick={launchKinderCampaign}
-                    className="flex items-center gap-1.5 text-xs font-bold bg-emerald-50 text-emerald-900 border border-emerald-300 hover:bg-emerald-100 px-3 py-1.5 rounded-lg transition-colors shadow-sm"
-                    title="Carga la plantilla y selecciona las familias de Jardín Infantil y Kínder para enviar campaña"
-                  >
-                    🌱 Campaña Kínder ({kinderCount})
-                  </button>
+                  {coursePresets.map(p => (
+                    <button
+                      key={p.key}
+                      onClick={() => launchPresetCampaign(p)}
+                      className={`flex items-center gap-1.5 text-xs font-bold border px-3 py-1.5 rounded-lg transition-colors shadow-sm ${p.buttonClass}`}
+                      title={p.buttonTitle}
+                    >
+                      {p.buttonLabel} ({p.count})
+                    </button>
+                  ))}
                   <select 
                     value={selectedTagFilter}
                     onChange={(e) => setSelectedTagFilter(e.target.value)}
@@ -873,9 +911,13 @@ export default function CampanasPage() {
                         <td className="px-6 py-4 font-bold text-[var(--color-waldorf-moss)]">{c.nombre || 'Desconocido'}</td>
                         <td className="px-6 py-4">
                           <span className={`text-[11px] font-bold px-2.5 py-1 rounded-full border ${
-                            c.curso?.includes('2do Básico') || c.curso?.includes('3ro Básico')
+                            isBigradoContact(c)
                               ? 'bg-amber-100 text-amber-900 border-amber-300 shadow-sm'
-                              : c.curso?.includes('1ro') || c.curso?.includes('Kinder')
+                              : isBigrado45Contact(c)
+                              ? 'bg-teal-50 text-teal-900 border-teal-200 shadow-sm'
+                              : isBigrado67Contact(c)
+                              ? 'bg-slate-100 text-slate-800 border-slate-300 shadow-sm'
+                              : c.curso?.includes('1ro') || isKinderContact(c)
                               ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
                               : 'bg-gray-50 text-gray-700 border-gray-200'
                           }`}>
