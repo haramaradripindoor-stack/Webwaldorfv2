@@ -27,9 +27,11 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 
-# Ignore local heavy media files (now in Supabase CDN)
+# Ignore local heavy media files (now in Supabase CDN / no referenciados)
 public/images/
 public/videos/*.mp4
+public/assets/fb/
+public/audio/guitarra_romance_waldorf.*
 
 # Security and one-off scripts
 scripts/one-off/
