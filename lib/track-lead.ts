@@ -1,7 +1,7 @@
 'use client'
 
 import ADMISION_CONFIG from '@/config/admision'
-import { trackLeadConversion } from '@/lib/tracking'
+import { trackContactClick, trackLeadConversion } from '@/lib/tracking'
 
 export interface TrackLeadInput {
   nombre_apoderado?: string
@@ -14,9 +14,10 @@ export interface TrackLeadInput {
 }
 
 /**
- * Reutiliza trackLeadConversion (Meta Pixel + GA4/GTM + event_id CAPI)
- * y persiste el lead en /api/leads para que ningún CTA pierda atribución.
- * En localhost/127.0.0.1 opera en modo seguro sin enviar leads de prueba a producción.
+ * Valida si existen datos reales de contacto antes de registrar conversión Lead:
+ * - Sin datos reales (clic directo a WhatsApp), dispara solo Contact y evita filas fantasma.
+ * - Con datos reales, dispara trackLeadConversion (Meta Pixel + GA4/GTM + event_id CAPI) y persiste en /api/leads.
+ * En localhost/127.0.0.1 opera en modo seguro sin enviar eventos a producción.
  */
 export async function trackAndPersistLead(input: TrackLeadInput) {
   if (typeof window === 'undefined') return
@@ -30,14 +31,6 @@ export async function trackAndPersistLead(input: TrackLeadInput) {
     return
   }
 
-  const trackingMeta = trackLeadConversion({
-    content_name: input.curso_postula,
-    content_category: ADMISION_CONFIG.title,
-    currency: 'CLP',
-    value: 0,
-    cursos: input.curso_postula,
-  })
-
   const nombre = input.nombre_apoderado?.trim() || ''
   const telefono = input.telefono_apoderado?.trim() || ''
   const email = input.email_apoderado?.trim() || ''
@@ -46,10 +39,19 @@ export async function trackAndPersistLead(input: TrackLeadInput) {
     Boolean(telefono) && telefono.toLowerCase() !== 'vía whatsapp (pendiente)'
   const hasRealEmail = Boolean(email) && email.toLowerCase() !== 'pendiente'
 
-  // No persistir filas fantasma en el CRM cuando el visitante solo abrió WhatsApp sin dejar datos.
+  // Sin datos reales de contacto, registrar solo Contact (WhatsApp) y no inflar el evento Lead.
   if (!hasRealName || (!hasRealPhone && !hasRealEmail)) {
+    trackContactClick('whatsapp', input.origen)
     return
   }
+
+  const trackingMeta = trackLeadConversion({
+    content_name: input.curso_postula,
+    content_category: ADMISION_CONFIG.title,
+    currency: 'CLP',
+    value: 0,
+    cursos: input.curso_postula,
+  })
 
   try {
     await fetch('/api/leads', {
