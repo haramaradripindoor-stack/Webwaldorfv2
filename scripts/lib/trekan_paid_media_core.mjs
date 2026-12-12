@@ -11,15 +11,26 @@ export const DEFAULT_AD_ACCOUNT_ID = 'act_179839693305358';
 export const DEFAULT_PIXEL_ID = '1351193506984796';
 const GRAPH_API_VERSION = 'v21.0';
 
-/**
- * Loads key=value pairs from .env.local without overwriting existing process.env vars.
- */
-export function loadLocalEnv(repoRoot = REPO_ROOT) {
-  const envPath = path.join(repoRoot, '.env.local');
-  const loaded = { ...process.env };
-  if (!fs.existsSync(envPath)) return loaded;
+const CLIENT_SCOPED_KEYS = [
+  'NEXT_PUBLIC_SUPABASE_URL',
+  'SUPABASE_SERVICE_ROLE_KEY',
+  'NEXT_PUBLIC_SUPABASE_ANON_KEY',
+  'META_AD_ACCOUNT_ID',
+  'NEXT_PUBLIC_FACEBOOK_PIXEL_ID',
+  'META_MANAGEMENT_TOKEN',
+  'META_ACCESS_TOKEN',
+  'META_CAPI_ACCESS_TOKEN',
+  'GA4_PROPERTY_ID',
+  'GOOGLE_ADS_CUSTOMER_ID',
+];
 
-  const lines = fs.readFileSync(envPath, 'utf8').split(/\r?\n/);
+/**
+ * Parses a dotenv-style file into a plain key/value map.
+ */
+function parseEnvFile(filePath) {
+  const parsed = {};
+  if (!fs.existsSync(filePath)) return parsed;
+  const lines = fs.readFileSync(filePath, 'utf8').split(/\r?\n/);
   for (const rawLine of lines) {
     const line = rawLine.trim();
     if (!line || line.startsWith('#')) continue;
@@ -27,11 +38,39 @@ export function loadLocalEnv(repoRoot = REPO_ROOT) {
     if (eqIdx <= 0) continue;
     const key = line.slice(0, eqIdx).trim();
     const val = line.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, '');
-    if (!(key in loaded)) {
-      loaded[key] = val;
-    }
+    parsed[key] = val;
   }
-  return loaded;
+  return parsed;
+}
+
+/**
+ * Loads key=value pairs from .env.local and optional .env.clients/<clientId>.env,
+ * keeping process.env as highest priority without leaking Trekan tenant keys to other clients.
+ */
+export function loadLocalEnv(repoRoot = REPO_ROOT, clientId = '') {
+  const root = repoRoot || REPO_ROOT;
+  const baseEnv = parseEnvFile(path.join(root, '.env.local'));
+  const normalizedClient = String(clientId || '').trim();
+
+  if (!normalizedClient || normalizedClient === 'trekan' || normalizedClient === 'default') {
+    return { ...baseEnv, ...process.env, CLIENT_ID: 'trekan' };
+  }
+
+  if (!/^[a-z0-9_-]+$/i.test(normalizedClient)) {
+    throw new Error(`Invalid client_id "${normalizedClient}". Use only letters, numbers, "-" or "_".`);
+  }
+
+  const clientEnvPath = path.join(root, '.env.clients', `${normalizedClient}.env`);
+  if (!fs.existsSync(clientEnvPath)) {
+    throw new Error(`Client env file not found: ${clientEnvPath}`);
+  }
+
+  for (const key of CLIENT_SCOPED_KEYS) {
+    delete baseEnv[key];
+  }
+
+  const clientEnv = parseEnvFile(clientEnvPath);
+  return { ...baseEnv, ...clientEnv, ...process.env, CLIENT_ID: normalizedClient };
 }
 
 /**
@@ -108,10 +147,20 @@ function extractLeadActions(actions = [], costPerAction = []) {
  * Audits Meta Ads campaigns & insights for Trekan and emits actionable alerts.
  */
 export async function auditTrekanMetaAds(env = loadLocalEnv(), options = {}) {
-  const adAccountId = env.META_AD_ACCOUNT_ID || DEFAULT_AD_ACCOUNT_ID;
+  const isDefaultTenant = !env.CLIENT_ID || env.CLIENT_ID === 'trekan';
+  const adAccountId = env.META_AD_ACCOUNT_ID || (isDefaultTenant ? DEFAULT_AD_ACCOUNT_ID : '');
   const token = options.token || env.META_MANAGEMENT_TOKEN || env.META_ACCESS_TOKEN;
   const datePreset = options.datePreset || 'last_30d';
   const maxCplClp = options.maxCplClp || 8000;
+
+  if (!adAccountId) {
+    return {
+      ok: false,
+      code: 'MISSING_META_AD_ACCOUNT_ID',
+      error: `No META_AD_ACCOUNT_ID configured for client "${env.CLIENT_ID}".`,
+      action_required: `Set META_AD_ACCOUNT_ID=act_<id> in .env.clients/${env.CLIENT_ID}.env.`,
+    };
+  }
 
   if (!token) {
     return {
@@ -191,20 +240,23 @@ import { inspectGoogleMcpConfig } from './trekan_google_mcp.mjs';
  * Checks Pixel / CAPI / GA4 / Google Ads MCP configuration health and queries Meta pixel metadata when token supports it.
  */
 export async function checkTrekanPixelHealth(env = loadLocalEnv()) {
-  const pixelId = env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID || DEFAULT_PIXEL_ID;
+  const isDefaultTenant = !env.CLIENT_ID || env.CLIENT_ID === 'trekan';
+  const pixelId = env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID || (isDefaultTenant ? DEFAULT_PIXEL_ID : '');
   const capiTokenSet = Boolean(env.META_CAPI_ACCESS_TOKEN);
   const mgmtToken = env.META_MANAGEMENT_TOKEN || env.META_ACCESS_TOKEN;
 
   const status = {
-    pixel_id: pixelId,
-    gtm_id: env.NEXT_PUBLIC_GTM_ID || 'GTM-NWT7GVSD',
+    client_id: env.CLIENT_ID || 'trekan',
+    pixel_id: pixelId || null,
+    gtm_id: isDefaultTenant ? (env.NEXT_PUBLIC_GTM_ID || null) : (env.NEXT_PUBLIC_GTM_ID || null),
+    ga_id: env.NEXT_PUBLIC_GA_ID || (isDefaultTenant ? 'G-WNCT5SCLQ9' : null),
     capi_token_configured: capiTokenSet,
     management_token_configured: Boolean(mgmtToken),
     pixel_api_check: null,
     google: inspectGoogleMcpConfig(env),
   };
 
-  if (mgmtToken) {
+  if (mgmtToken && pixelId) {
     try {
       const res = await fetch(
         `https://graph.facebook.com/${GRAPH_API_VERSION}/${pixelId}?fields=id,name,last_fired_time,is_unavailable&access_token=${encodeURIComponent(mgmtToken)}`

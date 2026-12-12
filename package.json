@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "lint:slop": "node scripts/lint-slop.mjs",
-    "test": "playwright test"
+    "test": "playwright test",
+    "report:paid-media": "node scripts/trekan_paid_media_report.mjs",
+    "alerts:paid-media": "node scripts/trekan_paid_media_report.mjs --alerts-only"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.2",

@@ -197,8 +197,7 @@ export default function RootLayout({
     ]
   }
 
-  // ID de Google Tag Manager y GA4 (GTM envía page_view; gtag directo asegura generate_lead vía beacon)
-  const GTM_ID = process.env.NEXT_PUBLIC_GTM_ID || 'GTM-NWT7GVSD'
+  // GA4 directo vía gtag/js (evita doble inicialización con GTM y conserva dataLayer + beacon generate_lead)
   const GA_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-WNCT5SCLQ9'
   const META_PIXEL_ID = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID
 
@@ -224,17 +223,7 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-text)]">
-        {/* Google Tag Manager - DataLayer Init */}
-        <Script id="google-tag-manager" strategy="afterInteractive">
-          {`
-            (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
-            new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
-            j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
-            'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
-            })(window,document,'script','dataLayer','${GTM_ID}');
-          `}
-        </Script>
-        {/* GA4 Direct Fallback (activo solo si NEXT_PUBLIC_GA_ID está configurado) */}
+        {/* Google Analytics 4 directo (activo si NEXT_PUBLIC_GA_ID o fallback G-WNCT5SCLQ9) */}
         {GA_ID && (
           <>
             <Script
@@ -246,7 +235,7 @@ export default function RootLayout({
                 window.dataLayer = window.dataLayer || [];
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
-                gtag('config', '${GA_ID}', { send_page_view: false });
+                gtag('config', '${GA_ID}');
               `}
             </Script>
           </>
@@ -277,15 +266,6 @@ export default function RootLayout({
           Saltar al contenido principal
         </a>
 
-        {/* Google Tag Manager (noscript) */}
-        <noscript>
-          <iframe 
-            src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
-            height="0" 
-            width="0" 
-            style={{ display: 'none', visibility: 'hidden' }}
-          />
-        </noscript>
         {/* Meta Pixel (noscript) */}
         {META_PIXEL_ID && (
           <noscript>

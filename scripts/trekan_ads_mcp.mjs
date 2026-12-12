@@ -30,13 +30,19 @@ const SERVER_INFO = {
   version: '1.1.0',
 };
 
+const CLIENT_ID_SCHEMA = {
+  type: 'string',
+  description: 'ID de cliente agencia (lee .env.clients/<client_id>.env). Default: trekan (.env.local)',
+};
+
 const TOOLS = [
   {
     name: 'trekan_audit_campaigns',
-    description: 'Audita campañas de Meta Ads de Colegio Waldorf Trekan (gasto, impresiones, clics, CTR, CPC, leads, CPL) y levanta alertas de optimización.',
+    description: 'Audita campañas de Meta Ads de Colegio Waldorf Trekan o un cliente agencia (gasto, impresiones, clics, CTR, CPC, leads, CPL) y levanta alertas de optimización.',
     inputSchema: {
       type: 'object',
       properties: {
+        client_id: CLIENT_ID_SCHEMA,
         date_preset: { type: 'string', description: 'Rango Meta Ads (last_7d, last_30d, maximum). Default: last_30d' },
         max_cpl_clp: { type: 'number', description: 'Umbral máximo de CPL en CLP para alertas. Default: 8000' },
       },
@@ -47,26 +53,31 @@ const TOOLS = [
     description: 'Consulta métricas agregadas del embudo de admisión real en Supabase (leads_admision por estado, origen, serie diaria y tasas de conversión, sin PII).',
     inputSchema: {
       type: 'object',
-      properties: {},
+      properties: {
+        client_id: CLIENT_ID_SCHEMA,
+      },
     },
   },
   {
     name: 'trekan_pixel_health',
-    description: 'Verifica la salud del Pixel de Meta, CAPI, GTM, GA4 y Google Ads (tokens y configuración en .env.local).',
+    description: 'Verifica la salud del Pixel de Meta, CAPI, GA4 y Google Ads (tokens y configuración en .env.local o .env.clients/<client_id>.env).',
     inputSchema: {
       type: 'object',
-      properties: {},
+      properties: {
+        client_id: CLIENT_ID_SCHEMA,
+      },
     },
   },
   {
     name: 'trekan_ga4_report',
-    description: 'Consulta GA4 Data API para Trekan: sesiones, usuarios activos, fuentes/medios, eventos clave (generate_lead) y páginas principales.',
+    description: 'Consulta GA4 Data API: sesiones, usuarios activos, fuentes/medios, eventos clave (generate_lead) y páginas principales.',
     inputSchema: {
       type: 'object',
       properties: {
+        client_id: CLIENT_ID_SCHEMA,
         start_date: { type: 'string', description: 'Fecha inicio GA4 (ej. 30daysAgo, 7daysAgo, YYYY-MM-DD). Default: 30daysAgo' },
         end_date: { type: 'string', description: 'Fecha fin GA4 (ej. today, yesterday, YYYY-MM-DD). Default: today' },
-        property_id: { type: 'string', description: 'GA4 numeric Property ID (opcional si GA4_PROPERTY_ID está en .env.local).' },
+        property_id: { type: 'string', description: 'GA4 numeric Property ID (opcional si GA4_PROPERTY_ID está en .env).' },
       },
     },
   },
@@ -76,7 +87,8 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
-        property_id: { type: 'string', description: 'GA4 numeric Property ID (opcional si GA4_PROPERTY_ID está en .env.local).' },
+        client_id: CLIENT_ID_SCHEMA,
+        property_id: { type: 'string', description: 'GA4 numeric Property ID (opcional si GA4_PROPERTY_ID está en .env).' },
         ensure_generate_lead: { type: 'boolean', description: 'Si true, crea generate_lead como Evento Clave si falta. Default: false' },
       },
     },
@@ -87,8 +99,9 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
+        client_id: CLIENT_ID_SCHEMA,
         date_range: { type: 'string', description: 'Rango GAQL (TODAY, YESTERDAY, LAST_7_DAYS, LAST_14_DAYS, LAST_30_DAYS, THIS_MONTH). Default: LAST_30_DAYS' },
-        customer_id: { type: 'string', description: 'Google Ads Customer ID (opcional si GOOGLE_ADS_CUSTOMER_ID está en .env.local).' },
+        customer_id: { type: 'string', description: 'Google Ads Customer ID (opcional si GOOGLE_ADS_CUSTOMER_ID está en .env).' },
         max_cpa_clp: { type: 'number', description: 'Umbral máximo CPA en CLP para alertas. Default: 8000' },
       },
     },
@@ -99,15 +112,16 @@ const TOOLS = [
     inputSchema: {
       type: 'object',
       properties: {
+        client_id: CLIENT_ID_SCHEMA,
         date_range: { type: 'string', description: 'Rango GAQL (LAST_7_DAYS, LAST_14_DAYS, LAST_30_DAYS, THIS_MONTH). Default: LAST_30_DAYS' },
-        customer_id: { type: 'string', description: 'Google Ads Customer ID (opcional si GOOGLE_ADS_CUSTOMER_ID está en .env.local).' },
+        customer_id: { type: 'string', description: 'Google Ads Customer ID (opcional si GOOGLE_ADS_CUSTOMER_ID está en .env).' },
       },
     },
   },
 ];
 
 async function callTool(name, args = {}) {
-  const env = loadLocalEnv();
+  const env = loadLocalEnv(undefined, args.client_id);
   switch (name) {
     case 'trekan_audit_campaigns':
       return await auditTrekanMetaAds(env, {
