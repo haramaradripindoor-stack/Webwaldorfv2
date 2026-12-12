@@ -3,7 +3,7 @@ import { GoogleAuth, OAuth2Client } from 'google-auth-library';
 
 const GA4_DATA_API = 'https://analyticsdata.googleapis.com/v1beta';
 const GA4_ADMIN_API = 'https://analyticsadmin.googleapis.com/v1beta';
-const GOOGLE_ADS_API_VERSION = 'v18';
+const GOOGLE_ADS_API_VERSION = process.env.GOOGLE_ADS_API_VERSION || 'v24';
 const GOOGLE_ADS_API = `https://googleads.googleapis.com/${GOOGLE_ADS_API_VERSION}`;
 
 const GA4_SCOPES = ['https://www.googleapis.com/auth/analytics.readonly'];
@@ -86,6 +86,8 @@ export function inspectGoogleMcpConfig(env) {
     google_ads: {
       customer_id: env.GOOGLE_ADS_CUSTOMER_ID || null,
       login_customer_id: env.GOOGLE_ADS_LOGIN_CUSTOMER_ID || null,
+      api_version: GOOGLE_ADS_API_VERSION,
+      developer_token_required: false,
       developer_token_configured: Boolean(env.GOOGLE_ADS_DEVELOPER_TOKEN),
       credentials_configured: adsOauth || sa,
       auth_mode: adsOauth ? 'oauth2' : sa ? 'service_account' : null,
@@ -303,14 +305,6 @@ export async function fetchTrekanGa4KeyEvents(env, options = {}) {
 
 async function runGoogleAdsQuery(env, customerId, query) {
   const developerToken = env.GOOGLE_ADS_DEVELOPER_TOKEN;
-  if (!developerToken) {
-    return {
-      ok: false,
-      code: 'MISSING_DEVELOPER_TOKEN',
-      error: 'GOOGLE_ADS_DEVELOPER_TOKEN no configurado en .env.local.',
-      action_required: 'Obtener Developer Token desde Google Ads MCC (Herramientas -> Centro de API) y agregar GOOGLE_ADS_DEVELOPER_TOKEN en .env.local.',
-    };
-  }
 
   let auth;
   try {
@@ -330,9 +324,11 @@ async function runGoogleAdsQuery(env, customerId, query) {
 
   const headers = {
     Authorization: `Bearer ${auth.token}`,
-    'developer-token': developerToken,
     'Content-Type': 'application/json',
   };
+  if (developerToken) {
+    headers['developer-token'] = developerToken;
+  }
   if (env.GOOGLE_ADS_LOGIN_CUSTOMER_ID) {
     headers['login-customer-id'] = normalizeCustomerId(env.GOOGLE_ADS_LOGIN_CUSTOMER_ID);
   }
@@ -345,8 +341,19 @@ async function runGoogleAdsQuery(env, customerId, query) {
 
   const json = await res.json();
   if (!res.ok) {
-    const msg = json?.error?.message || json?.[0]?.error?.message || `Google Ads API HTTP ${res.status}`;
-    return { ok: false, code: 'GOOGLE_ADS_API_ERROR', error: msg, details: json?.error?.details };
+    const errObj = json?.error || json?.[0]?.error;
+    const authErr = errObj?.details?.[0]?.errors?.[0]?.errorCode?.authorizationError;
+    const msg = errObj?.message || `Google Ads API HTTP ${res.status}`;
+    const actionRequired = authErr === 'CUSTOMER_NOT_ENABLED'
+      ? `La cuenta Google Ads ${customerId} aún no está habilitada (facturación/configuración pendiente en ads.google.com).`
+      : undefined;
+    return {
+      ok: false,
+      code: authErr || 'GOOGLE_ADS_API_ERROR',
+      error: msg,
+      ...(actionRequired ? { action_required: actionRequired } : {}),
+      details: errObj?.details,
+    };
   }
 
   const results = [];
