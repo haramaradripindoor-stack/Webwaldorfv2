@@ -1,5 +1,6 @@
 import AdmisionClient from '@/components/AdmisionClient'
 import ADMISION_CONFIG from '@/config/admision'
+import { buildFaqJsonLd } from '@/lib/faq-schema'
 
 export const metadata = {
   title: `${ADMISION_CONFIG.title} | Colegio Waldorf Trekan Puerto Varas`,
@@ -14,9 +15,27 @@ export const metadata = {
     siteName: 'Trekan',
     locale: 'es_CL',
     type: 'website',
+    images: [
+      {
+        url: 'https://www.colegiowaldorftrekan.cl/assets/galeria/galeria_01_casona_parque.webp',
+        width: 1200,
+        height: 630,
+        alt: 'Colegio Waldorf Trekan en Parque Ivian, Puerto Varas',
+      },
+    ],
   }
 }
 
 export default function AdmisionPage() {
-  return <AdmisionClient />
+  const faqJsonLd = buildFaqJsonLd('https://www.colegiowaldorftrekan.cl/admision')
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+      />
+      <AdmisionClient />
+    </>
+  )
 }

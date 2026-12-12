@@ -30,6 +30,7 @@ const MobileStickyAdmisionBar = dynamic(() => import('@/components/conversion/Mo
 import Footer from '@/components/Footer'
 import { getMarkdownPosts } from '@/lib/markdown'
 import { createPublicClient } from '@/utils/supabase/server'
+import { buildFaqJsonLd } from '@/lib/faq-schema'
 
 
 export const revalidate = 3600; // Cache de 1 hora para Vercel Edge
@@ -117,8 +118,14 @@ export default async function Home() {
     displayNews = allNews.slice(0, 5);
   }
 
+  const faqJsonLd = buildFaqJsonLd('https://www.colegiowaldorftrekan.cl/')
+
   return (
       <main className="min-h-screen bg-[var(--surface-canvas)] overflow-x-clip pb-20 md:pb-0">
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
+        />
         <Navbar />
         
         {/* 1. ABOVE THE FOLD + BARRA DE CONFIANZA */}

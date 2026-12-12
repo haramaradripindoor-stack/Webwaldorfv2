@@ -1,9 +1,14 @@
 import { NextResponse } from 'next/server'
 import ADMISION_CONFIG from '@/config/admision'
+import { TREKAN_FAQ_SCHEMA_ITEMS } from '@/lib/faq-schema'
 
 export const dynamic = 'force-static'
 
 export async function GET() {
+  const faqLines = TREKAN_FAQ_SCHEMA_ITEMS.map(
+    (item) => `- **${item.question}** ${item.answer}`
+  ).join('\n')
+
   const body = `# Colegio Waldorf Trekan — Puerto Varas, Chile
 
 > Comunidad educativa independiente inspirada en la pedagogía Waldorf en Parque Ivian, Puerto Varas (Región de Los Lagos, Chile).
@@ -30,8 +35,15 @@ export async function GET() {
 ## Rutas Principales
 - Inicio: https://www.colegiowaldorftrekan.cl/
 - Proceso y Valores (${ADMISION_CONFIG.title}): https://www.colegiowaldorftrekan.cl/admision
+- Colegio Waldorf en Puerto Varas: https://www.colegiowaldorftrekan.cl/colegio-waldorf-puerto-varas
+- Actividades y Ritmo Escolar: https://www.colegiowaldorftrekan.cl/actividades
+- Economía Fraterna y Becas: https://www.colegiowaldorftrekan.cl/economia-fraterna
+- Recursos para Familias: https://www.colegiowaldorftrekan.cl/recursos
 - Noticias y Crónicas: https://www.colegiowaldorftrekan.cl/noticias
 - Enlaces Oficiales: https://www.colegiowaldorftrekan.cl/bio
+
+## Preguntas Frecuentes Clave
+${faqLines}
 `
 
   return new NextResponse(body, {

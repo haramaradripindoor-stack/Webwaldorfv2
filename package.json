@@ -10,6 +10,7 @@
     "lint:slop": "node scripts/lint-slop.mjs",
     "test": "playwright test",
     "report:paid-media": "node scripts/trekan_paid_media_report.mjs",
+    "report:geo": "node scripts/trekan_paid_media_report.mjs --geo-benchmark",
     "alerts:paid-media": "node scripts/trekan_paid_media_report.mjs --alerts-only"
   },
   "dependencies": {

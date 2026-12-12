@@ -11,6 +11,11 @@ import {
   fetchTrekanGa4Report,
   auditTrekanGoogleAds,
 } from './lib/trekan_google_mcp.mjs';
+import {
+  resolveGeoClientConfig,
+  runTechnicalGeoAudit,
+  runGeoLlmBenchmark,
+} from './lib/paid_media_geo_audit.mjs';
 
 const RANGE_MAP = {
   7: { meta: 'last_7d', google: 'LAST_7_DAYS', ga4: '7daysAgo' },
@@ -25,6 +30,11 @@ function parseCliArgs(argv) {
     maxCpl: 8000,
     alertsOnly: false,
     failOnAlert: false,
+    geoBenchmark: false,
+    url: '',
+    brand: '',
+    promptsFile: '',
+    maxPrompts: 10,
   };
 
   for (let i = 0; i < argv.length; i += 1) {
@@ -33,6 +43,8 @@ function parseCliArgs(argv) {
       opts.alertsOnly = true;
     } else if (arg === '--fail-on-alert') {
       opts.failOnAlert = true;
+    } else if (arg === '--geo-benchmark') {
+      opts.geoBenchmark = true;
     } else if (arg === '--client' && argv[i + 1]) {
       opts.client = argv[++i].trim();
     } else if (arg.startsWith('--client=')) {
@@ -45,11 +57,28 @@ function parseCliArgs(argv) {
       opts.maxCpl = Number(argv[++i]);
     } else if (arg.startsWith('--max-cpl=')) {
       opts.maxCpl = Number(arg.slice('--max-cpl='.length));
+    } else if (arg === '--url' && argv[i + 1]) {
+      opts.url = argv[++i].trim();
+    } else if (arg.startsWith('--url=')) {
+      opts.url = arg.slice('--url='.length).trim();
+    } else if (arg === '--brand' && argv[i + 1]) {
+      opts.brand = argv[++i].trim();
+    } else if (arg.startsWith('--brand=')) {
+      opts.brand = arg.slice('--brand='.length).trim();
+    } else if (arg === '--prompts' && argv[i + 1]) {
+      opts.promptsFile = argv[++i].trim();
+    } else if (arg.startsWith('--prompts=')) {
+      opts.promptsFile = arg.slice('--prompts='.length).trim();
+    } else if (arg === '--max-prompts' && argv[i + 1]) {
+      opts.maxPrompts = Number(argv[++i]);
+    } else if (arg.startsWith('--max-prompts=')) {
+      opts.maxPrompts = Number(arg.slice('--max-prompts='.length));
     }
   }
 
   if (!RANGE_MAP[opts.days]) opts.days = 30;
   if (!Number.isFinite(opts.maxCpl) || opts.maxCpl <= 0) opts.maxCpl = 8000;
+  if (!Number.isFinite(opts.maxPrompts) || opts.maxPrompts <= 0) opts.maxPrompts = 10;
   if (!opts.client) opts.client = 'trekan';
   return opts;
 }
@@ -101,6 +130,8 @@ function buildMarkdownReport({
   googleAdsAudit,
   ga4Report,
   funnel,
+  geoAudit,
+  geoBenchmark,
   allAlerts,
   kpiMetrics,
 }) {
@@ -164,6 +195,43 @@ function buildMarkdownReport({
     }
   }
 
+  lines.push('', '## 6. Auditoría Técnica SEO/GEO & Visibilidad IA', '');
+  if (!geoAudit || geoAudit.skipped) {
+    lines.push(`Estado: ${geoAudit?.reason || 'Sin SITE_URL configurado para auditar.'}`);
+  } else if (!geoAudit.ok) {
+    lines.push(`Estado: \`${geoAudit.code}\` — ${geoAudit.error}`);
+  } else {
+    lines.push(
+      `- **Dominio auditado:** ${geoAudit.site_url} · **Score Técnico SEO/GEO:** **${geoAudit.score_pct}%** (\`${geoAudit.counts.pass}\` PASS / \`${geoAudit.counts.warn}\` WARN / \`${geoAudit.counts.fail}\` FAIL)`,
+      `- **Sesiones referidas desde IA (GA4):** **${geoAudit.ai_sessions_total}**`,
+      '',
+      '| Categoría | Chequeo | Estado | Detalle | URL |',
+      '| :--- | :--- | :--- | :--- | :--- |',
+      ...geoAudit.checks.map((c) => `| ${c.categoria} | ${c.item} | ${c.estado} | ${c.detalle} | ${c.url} |`)
+    );
+  }
+
+  if (geoBenchmark) {
+    lines.push('', '### Benchmark Multi-LLM (Share of Voice IA)', '');
+    if (!geoBenchmark.ok) {
+      lines.push(`Estado: \`${geoBenchmark.code}\` — ${geoBenchmark.reason || 'Sin respuestas exitosas'}`);
+    } else {
+      const deltaLabel =
+        geoBenchmark.baseline?.delta_pct !== null && geoBenchmark.baseline?.delta_pct !== undefined
+          ? `${geoBenchmark.baseline.delta_pct >= 0 ? '+' : ''}${geoBenchmark.baseline.delta_pct}% vs baseline (${geoBenchmark.baseline.previous_sov_pct}%)`
+          : 'Primer baseline guardado';
+      lines.push(
+        `- **Marca evaluada:** ${geoBenchmark.brand_name} · **Share of Voice Global:** **${geoBenchmark.overall_share_of_voice_pct}%** (${geoBenchmark.mentions_count}/${geoBenchmark.successful_calls} respuestas) · **Delta:** ${deltaLabel}`,
+        '',
+        '| Proveedor / Modelo | Prompts OK | Menciones | Share of Voice % |',
+        '| :--- | ---: | ---: | ---: |',
+        ...geoBenchmark.by_provider.map(
+          (p) => `| ${p.provider} (${p.modelo_usado}) | ${p.prompts_ok}/${p.prompts_total} | ${p.menciones} | ${p.share_of_voice_pct}% |`
+        )
+      );
+    }
+  }
+
   return lines.join('\n') + '\n';
 }
 
@@ -192,6 +260,21 @@ async function main() {
 
   const reportsDir = path.join(REPO_ROOT, 'reports');
   fs.mkdirSync(reportsDir, { recursive: true });
+
+  const geoConfig = resolveGeoClientConfig(env, {
+    client: opts.client,
+    url: opts.url,
+    brand: opts.brand,
+    promptsFile: opts.promptsFile,
+  });
+  const extraGeoUrls = geoConfig.isTrekan && !opts.url ? [`${geoConfig.siteUrl}/admision`] : [];
+
+  const [geoAudit, geoBenchmark] = await Promise.all([
+    runTechnicalGeoAudit({ siteUrl: geoConfig.siteUrl, extraUrls: extraGeoUrls, ga4Report }),
+    opts.geoBenchmark
+      ? runGeoLlmBenchmark(env, geoConfig, { maxPrompts: opts.maxPrompts, reportsDir })
+      : Promise.resolve(null),
+  ]);
 
   const metaSpend = metaAudit.ok ? metaAudit.campaigns.reduce((acc, c) => acc + c.spend, 0) : 0;
   const metaClicks = metaAudit.ok ? metaAudit.campaigns.reduce((acc, c) => acc + c.clicks, 0) : 0;
@@ -224,6 +307,23 @@ async function main() {
     { metrica: 'Estado Meta Ads API', valor: metaAudit.ok ? 'OK' : metaAudit.code },
     { metrica: 'Estado Google Ads API', valor: googleAdsAudit.ok ? 'OK' : googleAdsAudit.code },
     { metrica: 'Estado GA4 API', valor: ga4Report.ok ? 'OK' : ga4Report.code },
+    { metrica: 'Score Técnico SEO/GEO (%)', valor: geoAudit.ok ? `${geoAudit.score_pct}%` : (geoAudit.code || 'N/A') },
+    { metrica: 'Sesiones Referidas IA (GA4)', valor: geoAudit.ok ? geoAudit.ai_sessions_total : 'N/A' },
+    ...(geoBenchmark
+      ? [
+          {
+            metrica: 'Share of Voice IA (%)',
+            valor: geoBenchmark.ok ? `${geoBenchmark.overall_share_of_voice_pct}%` : (geoBenchmark.code || 'N/A'),
+          },
+          {
+            metrica: 'Delta GEO vs Baseline (%)',
+            valor:
+              geoBenchmark.baseline?.delta_pct !== null && geoBenchmark.baseline?.delta_pct !== undefined
+                ? `${geoBenchmark.baseline.delta_pct >= 0 ? '+' : ''}${geoBenchmark.baseline.delta_pct}%`
+                : 'Primer baseline',
+          },
+        ]
+      : []),
   ];
 
   const alertRows = allAlerts.length > 0
@@ -289,6 +389,52 @@ async function main() {
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(crmRows), 'Embudo_CRM');
   }
 
+  const geoAuditRows = geoAudit.ok
+    ? [
+        ...geoAudit.checks,
+        ...(geoAudit.ai_referrals || []).map((r) => ({
+          categoria: 'Tráfico Referido IA (GA4)',
+          item: r.fuente_medio,
+          estado: r.sesiones > 0 ? 'ACTIVO' : 'CERO',
+          detalle: `${r.sesiones} sesiones / ${r.usuarios_activos} usuarios / ${r.eventos_clave} keyEvents`,
+          url: geoAudit.site_url,
+        })),
+      ]
+    : [{ categoria: 'GEO', item: 'Estado', estado: geoAudit.code || 'SKIPPED', detalle: geoAudit.reason || geoAudit.error, url: '' }];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(geoAuditRows), 'GEO_Auditoria');
+
+  if (geoBenchmark) {
+    const geoBenchRows = geoBenchmark.ok
+      ? [
+          ...geoBenchmark.by_provider.map((p) => ({
+            tipo: 'RESUMEN_PROVEEDOR',
+            provider: p.provider,
+            model: p.modelo_usado,
+            prompt_num: '-',
+            prompt: `Score ${p.share_of_voice_pct}% (${p.menciones}/${p.prompts_ok} menciones)`,
+            mentioned: p.menciones,
+            matched_aliases: geoBenchmark.baseline?.delta_pct !== null && geoBenchmark.baseline?.delta_pct !== undefined
+              ? `Delta: ${geoBenchmark.baseline.delta_pct >= 0 ? '+' : ''}${geoBenchmark.baseline.delta_pct}%`
+              : 'Primer baseline',
+            snippet: '',
+            error: p.errores > 0 ? `${p.errores} errores` : '',
+          })),
+          ...geoBenchmark.results.map((r) => ({
+            tipo: 'PROMPT',
+            provider: r.provider,
+            model: r.model,
+            prompt_num: r.prompt_num,
+            prompt: r.prompt,
+            mentioned: r.mentioned ? 'SI' : 'NO',
+            matched_aliases: r.matched_aliases,
+            snippet: r.snippet,
+            error: r.error,
+          })),
+        ]
+      : [{ tipo: 'ERROR', provider: 'ALL', model: '', prompt_num: 0, prompt: geoBenchmark.code, mentioned: 'NO', matched_aliases: '', snippet: '', error: geoBenchmark.reason || '' }];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(geoBenchRows), 'GEO_Benchmark_LLM');
+  }
+
   const baseName = `${opts.client}_informe_paid_media_${today}`;
   const xlsxPath = path.join(reportsDir, `${baseName}.xlsx`);
   const mdPath = path.join(reportsDir, `${baseName}.md`);
@@ -305,6 +451,8 @@ async function main() {
       googleAdsAudit,
       ga4Report,
       funnel,
+      geoAudit,
+      geoBenchmark,
       allAlerts,
       kpiMetrics: kpiSummary,
     }),
