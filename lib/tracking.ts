@@ -1,3 +1,5 @@
+import { getAiReferrerParams } from './aiReferrer';
+
 export interface LeadTrackingPayload {
   content_name: string;
   content_category?: string;
@@ -12,6 +14,7 @@ export interface TrackingMetadata {
   fbp?: string;
   fbc?: string;
   event_source_url?: string;
+  ai_referrer?: string;
 }
 
 declare global {
@@ -59,6 +62,7 @@ export function trackLeadConversion(payload: LeadTrackingPayload): TrackingMetad
   const fbp = getFbp();
   const fbc = getFbc();
   const eventSourceUrl = typeof window !== 'undefined' ? window.location.href : undefined;
+  const aiParams = getAiReferrerParams();
 
   try {
     if (typeof window !== 'undefined') {
@@ -84,12 +88,14 @@ export function trackLeadConversion(payload: LeadTrackingPayload): TrackingMetad
           content_category: payload.content_category || 'Admisión',
           currency: payload.currency || 'CLP',
           value: payload.value ?? 0,
+          ...aiParams,
         });
         window.dataLayer.push({
           event: 'generar_lead',
           event_id: eventId,
           cursos: payload.cursos || payload.content_name,
           modo_hermanos: Boolean(payload.modo_hermanos),
+          ...aiParams,
         });
       }
 
@@ -100,6 +106,7 @@ export function trackLeadConversion(payload: LeadTrackingPayload): TrackingMetad
           currency: payload.currency || 'CLP',
           value: payload.value ?? 0,
           transport_type: 'beacon',
+          ...aiParams,
         });
       }
     }
@@ -112,6 +119,7 @@ export function trackLeadConversion(payload: LeadTrackingPayload): TrackingMetad
     fbp,
     fbc,
     event_source_url: eventSourceUrl,
+    ...(aiParams.ai_referrer ? { ai_referrer: aiParams.ai_referrer } : {}),
   };
 }
 
@@ -127,17 +135,20 @@ export function trackContactClick(channel: 'whatsapp' | 'email' | 'phone', conte
         content_name: context || channel,
       });
     }
+    const aiParams = getAiReferrerParams();
     if (window.dataLayer) {
       window.dataLayer.push({
         event: 'contact_click',
         contact_channel: channel,
         contact_context: context || '',
+        ...aiParams,
       });
     }
     if (window.gtag) {
       window.gtag('event', 'contact', {
         method: channel,
         event_label: context || channel,
+        ...aiParams,
       });
     }
   } catch (err) {

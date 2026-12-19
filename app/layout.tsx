@@ -236,6 +236,32 @@ export default function RootLayout({
                 function gtag(){dataLayer.push(arguments);}
                 gtag('js', new Date());
                 gtag('config', '${GA_ID}');
+                (function(){
+                  try {
+                    var aiHosts = ['chatgpt.com','chat.openai.com','perplexity.ai','claude.ai','gemini.google.com','copilot.microsoft.com','you.com','phind.com','meta.ai'];
+                    var ref = document.referrer;
+                    var matched = null;
+                    if (ref) {
+                      var h = new URL(ref).hostname.toLowerCase().replace(/^www\\./, '');
+                      for (var i = 0; i < aiHosts.length; i++) {
+                        if (h === aiHosts[i] || h.slice(-(aiHosts[i].length + 1)) === '.' + aiHosts[i]) {
+                          matched = aiHosts[i];
+                          break;
+                        }
+                      }
+                    }
+                    if (matched) sessionStorage.setItem('lidr_ai_referrer', matched);
+                    var active = matched || sessionStorage.getItem('lidr_ai_referrer');
+                    if (active && sessionStorage.getItem('lidr_ai_referrer_sent') !== active) {
+                      gtag('event', 'ai_referrer_landing', {
+                        ai_referrer: active,
+                        is_ai_referrer: true,
+                        landing_path: window.location.pathname
+                      });
+                      sessionStorage.setItem('lidr_ai_referrer_sent', active);
+                    }
+                  } catch (e) {}
+                })();
               `}
             </Script>
           </>

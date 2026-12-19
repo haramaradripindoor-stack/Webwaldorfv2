@@ -129,7 +129,16 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
   const { data: frontData, content: parsedContent } = post.content ? parseFrontMatter(post.content) : { data: {} as Record<string, any>, content: '' };
   const postAuthor = post.author || frontData.author || 'Equipo Pedagógico Trekan';
 
-  const dateStr = new Date(post.published_at || post.created_at || Date.now()).toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' })
+  const publishedRaw = post.published_at || post.created_at || Date.now();
+  const modifiedRaw = post.last_reviewed_at || frontData.last_reviewed_at || post.updated_at || publishedRaw;
+  const publishedDate = new Date(publishedRaw);
+  const modifiedDate = new Date(modifiedRaw);
+  const publishedIso = publishedDate.toISOString();
+  const modifiedIso = modifiedDate.toISOString();
+  const isUpdated = Math.abs(modifiedDate.getTime() - publishedDate.getTime()) > 86400000;
+
+  const dateStr = publishedDate.toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' })
+  const modifiedDateStr = modifiedDate.toLocaleDateString('es-CL', { year: 'numeric', month: 'long', day: 'numeric' })
   const readTime = Math.ceil((parsedContent.split(' ').length || 300) / 200) + ' min de lectura'
 
   let rawImg = post.image_url || post.imageUrl || post.coverImage || '/imagenes-web/galeria3.webp';
@@ -147,8 +156,8 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
     "headline": post.title,
     "description": post.excerpt || post.description || "Noticia y reflexión pedagógica del Colegio Waldorf Trekan en Puerto Varas.",
     "image": [fullImageUrl],
-    "datePublished": new Date(post.published_at || post.created_at || Date.now()).toISOString(),
-    "dateModified": new Date(post.published_at || post.created_at || Date.now()).toISOString(),
+    "datePublished": publishedIso,
+    "dateModified": modifiedIso,
     "author": {
       "@type": "Organization",
       "name": postAuthor,
@@ -195,7 +204,17 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
             </Link>
 
             <div className={`flex flex-wrap gap-4 items-center mb-8 ${!post.image_url && 'justify-center'}`}>
-              <span className="text-xs font-bold uppercase tracking-widest text-[#D35D3E]">{dateStr}</span>
+              <span className="text-xs font-bold uppercase tracking-widest text-[#D35D3E]">
+                <time dateTime={publishedIso}>{dateStr}</time>
+              </span>
+              {isUpdated && (
+                <>
+                  <span className="w-1 h-1 rounded-full bg-gray-300"></span>
+                  <span className="text-xs font-semibold uppercase tracking-widest text-[#527361]">
+                    Actualizado: <time dateTime={modifiedIso}>{modifiedDateStr}</time>
+                  </span>
+                </>
+              )}
               <span className="w-1 h-1 rounded-full bg-gray-300"></span>
               <span className="text-xs font-bold uppercase tracking-widest text-gray-500">{readTime}</span>
               <span className="w-1 h-1 rounded-full bg-gray-300"></span>
