@@ -3,7 +3,7 @@
 import { createClient } from '@/utils/supabase/client';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { LogOut, Home, Newspaper, CalendarDays, Brain, LayoutTemplate, Mail, Smartphone } from 'lucide-react';
+import { LogOut, Home, Newspaper, CalendarDays, Brain, LayoutTemplate, Mail, Smartphone, Image as ImageIcon, Activity, BookOpen } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -22,10 +22,13 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { name: 'Admisiones CRM', href: '/admin/admisiones', icon: Brain },
     { name: 'Profesores (RRHH)', href: '/admin/profesores', icon: Brain },
     { name: 'Noticias / SEO', href: '/admin/noticias', icon: Newspaper },
+    { name: 'Media', href: '/admin/media', icon: ImageIcon },
     { name: 'Actividades', href: '/admin/actividades', icon: CalendarDays },
     { name: 'Prospectos (Growth)', href: '/admin/prospectos', icon: LayoutTemplate },
-        { name: 'Motor WhatsApp', href: '/admin/whatsapp', icon: Smartphone },
+    { name: 'Motor WhatsApp', href: '/admin/whatsapp', icon: Smartphone },
     { name: 'Directorio / Campañas', href: '/admin/campanas', icon: Mail },
+    { name: 'Analítica & Mkt 3', href: '/admin/analitica', icon: Activity },
+    { name: 'Manual Operativo', href: '/admin/manual', icon: BookOpen },
   ];
 
   return (
@@ -78,7 +81,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <a 
             href="/" 
             target="_blank" 
-            className="text-sm font-medium text-[var(--color-waldorf-terracota)] hover:underline"
+            className="text-sm font-medium text-[var(--color-waldorf-terracotta)] hover:underline"
           >
             Ver sitio web público →
           </a>

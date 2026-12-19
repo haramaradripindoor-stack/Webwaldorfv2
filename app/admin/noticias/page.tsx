@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { Plus, Trash2, Edit, Image as ImageIcon, Loader2, FileUp, Sparkles, Mail, Eye } from 'lucide-react';
+import { Plus, Trash2, Edit, Image as ImageIcon, Loader2, FileUp, Sparkles, Mail, Eye, CheckCircle2, Code2, AlertTriangle } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import * as XLSX from 'xlsx';
 
@@ -13,6 +13,10 @@ export default function NoticiasAdmin() {
   const [uploading, setUploading] = useState(false);
   const [isGenerating, setIsGenerating] = useState(false);
   const [sendingNewsletterId, setSendingNewsletterId] = useState<string | null>(null);
+  const [reviewedOverrides, setReviewedOverrides] = useState<Record<string, string>>({});
+  const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [reviewNotice, setReviewNotice] = useState<string | null>(null);
+  const [jsonLdPreview, setJsonLdPreview] = useState<any | null>(null);
   
   // Form State
   const [title, setTitle] = useState('');
@@ -26,7 +30,45 @@ export default function NoticiasAdmin() {
 
   useEffect(() => {
     fetchNoticias();
+    try {
+      const saved = window.localStorage.getItem('trekan_noticias_reviewed');
+      if (saved) setReviewedOverrides(JSON.parse(saved));
+    } catch {
+      // Sin localStorage
+    }
   }, []);
+
+  const markReviewedToday = async (noticia: any) => {
+    const nowIso = new Date().toISOString();
+    setReviewingId(noticia.id);
+    setReviewNotice(null);
+    try {
+      const { error } = await supabase
+        .from('noticias')
+        .update({ last_reviewed_at: nowIso, reviewed_by: 'Admin Trekan' })
+        .eq('id', noticia.id);
+
+      if (error) {
+        const next = { ...reviewedOverrides, [noticia.id]: nowIso };
+        setReviewedOverrides(next);
+        try {
+          window.localStorage.setItem('trekan_noticias_reviewed', JSON.stringify(next));
+        } catch {
+          // Silencioso
+        }
+        setReviewNotice(
+          'Revisión guardada localmente (aplica la migración 20261219_lidr_admin_standard_v1.sql para persistir last_reviewed_at en Supabase).'
+        );
+      } else {
+        setNoticias((prev) =>
+          prev.map((item) => (item.id === noticia.id ? { ...item, last_reviewed_at: nowIso } : item))
+        );
+        setReviewNotice(`«${noticia.title}» marcado como revisado hoy en Supabase.`);
+      }
+    } finally {
+      setReviewingId(null);
+    }
+  };
 
   const fetchNoticias = async () => {
     setLoading(true);
@@ -334,23 +376,91 @@ export default function NoticiasAdmin() {
         </div>
       )}
 
+      {reviewNotice && (
+        <div className="mb-4 rounded-xl border border-[var(--color-waldorf-sage)]/30 bg-[var(--color-waldorf-paper)] px-4 py-3 text-sm text-[var(--color-waldorf-moss)]">
+          {reviewNotice}
+        </div>
+      )}
+
+      {jsonLdPreview && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4" onClick={() => setJsonLdPreview(null)}>
+          <div className="max-h-[85vh] w-full max-w-2xl overflow-auto rounded-2xl bg-[var(--color-waldorf-paper)] p-6 shadow-xl" onClick={(e) => e.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between">
+              <h3 className="font-serif text-lg font-bold text-[var(--color-waldorf-moss)]">Preview JSON-LD (AEO)</h3>
+              <button type="button" onClick={() => setJsonLdPreview(null)} className="text-sm font-semibold text-[#A84126] hover:underline">Cerrar</button>
+            </div>
+            <pre className="overflow-auto rounded-xl bg-[#1A3526] p-4 text-xs text-[#F4EEDF]">
+              {JSON.stringify(
+                {
+                  '@context': 'https://schema.org',
+                  '@type': 'BlogPosting',
+                  headline: jsonLdPreview.title,
+                  description: jsonLdPreview.excerpt || '',
+                  datePublished: jsonLdPreview.published_at,
+                  dateModified: jsonLdPreview.last_reviewed_at || reviewedOverrides[jsonLdPreview.id] || jsonLdPreview.updated_at || jsonLdPreview.published_at,
+                  mainEntityOfPage: `https://www.colegiowaldorftrekan.cl/noticias/${jsonLdPreview.slug}`,
+                  publisher: { '@type': 'Organization', name: 'Colegio Waldorf Trekan' },
+                },
+                null,
+                2
+              )}
+            </pre>
+          </div>
+        </div>
+      )}
+
       <div className="bg-white rounded-2xl shadow-sm border border-[var(--color-waldorf-sage)]/20 overflow-hidden">
         <table className="w-full text-left">
           <thead className="bg-[var(--color-waldorf-paper)] border-b border-[var(--color-waldorf-sage)]/20">
             <tr>
-              <th className="p-4 font-bold text-[var(--color-waldorf-moss)] text-sm uppercase tracking-wider">Fecha</th>
+              <th className="p-4 font-bold text-[var(--color-waldorf-moss)] text-sm uppercase tracking-wider">Publicado</th>
+              <th className="p-4 font-bold text-[var(--color-waldorf-moss)] text-sm uppercase tracking-wider">Última Revisión</th>
               <th className="p-4 font-bold text-[var(--color-waldorf-moss)] text-sm uppercase tracking-wider">Título</th>
               <th className="p-4 font-bold text-[var(--color-waldorf-moss)] text-sm uppercase tracking-wider">Acciones</th>
             </tr>
           </thead>
           <tbody>
-            {noticias.map((n) => (
+            {noticias.map((n) => {
+              const reviewedIso = n.last_reviewed_at || reviewedOverrides[n.id] || null;
+              const freshnessRef = reviewedIso || n.updated_at || n.published_at;
+              const isStale = freshnessRef ? Date.now() - new Date(freshnessRef).getTime() > 90 * 86400000 : true;
+              return (
               <tr key={n.id} className="border-b last:border-0 hover:bg-gray-50 transition-colors">
-                <td className="p-4 text-sm text-gray-500 font-medium">
+                <td className="p-4 text-sm text-gray-500 font-medium whitespace-nowrap">
                   {new Date(n.published_at).toLocaleDateString('es-CL')}
                 </td>
+                <td className="p-4 text-xs whitespace-nowrap">
+                  <div className="flex flex-col gap-1">
+                    <span className={reviewedIso ? 'font-semibold text-[var(--color-waldorf-sage)]' : 'text-gray-400'}>
+                      {reviewedIso ? new Date(reviewedIso).toLocaleDateString('es-CL') : 'Sin revisar'}
+                    </span>
+                    {isStale && (
+                      <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#A84126]/10 px-2 py-0.5 text-[10px] font-bold text-[#A84126]">
+                        <AlertTriangle className="h-3 w-3" /> &gt;90d
+                      </span>
+                    )}
+                  </div>
+                </td>
                 <td className="p-4 font-medium text-gray-800">{n.title}</td>
-                <td className="p-4 flex gap-2">
+                <td className="p-4 flex gap-1.5 items-center">
+                  <button
+                    type="button"
+                    onClick={() => markReviewedToday(n)}
+                    disabled={reviewingId === n.id}
+                    className="inline-flex items-center gap-1 rounded-lg bg-[var(--color-waldorf-cream)] px-2.5 py-1.5 text-xs font-semibold text-[var(--color-waldorf-moss)] hover:bg-[#EAE6DF] disabled:opacity-50"
+                    title="Marcar revisado hoy (last_reviewed_at)"
+                  >
+                    {reviewingId === n.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <CheckCircle2 className="h-3.5 w-3.5 text-[var(--color-waldorf-sage)]" />}
+                    Revisado
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setJsonLdPreview(n)}
+                    className="text-[var(--color-waldorf-moss)] hover:bg-[var(--color-waldorf-cream)] p-2 rounded-lg transition-colors"
+                    title="Preview JSON-LD"
+                  >
+                    <Code2 className="w-4 h-4" />
+                  </button>
                   <a 
                     href={`/noticias/${n.slug}`}
                     target="_blank"
@@ -389,10 +499,11 @@ export default function NoticiasAdmin() {
                   </button>
                 </td>
               </tr>
-            ))}
+              );
+            })}
             {noticias.length === 0 && !loading && (
               <tr>
-                <td colSpan={3} className="p-8 text-center text-gray-500">
+                <td colSpan={4} className="p-8 text-center text-gray-500">
                   No hay noticias todavía.
                 </td>
               </tr>
