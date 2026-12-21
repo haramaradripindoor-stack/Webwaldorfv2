@@ -13,6 +13,8 @@ import {
   ShieldCheck,
   BarChart3,
   FileText,
+  Bot,
+  MousePointerClick,
 } from 'lucide-react';
 
 type EnvCheck = {
@@ -41,6 +43,19 @@ type HealthResponse = {
     statusCounts: Record<string, number>;
     aiReferrerCounts: Record<string, number>;
     hasAiReferrerColumn: boolean;
+  };
+  botInsights?: {
+    available: boolean;
+    totalCrawls30d: number;
+    botCounts: Record<string, number>;
+    botPageCounts: Record<string, number>;
+  };
+  uxAnalytics?: {
+    available: boolean;
+    topPages: Record<string, number>;
+    scrollMilestones: Record<string, number>;
+    ctaClicks: Record<string, number>;
+    viewportBuckets: Record<string, number>;
   };
   paidMediaConnected: boolean;
 };
@@ -130,6 +145,10 @@ export default function AdminAnaliticaPage() {
   const originEntries = Object.entries(health.metrics.originCounts).sort((a, b) => b[1] - a[1]);
   const statusEntries = Object.entries(health.metrics.statusCounts).sort((a, b) => b[1] - a[1]);
   const aiEntries = Object.entries(health.metrics.aiReferrerCounts).sort((a, b) => b[1] - a[1]);
+  const botEntries = Object.entries(health.botInsights?.botCounts || {}).sort((a, b) => b[1] - a[1]);
+  const botPageEntries = Object.entries(health.botInsights?.botPageCounts || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const topPageEntries = Object.entries(health.uxAnalytics?.topPages || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const ctaEntries = Object.entries(health.uxAnalytics?.ctaClicks || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
 
   return (
     <div className="space-y-8">
@@ -379,6 +398,138 @@ export default function AdminAnaliticaPage() {
           </button>
         </div>
       </section>
+
+      {/* LLM Bot Insights + UX Analytics sin Session Replay */}
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
+        <section className="rounded-2xl border border-[var(--color-waldorf-sage)]/20 bg-white p-6 shadow-sm">
+          <div className="mb-4 flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Bot className="h-5 w-5 text-[var(--color-waldorf-moss)]" />
+              <h3 className="font-serif text-lg font-bold text-[var(--color-waldorf-moss)]">
+                LLM Bot Insights (últimos 30 días)
+              </h3>
+            </div>
+            {health.botInsights?.available && (
+              <span className="rounded-full bg-[var(--color-waldorf-cream)] px-2.5 py-0.5 text-xs font-bold text-[var(--color-waldorf-moss)]">
+                {health.botInsights.totalCrawls30d} crawls
+              </span>
+            )}
+          </div>
+          {!health.botInsights?.available ? (
+            <div className="rounded-xl border border-[#946820]/30 bg-[var(--color-waldorf-cream)] p-4 text-xs text-[var(--color-waldorf-text)]">
+              <p className="font-bold text-[#946820]">Tabla `ai_bot_crawls` pendiente</p>
+              <p className="mt-1">
+                Aplica `supabase/migrations/20261221_lidr_admin_standard_v2.sql` para registrar crawls de GPTBot, PerplexityBot, ClaudeBot y Google-Extended desde middleware.
+              </p>
+            </div>
+          ) : botEntries.length === 0 ? (
+            <p className="text-sm text-[var(--color-waldorf-text-light)]">
+              Middleware activo. Aún no se han registrado rastreos de bots IA en los últimos 30 días.
+            </p>
+          ) : (
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+              <div>
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--color-waldorf-sage)]">
+                  Bots detectados
+                </p>
+                <ul className="space-y-1.5 text-sm">
+                  {botEntries.map(([bot, count]) => (
+                    <li key={bot} className="flex items-center justify-between">
+                      <span className="font-medium text-[var(--color-waldorf-moss)]">{bot}</span>
+                      <span className="rounded-full bg-[var(--color-waldorf-cream)] px-2 py-0.5 text-xs font-bold">
+                        {count}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+              <div>
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--color-waldorf-sage)]">
+                  Páginas más rastreadas
+                </p>
+                <ul className="space-y-1.5 text-xs">
+                  {botPageEntries.map(([p, count]) => (
+                    <li key={p} className="flex items-center justify-between gap-2">
+                      <span className="truncate font-mono text-[var(--color-waldorf-text)]">{p}</span>
+                      <span className="rounded-full bg-[var(--color-waldorf-cream)] px-2 py-0.5 font-bold">
+                        {count}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            </div>
+          )}
+        </section>
+
+        <section className="rounded-2xl border border-[var(--color-waldorf-sage)]/20 bg-white p-6 shadow-sm">
+          <div className="mb-4 flex items-center gap-2">
+            <MousePointerClick className="h-5 w-5 text-[var(--color-waldorf-terracotta)]" />
+            <h3 className="font-serif text-lg font-bold text-[var(--color-waldorf-moss)]">
+              UX Analytics Ligero (sin Session Replay)
+            </h3>
+          </div>
+          {!health.uxAnalytics?.available ? (
+            <div className="rounded-xl border border-[#946820]/30 bg-[var(--color-waldorf-cream)] p-4 text-xs text-[var(--color-waldorf-text)]">
+              <p className="font-bold text-[#946820]">Tabla `analytics_events` pendiente</p>
+              <p className="mt-1">
+                Aplica `supabase/migrations/20261221_lidr_admin_standard_v2.sql` para recibir beacons de Scroll Depth (25/50/75/100), Viewport Height y metas `[data-track]`.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-4">
+              <div className="grid grid-cols-4 gap-2 text-center">
+                {(['25', '50', '75', '100'] as const).map((pct) => (
+                  <div key={pct} className="rounded-xl bg-[var(--color-waldorf-cream)] p-2.5">
+                    <p className="text-[11px] font-bold text-[var(--color-waldorf-sage)]">Scroll {pct}%</p>
+                    <p className="mt-1 font-serif text-lg font-bold text-[var(--color-waldorf-moss)]">
+                      {health.uxAnalytics?.scrollMilestones?.[pct] ?? 0}
+                    </p>
+                  </div>
+                ))}
+              </div>
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <div>
+                  <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-waldorf-sage)]">
+                    Top Páginas &amp; Metas
+                  </p>
+                  {topPageEntries.length === 0 && ctaEntries.length === 0 ? (
+                    <p className="text-xs text-[var(--color-waldorf-text-light)]">Sin eventos UX registrados aún.</p>
+                  ) : (
+                    <ul className="space-y-1 text-xs">
+                      {topPageEntries.map(([p, c]) => (
+                        <li key={p} className="flex justify-between gap-2">
+                          <span className="truncate font-mono">{p}</span>
+                          <span className="font-bold">{c}</span>
+                        </li>
+                      ))}
+                      {ctaEntries.map(([lbl, c]) => (
+                        <li key={lbl} className="flex justify-between gap-2 text-[var(--color-waldorf-terracotta)]">
+                          <span className="truncate font-semibold">CTA: {lbl}</span>
+                          <span className="font-bold">{c}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                </div>
+                <div>
+                  <p className="mb-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-waldorf-sage)]">
+                    Altura de Viewport (Above-the-Fold)
+                  </p>
+                  <ul className="space-y-1 text-xs">
+                    {Object.entries(health.uxAnalytics?.viewportBuckets || {}).map(([bucket, count]) => (
+                      <li key={bucket} className="flex justify-between">
+                        <span>{bucket}</span>
+                        <span className="font-bold">{count}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
 
       {/* Archivos AEO + Mkt 4 Paid Media Read-Only */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">

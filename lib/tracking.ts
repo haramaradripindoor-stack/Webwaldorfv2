@@ -1,4 +1,4 @@
-import { getAiReferrerParams } from './aiReferrer';
+import { getAiReferrerParams, getAttributionParams } from './aiReferrer';
 
 export interface LeadTrackingPayload {
   content_name: string;
@@ -15,6 +15,9 @@ export interface TrackingMetadata {
   fbc?: string;
   event_source_url?: string;
   ai_referrer?: string;
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
 }
 
 declare global {
@@ -63,6 +66,7 @@ export function trackLeadConversion(payload: LeadTrackingPayload): TrackingMetad
   const fbc = getFbc();
   const eventSourceUrl = typeof window !== 'undefined' ? window.location.href : undefined;
   const aiParams = getAiReferrerParams();
+  const attribution = getAttributionParams();
 
   try {
     if (typeof window !== 'undefined') {
@@ -119,7 +123,10 @@ export function trackLeadConversion(payload: LeadTrackingPayload): TrackingMetad
     fbp,
     fbc,
     event_source_url: eventSourceUrl,
-    ...(aiParams.ai_referrer ? { ai_referrer: aiParams.ai_referrer } : {}),
+    ...(attribution.ai_referrer ? { ai_referrer: attribution.ai_referrer } : {}),
+    ...(attribution.utm_source ? { utm_source: attribution.utm_source } : {}),
+    ...(attribution.utm_medium ? { utm_medium: attribution.utm_medium } : {}),
+    ...(attribution.utm_campaign ? { utm_campaign: attribution.utm_campaign } : {}),
   };
 }
 

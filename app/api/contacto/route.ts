@@ -1,10 +1,15 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
+import { supabaseAdmin } from '@/lib/supabase-admin';
 
 export async function POST(req: Request) {
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const data = await req.json();
+
+    if (typeof data.website_url === 'string' && data.website_url.trim().length > 0) {
+      return NextResponse.json({ success: true, ignored: true });
+    }
 
     const escapeHTML = (str: string) => str ? String(str).replace(/[&<>'"]/g, 
       tag => ({
@@ -16,10 +21,51 @@ export async function POST(req: Request) {
         }[tag] || tag)
     ) : '';
     
-    let { user_name, user_email, message } = data;
-    user_name = escapeHTML(user_name);
-    user_email = escapeHTML(user_email);
-    message = escapeHTML(message);
+    const rawName = String(data.user_name ?? '').trim();
+    const rawEmail = String(data.user_email ?? '').trim();
+    const rawMessage = String(data.message ?? '').trim();
+
+    if (!rawName || !rawEmail || !rawMessage) {
+      return NextResponse.json({ error: 'Completa nombre, correo y mensaje.' }, { status: 400 });
+    }
+
+    const user_name = escapeHTML(rawName);
+    const user_email = escapeHTML(rawEmail);
+    const message = escapeHTML(rawMessage);
+    const ai_referrer = typeof data.ai_referrer === 'string' ? data.ai_referrer.trim().slice(0, 120) : null;
+    const utm_source = typeof data.utm_source === 'string' ? data.utm_source.trim().slice(0, 120) : null;
+
+    // Forms ("Notifications are alerts, not storage"): persistir primero antes de notificar
+    const { error: msgError } = await supabaseAdmin.from('contact_messages').insert([
+      {
+        nombre: user_name,
+        email: user_email,
+        mensaje: message,
+        ...(ai_referrer ? { ai_referrer } : {}),
+        ...(utm_source ? { utm_source } : {}),
+      },
+    ]);
+
+    if (msgError) {
+      // Fallback seguro si contact_messages aún no fue migrada: registrar en leads_admision
+      await supabaseAdmin
+        .from('leads_admision')
+        .insert([
+          {
+            nombre_apoderado: user_name,
+            email_apoderado: user_email,
+            telefono_apoderado: 'Contacto Web',
+            nombre_nino: 'Consulta General',
+            edad_nino: '-',
+            curso_postula: `Mensaje Web: ${message.slice(0, 240)}`,
+            estado: 'nuevo',
+            origen: 'Formulario Contacto',
+            ...(ai_referrer ? { ai_referrer } : {}),
+            ...(utm_source ? { utm_source } : {}),
+          },
+        ])
+        .then(() => undefined, () => undefined);
+    }
 
     const htmlContent = `
       <h2>¡Nuevo Mensaje de Contacto (Sitio Web)! ✉️</h2>

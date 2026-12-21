@@ -5,6 +5,20 @@ import { createClient } from '@/utils/supabase/client';
 import { Plus, Trash2, Edit, Image as ImageIcon, Loader2, FileUp, Sparkles, Mail, Eye, CheckCircle2, Code2, AlertTriangle } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
 import * as XLSX from 'xlsx';
+import { revalidateNoticiasAction } from './actions';
+
+function computeAeoLevel(n: any, reviewedIso: string | null): { level: 'L1' | 'L2' | 'L3' | 'L4' | 'L5'; checks: number } {
+  const text = String(n.content || '');
+  const hasExcerpt = String(n.excerpt || '').trim().length >= 60;
+  const hasKeywords = String(n.meta_keywords || '').trim().length > 0;
+  const hasSources = /###\s*Fuentes/i.test(text);
+  const hasImage = Boolean(n.image_url);
+  const ref = reviewedIso || n.updated_at || n.published_at;
+  const isFresh = ref ? Date.now() - new Date(ref).getTime() <= 90 * 86400000 : false;
+  const checks = [hasExcerpt, hasKeywords, hasSources, hasImage, isFresh].filter(Boolean).length;
+  const level = checks >= 5 ? 'L5' : checks === 4 ? 'L4' : checks === 3 ? 'L3' : checks === 2 ? 'L2' : 'L1';
+  return { level, checks };
+}
 
 export default function NoticiasAdmin() {
   const [noticias, setNoticias] = useState<any[]>([]);
@@ -63,7 +77,8 @@ export default function NoticiasAdmin() {
         setNoticias((prev) =>
           prev.map((item) => (item.id === noticia.id ? { ...item, last_reviewed_at: nowIso } : item))
         );
-        setReviewNotice(`«${noticia.title}» marcado como revisado hoy en Supabase.`);
+        await revalidateNoticiasAction(noticia.slug);
+        setReviewNotice(`«${noticia.title}» marcado como revisado hoy en Supabase y revalidado.`);
       }
     } finally {
       setReviewingId(null);
@@ -175,6 +190,7 @@ export default function NoticiasAdmin() {
     if (error) {
       alert('Error al guardar: ' + error.message);
     } else {
+      await revalidateNoticiasAction(editId ? undefined : slug);
       setShowForm(false);
       setEditId(null);
       setTitle('');
@@ -303,7 +319,7 @@ export default function NoticiasAdmin() {
               type="button"
               onClick={generateWithAI}
               disabled={isGenerating || !title}
-              className="flex items-center gap-2 bg-gradient-to-r from-blue-600 to-indigo-600 text-white px-4 py-2 rounded-xl text-sm font-bold shadow-lg shadow-blue-500/30 hover:scale-105 transition-all disabled:opacity-50 disabled:hover:scale-100"
+              className="flex items-center gap-2 bg-[var(--color-waldorf-moss)] text-white px-4 py-2 rounded-xl text-sm font-bold shadow-sm hover:opacity-90 transition-opacity disabled:opacity-50"
             >
               {isGenerating ? <Loader2 className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
               {isGenerating ? 'Escribiendo...' : 'Redactar con IA'}
@@ -424,6 +440,7 @@ export default function NoticiasAdmin() {
               const reviewedIso = n.last_reviewed_at || reviewedOverrides[n.id] || null;
               const freshnessRef = reviewedIso || n.updated_at || n.published_at;
               const isStale = freshnessRef ? Date.now() - new Date(freshnessRef).getTime() > 90 * 86400000 : true;
+              const aeo = computeAeoLevel(n, reviewedIso);
               return (
               <tr key={n.id} className="border-b last:border-0 hover:bg-gray-50 transition-colors">
                 <td className="p-4 text-sm text-gray-500 font-medium whitespace-nowrap">
@@ -434,11 +451,16 @@ export default function NoticiasAdmin() {
                     <span className={reviewedIso ? 'font-semibold text-[var(--color-waldorf-sage)]' : 'text-gray-400'}>
                       {reviewedIso ? new Date(reviewedIso).toLocaleDateString('es-CL') : 'Sin revisar'}
                     </span>
-                    {isStale && (
-                      <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#A84126]/10 px-2 py-0.5 text-[10px] font-bold text-[#A84126]">
-                        <AlertTriangle className="h-3 w-3" /> &gt;90d
+                    <div className="flex items-center gap-1">
+                      <span className="inline-flex w-fit items-center rounded-full bg-[var(--color-waldorf-cream)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-waldorf-moss)]">
+                        AEO {aeo.level} ({aeo.checks}/5)
                       </span>
-                    )}
+                      {isStale && (
+                        <span className="inline-flex w-fit items-center gap-1 rounded-full bg-[#A84126]/10 px-2 py-0.5 text-[10px] font-bold text-[#A84126]">
+                          <AlertTriangle className="h-3 w-3" /> &gt;90d
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </td>
                 <td className="p-4 font-medium text-gray-800">{n.title}</td>

@@ -92,6 +92,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       locale: 'es_CL',
       type: 'article',
       publishedTime: post.published_at || post.created_at,
+      modifiedTime: post.last_reviewed_at || metaFrontData.last_reviewed_at || post.updated_at || post.published_at || post.created_at,
       authors: [authorName],
       images: [
         {
@@ -284,7 +285,7 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
 
             {/* Main Content Column */}
             <div className="lg:col-span-8 lg:col-start-5">
-              <div className="prose-container">
+              <div className="prose-container max-w-[68ch]">
                 <ReactMarkdown 
                   remarkPlugins={[remarkGfm]}
                   components={{

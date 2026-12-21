@@ -3,6 +3,7 @@
 import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Phone, Mail, MapPin, Send, Loader2, CheckCircle2, UserPlus } from 'lucide-react'
+import { getAttributionParams } from '@/lib/aiReferrer'
 
 export default function ContactSection() {
   const formRef = useRef<HTMLFormElement>(null)
@@ -40,10 +41,13 @@ END:VCARD`
     setErrorMsg('')
 
     const formData = new FormData(e.currentTarget)
+    const attribution = getAttributionParams()
     const data = {
       user_name: formData.get('user_name'),
       user_email: formData.get('user_email'),
-      message: formData.get('message')
+      message: formData.get('message'),
+      website_url: formData.get('website_url'),
+      ...attribution,
     }
 
     try {
@@ -161,6 +165,14 @@ END:VCARD`
             <h3 className="text-2xl font-bold font-serif text-[var(--color-waldorf-moss)] mb-6">Envíanos un mensaje</h3>
             
             <form ref={formRef} onSubmit={handleSubmit} className="space-y-5">
+              <input
+                type="text"
+                name="website_url"
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="sr-only"
+              />
               {errorMsg && (
                 <div className="bg-red-50 text-red-600 p-4 rounded-xl text-sm font-medium">
                   {errorMsg}

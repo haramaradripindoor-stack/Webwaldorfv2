@@ -34,6 +34,10 @@ export type LeadAdmision = {
   curso_postula: string;
   estado: 'nuevo' | 'entrevista' | 'evaluacion' | 'matriculado' | 'no_corresponde' | 'no_continua';
   origen: string;
+  ai_referrer?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
   notas?: string;
   arquetipo?: string;
   requiere_evaluacion_arancel?: boolean;

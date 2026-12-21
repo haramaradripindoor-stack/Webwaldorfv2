@@ -39,6 +39,7 @@ export default function FormularioPostulacionCompleto() {
   const [stepError, setStepError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
   const formRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState<PostulacionData>({
@@ -160,6 +161,7 @@ export default function FormularioPostulacionCompleto() {
           origen: leadOrigen,
           // Enviaremos todo el raw data extra en un objeto anidado para que el backend lo parsee al email y DB
           datos_extra_postulacion: formData,
+          website_url: honeypot,
           ...trackingMeta,
         })
       });
@@ -199,6 +201,16 @@ export default function FormularioPostulacionCompleto() {
 
   return (
     <div ref={formRef} className="w-full max-w-3xl mx-auto bg-white rounded-3xl shadow-xl overflow-hidden border border-gray-100 min-h-[600px] flex flex-col relative">
+      <input
+        type="text"
+        name="website_url"
+        value={honeypot}
+        onChange={(e) => setHoneypot(e.target.value)}
+        tabIndex={-1}
+        autoComplete="off"
+        aria-hidden="true"
+        className="sr-only"
+      />
       
       {/* ProgressBar Header */}
       <div className="bg-[var(--color-waldorf-moss)] h-2 w-full flex">

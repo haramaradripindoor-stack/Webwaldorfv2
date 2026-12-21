@@ -37,6 +37,10 @@ type LeadAdmision = {
   curso_postula: string;
   estado: 'nuevo' | 'entrevista' | 'evaluacion' | 'matriculado' | 'no_corresponde' | 'no_continua';
   origen: string;
+  ai_referrer?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
   notas?: string;
   arquetipo?: string;
   requiere_evaluacion_arancel?: boolean;
@@ -181,11 +185,23 @@ function LeadCard({ lead, onDelete, onUpdateNote, onUpdateCurso, onMove, isSelec
         </div>
       )}
 
-      {lead.origen && (
-        <div className="mb-2">
-          <span className="inline-flex items-center text-[9px] font-bold tracking-wider uppercase bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded border border-slate-200 shadow-sm">
-            {lead.origen}
-          </span>
+      {(lead.origen || lead.ai_referrer || lead.utm_source) && (
+        <div className="mb-2 flex flex-wrap gap-1">
+          {lead.origen && (
+            <span className="inline-flex items-center text-[9px] font-bold tracking-wider uppercase bg-slate-100 text-slate-500 px-1.5 py-0.5 rounded border border-slate-200 shadow-sm">
+              {lead.origen}
+            </span>
+          )}
+          {lead.ai_referrer && (
+            <span className="inline-flex items-center text-[9px] font-bold tracking-wider bg-amber-50 text-[#946820] px-1.5 py-0.5 rounded border border-amber-200 shadow-sm">
+              IA: {lead.ai_referrer}
+            </span>
+          )}
+          {lead.utm_source && (
+            <span className="inline-flex items-center text-[9px] font-medium bg-emerald-50 text-[var(--color-waldorf-moss)] px-1.5 py-0.5 rounded border border-emerald-200">
+              utm: {lead.utm_source}
+            </span>
+          )}
         </div>
       )}
 
@@ -466,7 +482,11 @@ export default function AdmisionesPage() {
         'Horario preferido': horario,
         'Dudas / comentarios': dudas,
         'Etapa CRM': statusTitle,
-        'Arancel Fraterno': lead.requiere_evaluacion_arancel ? 'Sí' : 'No'
+        'Arancel Fraterno': lead.requiere_evaluacion_arancel ? 'Sí' : 'No',
+        'Origen': lead.origen || '',
+        'AI Referrer': lead.ai_referrer || '',
+        'UTM Source': lead.utm_source || '',
+        'UTM Campaign': lead.utm_campaign || ''
       };
     });
 
@@ -485,6 +505,10 @@ export default function AdmisionesPage() {
       { wch: 40 }, // Dudas / comentarios
       { wch: 22 }, // Etapa CRM
       { wch: 16 }, // Arancel Fraterno
+      { wch: 20 }, // Origen
+      { wch: 18 }, // AI Referrer
+      { wch: 16 }, // UTM Source
+      { wch: 22 }, // UTM Campaign
     ];
 
     const workbook = XLSX.utils.book_new();
@@ -674,9 +698,9 @@ export default function AdmisionesPage() {
       <div className="mb-6 border-b border-[var(--color-waldorf-sage)]/20 pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <h1 className="text-3xl font-extrabold font-serif text-[var(--color-waldorf-moss)]">
-            CRM Admisiones 2027
+            CRM Admisiones {ADMISION_CONFIG.activeYear}
           </h1>
-          <p className="text-[var(--color-waldorf-text-light)] mt-1 font-medium">Proceso de Admisión Escolar 2027 · Gestión de familias interesadas.</p>
+          <p className="text-[var(--color-waldorf-text-light)] mt-1 font-medium">Proceso de Admisión Escolar {ADMISION_CONFIG.activeYear} · Gestión de familias interesadas.</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
@@ -723,7 +747,7 @@ export default function AdmisionesPage() {
         {/* Header */}
         <div className="px-5 py-4 border-b border-[var(--color-waldorf-sage)]/10 flex items-center justify-between">
           <div>
-            <h3 className="text-sm font-bold text-[var(--color-waldorf-moss)]">📊 Demanda Activa 2027</h3>
+            <h3 className="text-sm font-bold text-[var(--color-waldorf-moss)]">📊 Demanda Activa {ADMISION_CONFIG.activeYear}</h3>
             <p className="text-[11px] text-[var(--color-waldorf-text-light)] mt-0.5">Familias interesadas por curso · Excluye descartados y fuera de rango</p>
           </div>
           <div className="flex gap-4 text-right">
@@ -735,7 +759,7 @@ export default function AdmisionesPage() {
               <p className="text-2xl font-extrabold text-[#6a8d73]">
                 {demandEntries.filter(([c]) => !c.startsWith('Histórico') && !c.startsWith('Requiere') && !c.startsWith('Otros') && !c.startsWith('Ed.') && c !== 'Consultas' && c !== 'Sin Especificar').reduce((s, [,n]) => s + n, 0)}
               </p>
-              <p className="text-[10px] text-[var(--color-waldorf-text-light)] font-medium">Proyectados 2027</p>
+              <p className="text-[10px] text-[var(--color-waldorf-text-light)] font-medium">Proyectados {ADMISION_CONFIG.activeYear}</p>
             </div>
           </div>
         </div>

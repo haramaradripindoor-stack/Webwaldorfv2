@@ -18,6 +18,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   const navItems = [
     { name: 'Dashboard', href: '/admin', icon: Home },
+    { name: 'CMS Hub', href: '/admin/cms', icon: LayoutTemplate },
     { name: 'Portada', href: '/admin/portada', icon: LayoutTemplate },
     { name: 'Admisiones CRM', href: '/admin/admisiones', icon: Brain },
     { name: 'Profesores (RRHH)', href: '/admin/profesores', icon: Brain },

@@ -51,10 +51,31 @@ export async function GET() {
   const envChecks: EnvCheck[] = [
     {
       id: 'ga4',
-      label: 'GA4 Property ID',
+      label: 'GA4 Property ID (API)',
       category: 'Medición & Ads',
       configured: Boolean(process.env.GA4_PROPERTY_ID),
-      note: 'Reportes de tráfico y eventos clave',
+      note: 'Reportes server-side de tráfico y eventos clave',
+    },
+    {
+      id: 'ga4_web',
+      label: 'GA4 Web Measurement ID',
+      category: 'Medición & Ads',
+      configured: Boolean(process.env.NEXT_PUBLIC_GA_ID),
+      note: 'Etiqueta gtag.js en cliente (usa fallback si no se define env)',
+    },
+    {
+      id: 'gtm',
+      label: 'Google Tag Manager',
+      category: 'Medición & Ads',
+      configured: Boolean(process.env.NEXT_PUBLIC_GTM_ID),
+      note: 'Opcional si se usa gtag.js directo',
+    },
+    {
+      id: 'turnstile',
+      label: 'Turnstile Anti-Spam',
+      category: 'Infraestructura',
+      configured: Boolean(process.env.TURNSTILE_SECRET_KEY),
+      note: 'Honeypot activo en formularios; Turnstile opcional',
     },
     {
       id: 'meta_pixel',
@@ -184,7 +205,7 @@ export async function GET() {
   try {
     const { data: newsRows } = await supabaseAdmin
       .from('noticias')
-      .select('id, published_at, updated_at')
+      .select('id, published_at, updated_at, last_reviewed_at')
       .limit(500);
 
     if (newsRows) {
@@ -192,13 +213,87 @@ export async function GET() {
       const ninetyDaysMs = 90 * 24 * 60 * 60 * 1000;
       const now = Date.now();
       staleNoticias = newsRows.filter((n) => {
-        const ref = (n as { updated_at?: string; published_at?: string }).updated_at || n.published_at;
+        const row = n as {
+          last_reviewed_at?: string;
+          updated_at?: string;
+          published_at?: string;
+        };
+        const ref = row.last_reviewed_at || row.updated_at || row.published_at;
         if (!ref) return true;
         return now - new Date(ref).getTime() > ninetyDaysMs;
       }).length;
     }
   } catch {
     // Silencioso
+  }
+
+  // LLM Bot Insights (ai_bot_crawls) + UX Analytics sin Session Replay (analytics_events)
+  let botTrackingAvailable = false;
+  let totalBotCrawls = 0;
+  const botCounts: Record<string, number> = {};
+  const botPageCounts: Record<string, number> = {};
+
+  try {
+    const sinceIso = new Date(Date.now() - 30 * 86400000).toISOString();
+    const { data: botRows, error: botErr } = await supabaseAdmin
+      .from('ai_bot_crawls')
+      .select('bot_name, path')
+      .gte('created_at', sinceIso)
+      .order('created_at', { ascending: false })
+      .limit(1000);
+
+    if (!botErr && botRows) {
+      botTrackingAvailable = true;
+      totalBotCrawls = botRows.length;
+      for (const r of botRows) {
+        const bot = String(r.bot_name || 'Bot');
+        const p = String(r.path || '/');
+        botCounts[bot] = (botCounts[bot] || 0) + 1;
+        botPageCounts[p] = (botPageCounts[p] || 0) + 1;
+      }
+    }
+  } catch {
+    // Tabla opcional
+  }
+
+  let uxTrackingAvailable = false;
+  const topPages: Record<string, number> = {};
+  const scrollMilestones: Record<string, number> = { '25': 0, '50': 0, '75': 0, '100': 0 };
+  const ctaClicks: Record<string, number> = {};
+  const viewportBuckets: Record<string, number> = { '<700px': 0, '700-900px': 0, '>900px': 0 };
+
+  try {
+    const sinceIso = new Date(Date.now() - 30 * 86400000).toISOString();
+    const { data: uxRows, error: uxErr } = await supabaseAdmin
+      .from('analytics_events')
+      .select('event_type, path, label, scroll_depth, viewport_height')
+      .gte('created_at', sinceIso)
+      .order('created_at', { ascending: false })
+      .limit(1500);
+
+    if (!uxErr && uxRows) {
+      uxTrackingAvailable = true;
+      for (const ev of uxRows) {
+        const p = String(ev.path || '/');
+        if (ev.event_type === 'page_engagement') {
+          topPages[p] = (topPages[p] || 0) + 1;
+          const vh = Number(ev.viewport_height || 0);
+          if (vh > 0) {
+            if (vh < 700) viewportBuckets['<700px'] += 1;
+            else if (vh <= 900) viewportBuckets['700-900px'] += 1;
+            else viewportBuckets['>900px'] += 1;
+          }
+        } else if (ev.event_type === 'scroll_depth' && ev.scroll_depth) {
+          const k = String(ev.scroll_depth);
+          if (k in scrollMilestones) scrollMilestones[k] += 1;
+        } else if (ev.event_type === 'cta_click') {
+          const lbl = String(ev.label || 'cta');
+          ctaClicks[lbl] = (ctaClicks[lbl] || 0) + 1;
+        }
+      }
+    }
+  } catch {
+    // Tabla opcional
   }
 
   return NextResponse.json({
@@ -213,6 +308,19 @@ export async function GET() {
       statusCounts,
       aiReferrerCounts,
       hasAiReferrerColumn,
+    },
+    botInsights: {
+      available: botTrackingAvailable,
+      totalCrawls30d: totalBotCrawls,
+      botCounts,
+      botPageCounts,
+    },
+    uxAnalytics: {
+      available: uxTrackingAvailable,
+      topPages,
+      scrollMilestones,
+      ctaClicks,
+      viewportBuckets,
     },
     paidMediaConnected: Boolean(
       process.env.GA4_PROPERTY_ID &&

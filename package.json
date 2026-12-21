@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "lint:slop": "node scripts/lint-slop.mjs",
+    "verify:admin": "node scripts/verify-admin.mjs",
     "test": "playwright test",
     "report:paid-media": "node scripts/trekan_paid_media_report.mjs",
     "report:geo": "node scripts/trekan_paid_media_report.mjs --geo-benchmark",

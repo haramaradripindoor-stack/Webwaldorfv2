@@ -18,6 +18,46 @@ const AI_REFERRER_HOSTS = [
 
 const STORAGE_KEY = 'lidr_ai_referrer';
 const SENT_KEY = 'lidr_ai_referrer_sent';
+const UTM_STORAGE_KEY = 'lidr_utm_params';
+
+export type UtmParams = {
+  utm_source?: string;
+  utm_medium?: string;
+  utm_campaign?: string;
+};
+
+export function captureUtmParams(): UtmParams {
+  if (typeof window === 'undefined') return {};
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fresh: UtmParams = {};
+    const src = params.get('utm_source')?.trim();
+    const med = params.get('utm_medium')?.trim();
+    const camp = params.get('utm_campaign')?.trim();
+    if (src) fresh.utm_source = src.slice(0, 120);
+    if (med) fresh.utm_medium = med.slice(0, 120);
+    if (camp) fresh.utm_campaign = camp.slice(0, 120);
+
+    if (Object.keys(fresh).length > 0) {
+      window.sessionStorage.setItem(UTM_STORAGE_KEY, JSON.stringify(fresh));
+      return fresh;
+    }
+
+    const cached = window.sessionStorage.getItem(UTM_STORAGE_KEY);
+    return cached ? (JSON.parse(cached) as UtmParams) : {};
+  } catch {
+    return {};
+  }
+}
+
+export function getAttributionParams(): UtmParams & { ai_referrer?: string } {
+  const ai = captureAiReferrer();
+  const utms = captureUtmParams();
+  return {
+    ...(ai ? { ai_referrer: ai } : {}),
+    ...utms,
+  };
+}
 
 export function detectAiReferrer(referrer?: string): string | null {
   if (!referrer) return null;

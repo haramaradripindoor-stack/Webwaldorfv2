@@ -16,7 +16,8 @@ export default function AdmisionForm() {
     phone: '',
     email: '',
     childrenNamesAges: '',
-    message: ''
+    message: '',
+    website_url: ''
   })
 
   const isHermanoMode = selectedCourses.length >= 2
@@ -95,6 +96,7 @@ export default function AdmisionForm() {
             edad_nino: formData.childrenNamesAges,
             curso_postula: `${serializedCourses} | Visita: ${selectedDay || 'Cualquier día'}${formData.message ? ` | Notas: ${formData.message}` : ''}`,
             origen: leadOrigen,
+            website_url: formData.website_url,
             ...trackingMeta,
           })
         });
@@ -122,6 +124,16 @@ export default function AdmisionForm() {
           animate={{ opacity: 1 }}
         >
           <form onSubmit={handleWhatsAppRoute} className="space-y-6">
+            <input
+              type="text"
+              name="website_url"
+              value={formData.website_url}
+              onChange={handleChange}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="sr-only"
+            />
             <div className="text-center mb-8">
               <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--accent-gold-soft)] mb-2">
                 Admisión {ADMISION_CONFIG.activeYear}

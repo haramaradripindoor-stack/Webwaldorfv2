@@ -1,7 +1,7 @@
 'use client'
 
 import { motion, useScroll, useTransform, AnimatePresence, useReducedMotion } from 'framer-motion'
-import { ArrowRight, Leaf, Volume2, VolumeX } from 'lucide-react'
+import { ArrowRight, Leaf, Pause, Play } from 'lucide-react'
 import { useRef, useState, useEffect } from 'react'
 import dynamic from 'next/dynamic'
 import Image from 'next/image'
@@ -15,6 +15,7 @@ export default function Hero({ data }: { data?: any }) {
   const [isMounted, setIsMounted] = useState(false)
   const [isMobile, setIsMobile] = useState(false)
   const [showScroll, setShowScroll] = useState(false)
+  const [isVideoPaused, setIsVideoPaused] = useState(false)
 
   // Datos dinámicos con fallback
   const title = (data?.title && data.title !== 'La Vida en Trekan') ? data.title : "Donde el niño camina con voluntad"
@@ -34,16 +35,39 @@ export default function Hero({ data }: { data?: any }) {
     }
   }, [])
 
+  useEffect(() => {
+    if (shouldReduceMotion && videoRef.current) {
+      videoRef.current.pause()
+      setIsVideoPaused(true)
+    }
+  }, [shouldReduceMotion])
+
+  const toggleHeroVideo = () => {
+    const vid = videoRef.current
+    if (!vid) return
+    if (vid.paused) {
+      vid.play().catch(() => undefined)
+      setIsVideoPaused(false)
+    } else {
+      vid.pause()
+      setIsVideoPaused(true)
+    }
+  }
+
   const { scrollYProgress } = useScroll({
     target: containerRef,
     offset: ["start start", "end start"]
   })
 
-  // Efectos Parallax
-  const yText = useTransform(scrollYProgress, [0, 1], [0, 200])
-  const yBg = useTransform(scrollYProgress, [0, 1], [0, 300])
-  const opacityText = useTransform(scrollYProgress, [0, 0.8], [1, 0])
-  const scaleBg = useTransform(scrollYProgress, [0, 1], [1, 1.1])
+  // Efectos Parallax (desactivados con prefers-reduced-motion)
+  const yTextRaw = useTransform(scrollYProgress, [0, 1], [0, 200])
+  const yBgRaw = useTransform(scrollYProgress, [0, 1], [0, 300])
+  const opacityTextRaw = useTransform(scrollYProgress, [0, 0.8], [1, 0])
+  const scaleBgRaw = useTransform(scrollYProgress, [0, 1], [1, 1.1])
+  const yText = shouldReduceMotion ? 0 : yTextRaw
+  const yBg = shouldReduceMotion ? 0 : yBgRaw
+  const opacityText = shouldReduceMotion ? 1 : opacityTextRaw
+  const scaleBg = shouldReduceMotion ? 1 : scaleBgRaw
 
   // Animaciones para las palabras (efecto líquido/fluido)
   const titleWords: string[] = (title || "").toString().split(" ")
@@ -71,7 +95,7 @@ export default function Hero({ data }: { data?: any }) {
             />
             <video
               ref={videoRef}
-              autoPlay
+              autoPlay={!shouldReduceMotion}
               loop
               muted
               playsInline
@@ -159,7 +183,7 @@ export default function Hero({ data }: { data?: any }) {
             transition={{ duration: 1, delay: 1.5, ease: [0.16, 1, 0.3, 1] }}
           >
             <MagneticButton magneticStrength={0.4}>
-              <a href="#admision" className="w-full sm:w-auto px-8 py-4 sm:px-10 sm:py-4 min-h-[48px] rounded-full bg-[var(--action-cta-bg)] text-[var(--action-cta-fg)] font-bold text-sm tracking-wide shadow-[0_0_50px_rgba(224,169,109,0.3)] hover:shadow-[0_0_80px_rgba(224,169,109,0.5)] transition-transform transition-shadow duration-500 flex items-center justify-center gap-3 group">
+              <a href="#admision" data-track="hero_admision_cta" className="w-full sm:w-auto px-8 py-4 sm:px-10 sm:py-4 min-h-[48px] rounded-full bg-[var(--action-cta-bg)] text-[var(--action-cta-fg)] font-bold text-sm tracking-wide shadow-[0_0_50px_rgba(224,169,109,0.3)] hover:shadow-[0_0_80px_rgba(224,169,109,0.5)] transition-transform transition-shadow duration-500 flex items-center justify-center gap-3 group">
                 {ADMISION_CONFIG.title} • Conocer Cupos
                 <ArrowRight size={18} className="group-hover:translate-x-2 transition-transform duration-500" />
               </a>
@@ -193,6 +217,19 @@ export default function Hero({ data }: { data?: any }) {
         </motion.div>
       </div>
       
+      {(mediaUrl?.match(/\.(mp4|webm|ogg|mov)$/i) || mediaType === 'video') &&
+        !(mediaUrl?.includes('youtube.com') || mediaUrl?.includes('youtu.be')) && (
+          <button
+            type="button"
+            onClick={toggleHeroVideo}
+            aria-label={isVideoPaused ? 'Reproducir video de fondo' : 'Pausar video de fondo'}
+            aria-pressed={isVideoPaused}
+            className="hidden md:flex fixed md:absolute bottom-5 right-6 z-20 h-11 w-11 items-center justify-center rounded-full border border-white/25 bg-[#0B1710]/65 text-white/90 backdrop-blur-md transition-colors hover:bg-[#0B1710]/85 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent-gold-soft)]"
+          >
+            {isVideoPaused ? <Play size={16} aria-hidden="true" /> : <Pause size={16} aria-hidden="true" />}
+          </button>
+        )}
+
       {/* Scroll Indicator — aparece solo después del splash */}
       <motion.button
         type="button"

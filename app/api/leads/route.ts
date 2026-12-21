@@ -115,6 +115,11 @@ export async function POST(req: Request) {
   try {
     const data = await req.json();
 
+    // Anti-spam honeypot: ignorar silenciosamente envíos automatizados
+    if (typeof data.website_url === 'string' && data.website_url.trim().length > 0) {
+      return NextResponse.json({ success: true, ignored: true });
+    }
+
     const escapeHTML = (str: string) => str ? String(str).replace(/[&<>'"]/g, 
       tag => ({
           '&': '&amp;',
@@ -160,8 +165,16 @@ export async function POST(req: Request) {
       curso_postula = `${curso_postula} | Horario: ${escapeHTML(extra.contactTime)} | NEE: ${extra.hasNee === 'Sí' ? escapeHTML(extra.neeType) : 'No'} | Ciudad: ${escapeHTML(extra.city)} | Traslado: ${escapeHTML(extra.movingCity)} | Interés: ${escapeHTML(extra.interestLevel)} | Saber más: ${escapeHTML(extra.whatToKnow.join(', '))} | Dudas: ${escapeHTML(extra.extraQuestions)}`;
     }
 
-    // 1. Guardar en Supabase CRM
-    const { error: dbError } = await supabase.from('leads_admision').insert([{
+    const cleanAttr = (val: unknown) =>
+      typeof val === 'string' && val.trim() ? val.trim().slice(0, 120) : null;
+
+    const aiReferrer = cleanAttr(data.ai_referrer);
+    const utmSource = cleanAttr(data.utm_source);
+    const utmMedium = cleanAttr(data.utm_medium);
+    const utmCampaign = cleanAttr(data.utm_campaign);
+
+    // 1. Guardar en Supabase CRM (Forms: persistir primero antes de alertas/notificaciones)
+    const baseLeadRow = {
       nombre_apoderado,
       telefono_apoderado,
       email_apoderado,
@@ -169,8 +182,23 @@ export async function POST(req: Request) {
       edad_nino,
       curso_postula,
       estado: 'nuevo',
-      origen: leadOrigen
-    }]);
+      origen: leadOrigen,
+    };
+
+    const enrichedLeadRow = {
+      ...baseLeadRow,
+      ...(aiReferrer ? { ai_referrer: aiReferrer } : {}),
+      ...(utmSource ? { utm_source: utmSource } : {}),
+      ...(utmMedium ? { utm_medium: utmMedium } : {}),
+      ...(utmCampaign ? { utm_campaign: utmCampaign } : {}),
+    };
+
+    let { error: dbError } = await supabase.from('leads_admision').insert([enrichedLeadRow]);
+    if (dbError && (aiReferrer || utmSource || utmMedium || utmCampaign)) {
+      // Fallback seguro si un entorno aún no ejecutó la migración de atribución
+      const retry = await supabase.from('leads_admision').insert([baseLeadRow]);
+      dbError = retry.error;
+    }
 
     if (dbError) throw dbError;
 

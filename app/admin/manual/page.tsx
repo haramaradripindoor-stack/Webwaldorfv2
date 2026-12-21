@@ -2,11 +2,11 @@ import Link from 'next/link';
 import { BookOpen, ShieldAlert, CheckCircle2, ArrowRight } from 'lucide-react';
 
 const MODULES = [
-  { href: '/admin/portada', title: 'Core 1 · Portada & CMS', desc: 'Edita secciones visibles del home sin tocar código.' },
-  { href: '/admin/noticias', title: 'Core 2 · Diario / Editorial AEO', desc: 'Publica artículos con fecha real de publicación y revisión (`last_reviewed_at`), alerta >90 días y preview JSON-LD.' },
+  { href: '/admin/cms', title: 'Core 1 · CMS Hub & Portada', desc: 'Edita secciones del home con flujo Borrador → Vista Previa → Publicación ISR (<1s) y rollback en 1 clic.' },
+  { href: '/admin/noticias', title: 'Core 2 · Diario / Editorial AEO', desc: 'Publica artículos con `published_at` vs `last_reviewed_at`, alerta >90 días, madurez AEO L1–L5 y preview JSON-LD.' },
   { href: '/admin/media', title: 'Core 3 · Biblioteca Multimedia', desc: 'Audita imágenes `webp`/`avif` vs `jpg`/`png`, revisa pesos, copia URL y texto `alt` sugerido.' },
-  { href: '/admin/admisiones', title: 'Core 4 · Admisiones CRM', desc: 'Embudo de apoderados, tablero Kanban, exportación Excel y seguimiento.' },
-  { href: '/admin/analitica', title: 'Core 5 + Mkt 3 · Analítica & UTMs', desc: 'Semáforo Zero-Leak, desglose `ai_referrer`, constructor de URLs UTM y estado Paid Media Fase 2.' },
+  { href: '/admin/admisiones', title: 'Core 4 · Admisiones CRM', desc: 'Embudo de apoderados con atribución `ai_referrer` y `utm_*`, tablero Kanban, Matriz Excel y exportación `.xlsx`.' },
+  { href: '/admin/analitica', title: 'Core 5 + Mkt 3 · Analítica, Bots & UX', desc: 'Semáforo Zero-Leak, LLM Bot Insights, UX sin session replay (Scroll/Viewport/CTAs), `ai_referrer` y constructor UTM.' },
   { href: '/admin/campanas', title: 'Mkt 1 · Email & Campañas', desc: 'Diseña boletines con Unlayer y gestiona segmentos de apoderados.' },
   { href: '/admin/whatsapp', title: 'Mkt 2 · Motor WhatsApp', desc: 'Plantillas de respuesta rápida y trazabilidad de conversación.' },
 ];
