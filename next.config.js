@@ -1,6 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-
+  experimental: {
+    outputFileTracingExcludes: {
+      '/api/admin/media': ['./public/**'],
+    },
+  },
   images: {
     loader: 'custom',
     loaderFile: './supabase-image-loader.js',
