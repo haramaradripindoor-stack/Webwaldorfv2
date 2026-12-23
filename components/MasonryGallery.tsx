@@ -4,6 +4,8 @@ import { useRef, useState, useEffect } from 'react'
 import Image from 'next/image'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { EditableText } from '@/components/cms/EditableContent'
+import { useVisualEdit } from '@/components/cms/VisualEditProvider'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -18,6 +20,7 @@ const fallbackImages = [
 ]
 
 export default function MasonryGallery({ data }: { data?: any }) {
+  const { isAdmin, isEditMode, getValue, openEditor } = useVisualEdit()
   const [lightbox, setLightbox] = useState<number | null>(null)
   const images = data || fallbackImages;
 
@@ -122,33 +125,56 @@ export default function MasonryGallery({ data }: { data?: any }) {
       <div className="mb-24 flex flex-col md:flex-row md:items-end justify-between gap-12 relative z-10">
         <div className="max-w-2xl text-center md:text-left">
           <span ref={subtitleRef} className="text-[var(--color-waldorf-terracotta)] text-sm font-bold tracking-widest uppercase block mb-6">
-            Nuestro Mundo
+            <EditableText contentKey="home.gallery.kicker" defaultValue="Nuestro Mundo" label="Subtítulo Galería" pagePath="/" />
           </span>
           <h2 ref={titleRef} className="text-5xl md:text-7xl font-bold font-serif text-[var(--color-waldorf-moss)] leading-[1.1] tracking-tighter">
-            La Vida en Trekan
+            <EditableText contentKey="home.gallery.title" defaultValue="La Vida en Trekan" label="Título Galería" kind="heading" pagePath="/" />
           </h2>
         </div>
         
         {/* Testimonio - Neuronas Espejo */}
         <div className="max-w-sm text-center md:text-left md:border-l-2 border-[var(--color-waldorf-sage)]/20 md:pl-8 mx-auto md:mx-0">
-          <p className="text-[var(--color-waldorf-text-light)] italic text-lg leading-relaxed font-serif">
-            &quot;Trekan le devolvió la tranquilidad a mi hijo. Volver a verlo ir feliz al colegio ha sido el mayor regalo para nuestra familia.&quot;
-          </p>
-          <p className="text-[var(--color-waldorf-moss)] font-bold text-sm mt-4 uppercase tracking-widest">— Mamá de 4to Básico</p>
+          <EditableText
+            as="p"
+            contentKey="home.gallery.quote"
+            defaultValue='"Trekan le devolvió la tranquilidad a mi hijo. Volver a verlo ir feliz al colegio ha sido el mayor regalo para nuestra familia."'
+            label="Testimonio Galería"
+            kind="textarea"
+            pagePath="/"
+            className="text-[var(--color-waldorf-text-light)] italic text-lg leading-relaxed font-serif"
+          />
+          <EditableText
+            as="p"
+            contentKey="home.gallery.quoteAuthor"
+            defaultValue="— Mamá de 4to Básico"
+            label="Autor Testimonio Galería"
+            pagePath="/"
+            className="text-[var(--color-waldorf-moss)] font-bold text-sm mt-4 uppercase tracking-widest"
+          />
         </div>
       </div>
 
       {/* Masonry Asimétrico */}
       <div ref={gridRef} className="grid grid-cols-2 md:grid-cols-4 auto-rows-[200px] md:auto-rows-[280px] gap-6 md:gap-8 relative z-0">
-        {images.map((img: any, i: number) => (
+        {images.map((img: any, i: number) => {
+          const resolvedSrc = getValue(`home.masonry.${i}.url`, img.url || img.src);
+          return (
           <div
             key={i}
-            className={`relative overflow-hidden group cursor-pointer ${img.span} rounded-xl will-change-transform`}
-            onClick={() => setLightbox(i)}
+            className={`relative overflow-hidden group cursor-pointer ${img.span} rounded-xl will-change-transform ${isAdmin && isEditMode ? 'outline-2 outline-dashed outline-amber-400/80' : ''}`}
+            onClick={(e) => {
+              if (isAdmin && isEditMode) {
+                e.preventDefault();
+                e.stopPropagation();
+                openEditor({ key: `home.masonry.${i}.url`, label: `Foto Galería #${i + 1}`, kind: 'image', defaultValue: img.url || img.src, pagePath: '/' });
+                return;
+              }
+              setLightbox(i);
+            }}
           >
             <div className="w-full h-full relative overflow-hidden">
                 <Image
-                src={img.url || img.src}
+                src={resolvedSrc}
                 alt={img.alt}
                 fill
                 sizes="(max-width: 768px) 50vw, 25vw"
@@ -159,11 +185,12 @@ export default function MasonryGallery({ data }: { data?: any }) {
             {/* Capa de Hover */}
             <div className="absolute inset-0 bg-black/0 group-hover:bg-[#1a2e25]/50 transition-colors duration-700 flex items-end p-6 md:p-8 pointer-events-none">
               <span className="text-white text-lg font-medium opacity-0 group-hover:opacity-100 translate-y-8 group-hover:translate-y-0 transition-all duration-700 ease-[0.16,1,0.3,1]">
-                {img.alt}
+                {isAdmin && isEditMode ? 'Clic para cambiar esta imagen' : img.alt}
               </span>
             </div>
           </div>
-        ))}
+          );
+        })}
       </div>
 
       {/* Lightbox Minimalista */}

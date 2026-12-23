@@ -37,16 +37,25 @@ const CMS_MODULES = [
 export default function CMSHubPage() {
   return (
     <div className="space-y-6">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-waldorf-sage)]">
-          LIDR Core 1 · Centro de Contenidos
-        </p>
-        <h2 className="font-serif text-3xl font-bold text-[var(--color-waldorf-moss)]">
-          CMS Colegio Waldorf Trekan
-        </h2>
-        <p className="mt-1 text-sm text-[var(--color-waldorf-text-light)]">
-          Acceso centralizado a bloques editables, editorial AEO, recursos y biblioteca visual.
-        </p>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-[var(--color-waldorf-sage)]">
+            LIDR Core 1 · Centro de Contenidos
+          </p>
+          <h2 className="font-serif text-3xl font-bold text-[var(--color-waldorf-moss)]">
+            CMS Colegio Waldorf Trekan
+          </h2>
+          <p className="mt-1 text-sm text-[var(--color-waldorf-text-light)]">
+            Acceso centralizado a bloques editables, editorial AEO, recursos y biblioteca visual.
+          </p>
+        </div>
+        <a
+          href="/?edit=1"
+          target="_blank"
+          className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-waldorf-moss)] px-4 py-2.5 text-xs font-bold text-white shadow-sm hover:opacity-90"
+        >
+          Abrir Edición en Vivo sobre la Web →
+        </a>
       </div>
 
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">

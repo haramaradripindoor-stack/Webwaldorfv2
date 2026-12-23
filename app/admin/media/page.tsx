@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Copy, Check, Image as ImageIcon, Loader2, Search, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { Copy, Check, Image as ImageIcon, Loader2, Search, AlertTriangle, CheckCircle2, Trash2 } from 'lucide-react';
 
 type MediaAsset = {
   url: string;
@@ -33,6 +33,8 @@ export default function AdminMediaPage() {
   const [search, setSearch] = useState('');
   const [formatFilter, setFormatFilter] = useState<'all' | 'modern' | 'legacy' | 'supabase'>('all');
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
+  const [deletingKey, setDeletingKey] = useState<string | null>(null);
+  const [actionMsg, setActionMsg] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -83,6 +85,38 @@ export default function AdminMediaPage() {
       setTimeout(() => setCopiedUrl((prev) => (prev === key ? null : prev)), 1800);
     } catch {
       // Sin acceso a portapapeles
+    }
+  };
+
+  const handleDelete = async (asset: MediaAsset) => {
+    const key = `${asset.source}-${asset.url}`;
+    if (!confirm(`¿Eliminar "${asset.name}" (${asset.source === 'supabase' ? 'Supabase Storage' : 'public/'})? Esta acción no se puede deshacer.`)) {
+      return;
+    }
+    setDeletingKey(key);
+    setActionMsg(null);
+    try {
+      const res = await fetch('/api/admin/media', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ source: asset.source, url: asset.url, name: asset.name }),
+      });
+      const json = await res.json();
+      if (!res.ok) throw new Error(json.error || `Error ${res.status}`);
+      setData((prev) => {
+        if (!prev) return prev;
+        const remaining = prev.assets.filter((a) => `${a.source}-${a.url}` !== key);
+        return {
+          total: remaining.length,
+          modernCount: remaining.filter((a) => a.ext === 'webp' || a.ext === 'avif' || a.ext === 'svg').length,
+          legacyCount: remaining.filter((a) => a.ext === 'jpg' || a.ext === 'jpeg' || a.ext === 'png').length,
+          assets: remaining,
+        };
+      });
+    } catch (err: unknown) {
+      setActionMsg(err instanceof Error ? err.message : 'Error al eliminar archivo');
+    } finally {
+      setDeletingKey(null);
     }
   };
 
@@ -183,6 +217,12 @@ export default function AdminMediaPage() {
         </div>
       </div>
 
+      {actionMsg && (
+        <div className="rounded-xl border border-[#A84126]/30 bg-[#FDFBF7] px-4 py-3 text-sm text-[#A84126]">
+          {actionMsg}
+        </div>
+      )}
+
       <p className="text-xs text-[var(--color-waldorf-text-light)]">
         Mostrando {filtered.length} de {data.total} activos (máximo 60 tarjetas simultáneas por rendimiento).
       </p>
@@ -268,6 +308,19 @@ export default function AdminMediaPage() {
                       <ImageIcon className="h-3.5 w-3.5" />
                     )}
                     Alt
+                  </button>
+                  <button
+                    type="button"
+                    disabled={deletingKey === `${asset.source}-${asset.url}`}
+                    onClick={() => handleDelete(asset)}
+                    title="Eliminar archivo"
+                    className="flex items-center justify-center rounded-xl border border-[#A84126]/30 bg-white px-2.5 py-2 text-xs font-semibold text-[#A84126] hover:bg-[#A84126]/10 disabled:opacity-50"
+                  >
+                    {deletingKey === `${asset.source}-${asset.url}` ? (
+                      <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                    ) : (
+                      <Trash2 className="h-3.5 w-3.5" />
+                    )}
                   </button>
                 </div>
               </div>

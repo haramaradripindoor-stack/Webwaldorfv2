@@ -7,8 +7,10 @@ import dynamic from 'next/dynamic'
 import Image from 'next/image'
 import MagneticButton from './MagneticButton'
 import ADMISION_CONFIG from '@/config/admision'
+import { useVisualEdit } from '@/components/cms/VisualEditProvider'
 
 export default function Hero({ data }: { data?: any }) {
+  const { isAdmin, isEditMode, getValue, openEditor } = useVisualEdit()
   const containerRef = useRef<HTMLElement>(null)
   const videoRef = useRef<HTMLVideoElement>(null)
   const shouldReduceMotion = useReducedMotion()
@@ -18,8 +20,10 @@ export default function Hero({ data }: { data?: any }) {
   const [isVideoPaused, setIsVideoPaused] = useState(false)
 
   // Datos dinámicos con fallback
-  const title = (data?.title && data.title !== 'La Vida en Trekan') ? data.title : "Donde el niño camina con voluntad"
-  const subtitle = (data?.subtitle && data.subtitle !== 'Educación con sentido') ? data.subtitle : "Colegio Waldorf Trekan • Puerto Varas. Un espacio de naturaleza, arte y ciencia donde la infancia camina con reverencia y propósito."
+  const defaultTitle = (data?.title && data.title !== 'La Vida en Trekan') ? data.title : "Donde el niño camina con voluntad"
+  const defaultSubtitle = (data?.subtitle && data.subtitle !== 'Educación con sentido') ? data.subtitle : "Colegio Waldorf Trekan • Puerto Varas. Un espacio de naturaleza, arte y ciencia donde la infancia camina con reverencia y propósito."
+  const title = getValue('home.hero.title', defaultTitle)
+  const subtitle = getValue('home.hero.subtitle', defaultSubtitle)
   const mediaUrl = (data?.media_url && data.media_url !== '/assets/testimonial.mp4' && data.media_url !== '/assets/hero-casona-drone.mp4') ? data.media_url : "/assets/hero_casona_cinematic.mp4"
   const mediaType = data?.media_type || "video"
 
@@ -140,7 +144,14 @@ export default function Hero({ data }: { data?: any }) {
 
           <h1 
             aria-label={title}
-            className="font-bold tracking-tighter mb-4 sm:mb-6 leading-[1.06] font-serif text-white drop-shadow-2xl flex flex-wrap justify-center gap-x-2.5 sm:gap-x-4 md:gap-x-6 max-w-5xl" 
+            onClick={(e) => {
+              if (isAdmin && isEditMode) {
+                e.preventDefault();
+                e.stopPropagation();
+                openEditor({ key: 'home.hero.title', label: 'Título Principal (Hero)', kind: 'heading', defaultValue: defaultTitle, pagePath: '/' });
+              }
+            }}
+            className={`font-bold tracking-tighter mb-4 sm:mb-6 leading-[1.06] font-serif text-white drop-shadow-2xl flex flex-wrap justify-center gap-x-2.5 sm:gap-x-4 md:gap-x-6 max-w-5xl ${isAdmin && isEditMode ? 'cursor-pointer rounded-xl outline-2 outline-dashed outline-amber-400/80 outline-offset-4 hover:bg-amber-400/10' : ''}`}
             style={{ fontSize: 'var(--text-fluid-hero)' }}
           >
             {titleWords.map((word, idx) => (
@@ -168,7 +179,14 @@ export default function Hero({ data }: { data?: any }) {
           </h1>
 
           <motion.p 
-            className="text-base sm:text-lg md:text-xl text-[var(--color-waldorf-cream)]/90 font-medium max-w-2xl mx-auto mb-6 sm:mb-8 font-sans drop-shadow-md px-4 leading-relaxed"
+            onClick={(e) => {
+              if (isAdmin && isEditMode) {
+                e.preventDefault();
+                e.stopPropagation();
+                openEditor({ key: 'home.hero.subtitle', label: 'Subtítulo (Hero)', kind: 'textarea', defaultValue: defaultSubtitle, pagePath: '/' });
+              }
+            }}
+            className={`text-base sm:text-lg md:text-xl text-[var(--color-waldorf-cream)]/90 font-medium max-w-2xl mx-auto mb-6 sm:mb-8 font-sans drop-shadow-md px-4 leading-relaxed ${isAdmin && isEditMode ? 'cursor-pointer rounded-xl outline-2 outline-dashed outline-amber-400/80 outline-offset-4 hover:bg-amber-400/10' : ''}`}
             initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
             transition={{ duration: 1, delay: 0.3 }}

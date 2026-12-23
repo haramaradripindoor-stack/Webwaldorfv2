@@ -3,6 +3,7 @@
 import { useRef, useEffect } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
+import { useVisualEdit } from '@/components/cms/VisualEditProvider'
 
 gsap.registerPlugin(ScrollTrigger)
 
@@ -11,6 +12,8 @@ interface TextRevealProps {
 }
 
 export default function TextReveal({ text }: TextRevealProps) {
+  const { isAdmin, isEditMode, getValue, openEditor } = useVisualEdit()
+  const resolvedText = getValue('home.textReveal', text)
   const containerRef = useRef<HTMLDivElement>(null)
   const textRef = useRef<HTMLParagraphElement>(null)
 
@@ -46,15 +49,22 @@ export default function TextReveal({ text }: TextRevealProps) {
     return () => ctx.revert();
   }, [text])
 
-  const words = text.split(' ')
+  const words = resolvedText.split(' ')
 
   return (
     <section
       ref={containerRef}
-      className="py-32 px-6 md:px-16 max-w-6xl mx-auto flex items-center justify-center min-h-[60vh] relative z-10"
+      onClick={(e) => {
+        if (isAdmin && isEditMode) {
+          e.preventDefault();
+          e.stopPropagation();
+          openEditor({ key: 'home.textReveal', label: 'Manifiesto / Text Reveal', kind: 'textarea', defaultValue: text, pagePath: '/' });
+        }
+      }}
+      className={`py-32 px-6 md:px-16 max-w-6xl mx-auto flex items-center justify-center min-h-[60vh] relative z-10 ${isAdmin && isEditMode ? 'cursor-pointer rounded-2xl outline-2 outline-dashed outline-amber-400/80 hover:bg-amber-400/5' : ''}`}
       style={{ perspective: "1000px" }}
     >
-      <h2 className="sr-only">{text}</h2>
+      <h2 className="sr-only">{resolvedText}</h2>
       <p 
         ref={textRef}
         aria-hidden="true"

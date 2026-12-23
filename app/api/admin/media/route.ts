@@ -128,3 +128,123 @@ export async function GET() {
     assets,
   });
 }
+
+const ALLOWED_PUBLIC_PREFIXES = [
+  '/assets/bento/',
+  '/assets/marca-oficial/',
+  '/assets/pedagogia/',
+  '/assets/pilares/',
+  '/assets/noticias/',
+  '/assets/galeria/',
+  '/assets/email/',
+  '/brand/',
+  '/imagenes-web/',
+  '/images/',
+];
+
+export async function DELETE(req: Request) {
+  const auth = await requireAdmin();
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  let body: { source?: 'public' | 'supabase'; url?: string; name?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'JSON inválido' }, { status: 400 });
+  }
+
+  const { source, url, name } = body;
+  if (!source || !url) {
+    return NextResponse.json({ error: 'Faltan parámetros source y url' }, { status: 400 });
+  }
+
+  if (source === 'supabase') {
+    const marker = '/trekan_media/';
+    const idx = url.indexOf(marker);
+    const objectPath = idx >= 0 ? decodeURIComponent(url.slice(idx + marker.length)) : name;
+    if (!objectPath || objectPath.includes('..')) {
+      return NextResponse.json({ error: 'Ruta de Storage inválida' }, { status: 400 });
+    }
+    const { error } = await supabaseAdmin.storage.from('trekan_media').remove([objectPath]);
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+    return NextResponse.json({ ok: true, deleted: objectPath, source: 'supabase' });
+  }
+
+  if (source === 'public') {
+    if (!ALLOWED_PUBLIC_PREFIXES.some((p) => url.startsWith(p))) {
+      return NextResponse.json({ error: 'Carpeta pública no permitida' }, { status: 403 });
+    }
+    const publicRoot = path.resolve(process.cwd(), 'public');
+    const targetPath = path.resolve(publicRoot, url.replace(/^\/+/, ''));
+    if (!targetPath.startsWith(publicRoot + path.sep)) {
+      return NextResponse.json({ error: 'Ruta inválida' }, { status: 400 });
+    }
+    try {
+      if (!fs.existsSync(targetPath)) {
+        return NextResponse.json({ error: 'El archivo ya no existe' }, { status: 404 });
+      }
+      fs.unlinkSync(targetPath);
+      return NextResponse.json({ ok: true, deleted: url, source: 'public' });
+    } catch (err: unknown) {
+      const code = (err as { code?: string })?.code;
+      if (code === 'EROFS' || code === 'EACCES') {
+        return NextResponse.json(
+          {
+            error:
+              'En producción (Vercel) los archivos locales de public/ son de solo lectura; elimínalos desde Git o usa Supabase Storage.',
+          },
+          { status: 400 }
+        );
+      }
+      return NextResponse.json({ error: 'No se pudo eliminar el archivo local' }, { status: 500 });
+    }
+  }
+
+  return NextResponse.json({ error: 'Origen no soportado' }, { status: 400 });
+}
+
+export async function POST(req: Request) {
+  const auth = await requireAdmin();
+  if (!auth.authorized) {
+    return NextResponse.json({ error: auth.error }, { status: auth.status });
+  }
+
+  try {
+    const formData = await req.formData();
+    const file = formData.get('file');
+    if (!(file instanceof File)) {
+      return NextResponse.json({ error: 'Archivo requerido' }, { status: 400 });
+    }
+    const ext = path.extname(file.name).toLowerCase() || '.webp';
+    const safeName = file.name
+      .replace(/\.[^.]+$/, '')
+      .toLowerCase()
+      .replace(/[^a-z0-9_-]+/g, '-')
+      .slice(0, 48);
+    const objectName = `cms-${safeName || 'imagen'}-${Date.now()}${ext}`;
+    const arrayBuffer = await file.arrayBuffer();
+
+    const { error } = await supabaseAdmin.storage
+      .from('trekan_media')
+      .upload(objectName, Buffer.from(arrayBuffer), {
+        contentType: file.type || 'image/webp',
+        upsert: false,
+      });
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    const { data: pub } = supabaseAdmin.storage.from('trekan_media').getPublicUrl(objectName);
+    return NextResponse.json({ ok: true, url: pub.publicUrl, name: objectName });
+  } catch (err: unknown) {
+    return NextResponse.json(
+      { error: err instanceof Error ? err.message : 'Error subiendo archivo' },
+      { status: 500 }
+    );
+  }
+}

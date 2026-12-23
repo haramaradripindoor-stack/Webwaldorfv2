@@ -4,6 +4,7 @@ import Script from 'next/script'
 import AIChatWidget from '@/components/AIChatWidget'
 import AwwwardsEffects from '@/components/AwwwardsEffects'
 import TrackingListener from '@/components/TrackingListener'
+import { VisualEditProvider } from '@/components/cms/VisualEditProvider'
 import dynamic from 'next/dynamic'
 import { Nunito_Sans, Merriweather } from 'next/font/google'
 
@@ -319,9 +320,11 @@ export default function RootLayout({
         </Script>
 
         <AwwwardsEffects>
-          <div id="main-content">
-            {children}
-          </div>
+          <VisualEditProvider>
+            <div id="main-content">
+              {children}
+            </div>
+          </VisualEditProvider>
         </AwwwardsEffects>
         
 

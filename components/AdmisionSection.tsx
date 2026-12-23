@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { ArrowRight, CalendarCheck, Users, Sparkles } from 'lucide-react'
 import Link from 'next/link'
 import ADMISION_CONFIG from '@/config/admision'
+import { EditableText } from '@/components/cms/EditableContent'
 
 const steps = [
   {
@@ -34,12 +35,24 @@ export default function AdmisionSection() {
           <span className="text-[var(--color-waldorf-sage)] text-xs font-bold tracking-widest uppercase block mb-4">
             {ADMISION_CONFIG.title}
           </span>
-          <h2 className="text-3xl md:text-5xl font-bold font-serif mb-4 text-[var(--color-waldorf-moss)]">
-            Comienza el Camino
-          </h2>
-          <p className="text-[var(--color-waldorf-text-light)] text-lg max-w-xl mx-auto font-medium">
-            El proceso de admisión está abierto todo el año. Estos son los pasos para ser parte de nuestra comunidad.
-          </p>
+          <EditableText
+            as="h2"
+            contentKey="home.admision.title"
+            defaultValue="Comienza el Camino"
+            label="Título Sección Admisión"
+            kind="heading"
+            pagePath="/"
+            className="text-3xl md:text-5xl font-bold font-serif mb-4 text-[var(--color-waldorf-moss)]"
+          />
+          <EditableText
+            as="p"
+            contentKey="home.admision.subtitle"
+            defaultValue="El proceso de admisión está abierto todo el año. Estos son los pasos para ser parte de nuestra comunidad."
+            label="Subtítulo Sección Admisión"
+            kind="textarea"
+            pagePath="/"
+            className="text-[var(--color-waldorf-text-light)] text-lg max-w-xl mx-auto font-medium"
+          />
         </div>
 
         {/* Steps */}
@@ -63,9 +76,22 @@ export default function AdmisionSection() {
                 {step.icon}
               </div>
               <h3 className="font-bold text-[var(--color-waldorf-moss)] text-lg mb-3 font-serif">
-                {step.title}
+                <EditableText
+                  contentKey={`home.admision.step.${i}.title`}
+                  defaultValue={step.title}
+                  label={`Paso ${i + 1} Título`}
+                  pagePath="/"
+                />
               </h3>
-              <p className="text-[var(--color-waldorf-text-light)] text-sm leading-relaxed max-w-xs mx-auto font-medium">{step.desc}</p>
+              <EditableText
+                as="p"
+                contentKey={`home.admision.step.${i}.desc`}
+                defaultValue={step.desc}
+                label={`Paso ${i + 1} Descripción`}
+                kind="textarea"
+                pagePath="/"
+                className="text-[var(--color-waldorf-text-light)] text-sm leading-relaxed max-w-xs mx-auto font-medium"
+              />
             </motion.div>
           ))}
         </div>

@@ -79,13 +79,22 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           <h1 className="text-2xl font-bold text-gray-800">
             {navItems.find(i => i.href === pathname)?.name || 'Administración'}
           </h1>
-          <a 
-            href="/" 
-            target="_blank" 
-            className="text-sm font-medium text-[var(--color-waldorf-terracotta)] hover:underline"
-          >
-            Ver sitio web público →
-          </a>
+          <div className="flex items-center gap-4">
+            <a
+              href="/?edit=1"
+              target="_blank"
+              className="rounded-lg bg-[var(--color-waldorf-moss)] px-3.5 py-2 text-xs font-bold text-white shadow-sm hover:opacity-90 transition"
+            >
+              Editar web en vivo →
+            </a>
+            <a
+              href="/"
+              target="_blank"
+              className="text-sm font-medium text-[var(--color-waldorf-terracotta)] hover:underline"
+            >
+              Ver sitio web público →
+            </a>
+          </div>
         </header>
         
         <main className="flex-1 overflow-auto p-8 bg-gray-50">

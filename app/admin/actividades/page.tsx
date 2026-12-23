@@ -1,15 +1,19 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import { createClient } from '@/utils/supabase/client';
-import { Plus, Trash2, Edit, Image as ImageIcon, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Edit, Image as ImageIcon, Loader2, Upload, Download } from 'lucide-react';
 import { v4 as uuidv4 } from 'uuid';
+import * as XLSX from 'xlsx';
 
 export default function ActividadesAdmin() {
   const [actividades, setActividades] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [importing, setImporting] = useState(false);
+  const [yearFilter, setYearFilter] = useState<string>('ALL');
+  const [editingId, setEditingId] = useState<string | null>(null);
   
   // Form State
   const [title, setTitle] = useState('');
@@ -66,41 +70,153 @@ export default function ActividadesAdmin() {
     setUploading(false);
   };
 
+  const resetForm = () => {
+    setEditingId(null);
+    setTitle('');
+    setExcerpt('');
+    setContent('');
+    setImageUrl('');
+    setAnio(yearFilter !== 'ALL' ? yearFilter : '2027');
+    setMes('');
+    setDia('');
+    setTipo('');
+    setLugar('');
+    setHora('');
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setLoading(true);
-    
-    const slug = title.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '') + '-' + Date.now();
 
-    const { error } = await supabase.from('actividades').insert([
-      {
-        slug,
-        title,
-        excerpt,
-        content,
-        image_url: imageUrl || '/imagenes-web/galeria3.webp',
-        anio: anio || '2026',
-        mes,
-        dia,
-        tipo,
-        lugar,
-        hora,
-        published_at: new Date().toISOString()
-      }
-    ]);
+    const payload = {
+      title,
+      excerpt,
+      content,
+      image_url: imageUrl || '/imagenes-web/galeria3.webp',
+      anio: anio.trim() || '2026',
+      mes: mes.trim().toUpperCase(),
+      dia: dia.trim(),
+      tipo: tipo.trim().toUpperCase(),
+      lugar: lugar.trim(),
+      hora: hora.trim(),
+    };
+
+    let error;
+    if (editingId) {
+      ({ error } = await supabase.from('actividades').update(payload).eq('id', editingId));
+    } else {
+      const slug = title.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '') + '-' + Date.now();
+      ({ error } = await supabase.from('actividades').insert([
+        {
+          ...payload,
+          slug,
+          published_at: new Date().toISOString(),
+        },
+      ]));
+    }
 
     if (error) {
       alert('Error al guardar: ' + error.message);
     } else {
       setShowForm(false);
-      setTitle('');
-      setExcerpt('');
-      setContent('');
-      setImageUrl('');
-      setAnio(''); setMes(''); setDia(''); setTipo(''); setLugar(''); setHora('');
+      resetForm();
       fetchActividades();
     }
     setLoading(false);
+  };
+
+  const availableYears = useMemo(() => {
+    const years = new Set<string>(['2026', '2027']);
+    for (const a of actividades) {
+      if (a.anio) years.add(String(a.anio).trim());
+    }
+    return Array.from(years).sort();
+  }, [actividades]);
+
+  const filteredActividades = useMemo(() => {
+    if (yearFilter === 'ALL') return actividades;
+    return actividades.filter((a) => String(a.anio || '2026').trim() === yearFilter);
+  }, [actividades, yearFilter]);
+
+  const handleDownloadTemplateXlsx = () => {
+    const rows = [
+      {
+        Año: '2027',
+        Mes: 'MARZO',
+        Día: '5',
+        Título: 'Inicio Año Escolar 2027',
+        Tipo: 'CELEBRACIÓN',
+        Lugar: 'Parque Ivian, Puerto Varas',
+        Hora: '08:30 hrs',
+        Resumen: 'Bienvenida a las familias y estudiantes al nuevo ciclo escolar.',
+        Contenido: 'Celebración de apertura del año escolar 2027 en la Casona de Parque Ivian.',
+        ImagenURL: '/imagenes-web/galeria3.webp',
+      },
+    ];
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Actividades');
+    XLSX.writeFile(wb, 'plantilla_actividades_trekan.xlsx');
+  };
+
+  const handleImportXlsx = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setImporting(true);
+    try {
+      const buffer = await file.arrayBuffer();
+      const wb = XLSX.read(buffer, { type: 'array' });
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const rawRows = XLSX.utils.sheet_to_json<Record<string, unknown>>(ws);
+      const records = rawRows
+        .map((r, idx) => {
+          const rowTitle = String(r['Título'] ?? r['Titulo'] ?? r['title'] ?? '').trim();
+          if (!rowTitle) return null;
+          const rowAnio = String(r['Año'] ?? r['Anio'] ?? r['anio'] ?? (yearFilter !== 'ALL' ? yearFilter : '2027')).trim();
+          const rowMes = String(r['Mes'] ?? r['mes'] ?? '').trim().toUpperCase();
+          const rowDia = String(r['Día'] ?? r['Dia'] ?? r['dia'] ?? '').trim();
+          const rowTipo = String(r['Tipo'] ?? r['tipo'] ?? 'ACTIVIDAD').trim().toUpperCase();
+          const rowLugar = String(r['Lugar'] ?? r['lugar'] ?? 'Parque Ivian, Puerto Varas').trim();
+          const rowHora = String(r['Hora'] ?? r['hora'] ?? '').trim();
+          const rowExcerpt = String(r['Resumen'] ?? r['excerpt'] ?? rowTitle).trim();
+          const rowContent = String(r['Contenido'] ?? r['content'] ?? rowExcerpt).trim();
+          const rowImage = String(r['ImagenURL'] ?? r['image_url'] ?? '/imagenes-web/galeria3.webp').trim();
+          const slugBase = rowTitle.toLowerCase().replace(/ /g, '-').replace(/[^\w-]+/g, '');
+          return {
+            slug: `${slugBase}-${Date.now()}-${idx}`,
+            title: rowTitle,
+            excerpt: rowExcerpt,
+            content: rowContent,
+            image_url: rowImage || '/imagenes-web/galeria3.webp',
+            anio: rowAnio,
+            mes: rowMes,
+            dia: rowDia,
+            tipo: rowTipo,
+            lugar: rowLugar,
+            hora: rowHora,
+            published_at: new Date().toISOString(),
+          };
+        })
+        .filter((item): item is NonNullable<typeof item> => item !== null);
+
+      if (records.length === 0) {
+        alert('No se encontraron filas válidas con columna "Título" en el archivo .xlsx.');
+        return;
+      }
+
+      const { error } = await supabase.from('actividades').insert(records);
+      if (error) {
+        alert('Error al importar actividades: ' + error.message);
+      } else {
+        alert(`Se importaron ${records.length} actividades correctamente.`);
+        fetchActividades();
+      }
+    } catch (err: unknown) {
+      alert('Error leyendo .xlsx: ' + (err instanceof Error ? err.message : 'Archivo inválido'));
+    } finally {
+      setImporting(false);
+      e.target.value = '';
+    }
   };
 
   const handleDelete = async (id: string) => {
@@ -118,19 +234,75 @@ export default function ActividadesAdmin() {
 
   return (
     <div>
-      <div className="flex justify-between items-center mb-6">
-        <h2 className="text-2xl font-bold font-serif text-gray-800">Gestión de Actividades</h2>
-        <button 
-          onClick={() => setShowForm(!showForm)}
-          className="bg-[var(--color-waldorf-terracotta)] text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-orange-700 transition"
-        >
-          {showForm ? 'Cancelar' : <><Plus className="w-4 h-4" /> Nueva Actividad</>}
-        </button>
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+        <div>
+          <h2 className="text-2xl font-bold font-serif text-gray-800">Gestión de Actividades</h2>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setYearFilter('ALL')}
+              className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                yearFilter === 'ALL'
+                  ? 'bg-[var(--color-waldorf-moss)] text-white'
+                  : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+              }`}
+            >
+              Todos ({actividades.length})
+            </button>
+            {availableYears.map((y) => {
+              const count = actividades.filter((a) => String(a.anio || '2026').trim() === y).length;
+              return (
+                <button
+                  key={y}
+                  type="button"
+                  onClick={() => setYearFilter(y)}
+                  className={`rounded-full px-3 py-1 text-xs font-semibold transition ${
+                    yearFilter === y
+                      ? 'bg-[var(--color-waldorf-moss)] text-white'
+                      : 'bg-white border border-gray-200 text-gray-700 hover:bg-gray-50'
+                  }`}
+                >
+                  {y} ({count})
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={handleDownloadTemplateXlsx}
+            className="bg-white border border-gray-200 text-gray-700 px-3 py-2 rounded-lg flex items-center gap-1.5 text-sm hover:bg-gray-50 transition"
+          >
+            <Download className="w-4 h-4" /> Plantilla .xlsx
+          </button>
+          <label className="cursor-pointer bg-white border border-gray-200 text-gray-700 px-3 py-2 rounded-lg flex items-center gap-1.5 text-sm hover:bg-gray-50 transition">
+            {importing ? <Loader2 className="w-4 h-4 animate-spin" /> : <Upload className="w-4 h-4" />}
+            Importar .xlsx
+            <input type="file" className="hidden" accept=".xlsx,.xls" onChange={handleImportXlsx} disabled={importing} />
+          </label>
+          <button
+            onClick={() => {
+              if (showForm) {
+                setShowForm(false);
+                resetForm();
+              } else {
+                resetForm();
+                setShowForm(true);
+              }
+            }}
+            className="bg-[var(--color-waldorf-terracotta)] text-white px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-orange-700 transition"
+          >
+            {showForm ? 'Cancelar' : <><Plus className="w-4 h-4" /> Nueva Actividad</>}
+          </button>
+        </div>
       </div>
 
       {showForm && (
         <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100 mb-8">
-          <h3 className="text-lg font-bold mb-4">Crear Nueva Actividad</h3>
+          <h3 className="text-lg font-bold mb-4">
+            {editingId ? 'Editar Actividad' : 'Crear Nueva Actividad'}
+          </h3>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div>
@@ -223,20 +395,24 @@ export default function ActividadesAdmin() {
             </tr>
           </thead>
           <tbody>
-            {actividades.map((a) => (
+            {filteredActividades.map((a) => (
               <tr key={a.id} className="border-b last:border-0 hover:bg-gray-50">
                 <td className="p-4 text-sm text-gray-500">
-                  {a.dia} {a.mes} {a.anio}
+                  {a.dia} {a.mes}{' '}
+                  <span className="ml-1 inline-block rounded bg-[var(--color-waldorf-cream)] px-1.5 py-0.5 text-xs font-semibold text-[var(--color-waldorf-moss)]">
+                    {a.anio || '2026'}
+                  </span>
                 </td>
                 <td className="p-4 font-medium text-gray-800">{a.title}</td>
                 <td className="p-4 flex gap-2">
-                  <button 
+                  <button
                     onClick={() => {
+                      setEditingId(a.id);
                       setTitle(a.title);
                       setExcerpt(a.excerpt || '');
                       setContent(a.content || '');
                       setImageUrl(a.image_url || '');
-                      setAnio(a.anio || '');
+                      setAnio(a.anio || '2026');
                       setMes(a.mes || '');
                       setDia(a.dia || '');
                       setTipo(a.tipo || '');
@@ -244,7 +420,7 @@ export default function ActividadesAdmin() {
                       setHora(a.hora || '');
                       setShowForm(true);
                       window.scrollTo({ top: 0, behavior: 'smooth' });
-                    }} 
+                    }}
                     className="text-blue-500 hover:bg-blue-50 p-2 rounded-lg"
                     title="Editar (Se abrirá en el formulario arriba)"
                   >
@@ -256,10 +432,10 @@ export default function ActividadesAdmin() {
                 </td>
               </tr>
             ))}
-            {actividades.length === 0 && !loading && (
+            {filteredActividades.length === 0 && !loading && (
               <tr>
                 <td colSpan={3} className="p-8 text-center text-gray-500">
-                  No hay actividades todavía.
+                  No hay actividades para este filtro.
                 </td>
               </tr>
             )}
