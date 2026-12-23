@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Eye, Image as ImageIcon, Loader2, Pencil, RotateCcw, Save, Search, Upload, X } from 'lucide-react';
@@ -11,6 +11,7 @@ export interface VisualEditTarget {
   kind: 'text' | 'textarea' | 'heading' | 'image';
   defaultValue: string;
   pagePath?: string;
+  domElement?: HTMLElement | null;
 }
 
 interface MediaAsset {
@@ -36,13 +37,66 @@ const VisualEditContext = createContext<VisualEditContextValue>({
 });
 
 const VISUAL_EDIT_KEY = 'trekan_visual_edit_mode';
+const EDITABLE_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, blockquote, figcaption, li, a, button, span, label, img';
+const SKIP_TAGS = new Set(['SCRIPT', 'STYLE', 'SVG', 'PATH', 'NOSCRIPT', 'INPUT', 'TEXTAREA', 'SELECT', 'OPTION']);
+
+function getDomSelector(el: HTMLElement): string {
+  const parts: string[] = [];
+  let current: HTMLElement | null = el;
+  while (current && current.id !== 'main-content' && current !== document.body && parts.length < 10) {
+    const tag = current.tagName.toLowerCase();
+    const parent: HTMLElement | null = current.parentElement;
+    if (!parent) break;
+    const tagName = current.tagName;
+    const siblings = Array.from(parent.children).filter((c) => c.tagName === tagName);
+    const idx = siblings.indexOf(current);
+    parts.unshift(siblings.length > 1 ? `${tag}:nth-of-type(${idx + 1})` : tag);
+    current = parent;
+  }
+  return parts.join('>');
+}
+
+function getDomKey(el: HTMLElement, pathname: string): string {
+  return `dom:${pathname}:${getDomSelector(el)}`;
+}
+
+function isEditableDomElement(el: HTMLElement): boolean {
+  if (SKIP_TAGS.has(el.tagName)) return false;
+  if (el.closest('[data-live-ui="1"]') || el.closest('[data-live-editable="1"]')) return false;
+  if (el.classList.contains('sr-only')) return false;
+  if (el.tagName === 'IMG') {
+    const rect = el.getBoundingClientRect();
+    return rect.width >= 24 && rect.height >= 24;
+  }
+  const text = (el.innerText || '').trim();
+  if (!text || text.length > 1800) return false;
+  // Prefer leaf/text-bearing nodes over huge container wrappers
+  const hasBlockChildren = Array.from(el.children).some((c) =>
+    ['DIV', 'SECTION', 'ARTICLE', 'HEADER', 'FOOTER', 'NAV', 'MAIN', 'UL', 'OL', 'P', 'H1', 'H2', 'H3', 'H4', 'H5', 'H6'].includes(c.tagName)
+  );
+  if (hasBlockChildren && !['H1', 'H2', 'H3', 'H4', 'H5', 'H6', 'P', 'A', 'BUTTON', 'LI', 'BLOCKQUOTE', 'FIGCAPTION'].includes(el.tagName)) {
+    return false;
+  }
+  return true;
+}
+
+function findEditableTarget(start: HTMLElement | null): HTMLElement | null {
+  let cur: HTMLElement | null = start;
+  while (cur && cur.id !== 'main-content' && cur !== document.body) {
+    if (cur.matches(EDITABLE_SELECTOR) && isEditableDomElement(cur)) {
+      return cur;
+    }
+    cur = cur.parentElement;
+  }
+  return null;
+}
 
 export function useVisualEdit() {
   return useContext(VisualEditContext);
 }
 
 export function VisualEditProvider({ children }: { children: React.ReactNode }) {
-  const pathname = usePathname();
+  const pathname = usePathname() || '/';
   const [items, setItems] = useState<Record<string, string>>({});
   const [isAdmin, setIsAdmin] = useState(false);
   const [isEditMode, setIsEditMode] = useState(false);
@@ -57,6 +111,9 @@ export function VisualEditProvider({ children }: { children: React.ReactNode }) 
   const [mediaAssets, setMediaAssets] = useState<MediaAsset[]>([]);
   const [mediaSearch, setMediaSearch] = useState('');
   const [loadingMedia, setLoadingMedia] = useState(false);
+
+  const [hoverRect, setHoverRect] = useState<{ top: number; left: number; width: number; height: number; tag: string } | null>(null);
+  const originalsRef = useRef<Map<string, string>>(new Map());
 
   useEffect(() => {
     let active = true;
@@ -81,12 +138,128 @@ export function VisualEditProvider({ children }: { children: React.ReactNode }) 
         }
       })
       .catch(() => {
-        // silent fallback to built-in defaults
+        // silent fallback
       });
     return () => {
       active = false;
     };
   }, []);
+
+  // Apply saved dom:<pathname>:* overrides to the live DOM on route / items updates
+  useEffect(() => {
+    const root = document.getElementById('main-content');
+    if (!root) return;
+    const prefix = `dom:${pathname}:`;
+    const entries = Object.entries(items).filter(([k]) => k.startsWith(prefix));
+    if (entries.length === 0) return;
+
+    const applyOverrides = () => {
+      for (const [key, val] of entries) {
+        const selector = key.slice(prefix.length);
+        try {
+          const el = root.querySelector(selector) as HTMLElement | null;
+          if (!el) continue;
+          if (el.tagName === 'IMG') {
+            const img = el as HTMLImageElement;
+            if (!originalsRef.current.has(key)) {
+              originalsRef.current.set(key, img.getAttribute('src') || img.src);
+            }
+            img.removeAttribute('srcset');
+            img.src = val;
+          } else {
+            if (!originalsRef.current.has(key)) {
+              originalsRef.current.set(key, el.innerText);
+            }
+            if (el.innerText !== val) {
+              el.innerText = val;
+            }
+          }
+        } catch {
+          // invalid selector or element not mounted yet
+        }
+      }
+    };
+
+    applyOverrides();
+    const t = setTimeout(applyOverrides, 400);
+    return () => clearTimeout(t);
+  }, [items, pathname]);
+
+  // Universal Live DOM Inspector when isAdmin && isEditMode
+  useEffect(() => {
+    if (!isAdmin || !isEditMode) {
+      setHoverRect(null);
+      return;
+    }
+
+    const handleMouseMove = (e: MouseEvent) => {
+      const target = findEditableTarget(e.target as HTMLElement | null);
+      if (!target) {
+        setHoverRect(null);
+        return;
+      }
+      const rect = target.getBoundingClientRect();
+      setHoverRect({
+        top: rect.top,
+        left: rect.left,
+        width: rect.width,
+        height: rect.height,
+        tag: target.tagName.toLowerCase(),
+      });
+    };
+
+    const handleClickCapture = (e: MouseEvent) => {
+      if (e.altKey) return; // Alt+Click follows links normally
+      const raw = e.target as HTMLElement | null;
+      if (!raw || raw.closest('[data-live-ui="1"]') || raw.closest('[data-live-editable="1"]')) return;
+      const root = document.getElementById('main-content');
+      if (!root || !root.contains(raw)) return;
+
+      const target = findEditableTarget(raw);
+      if (!target) return;
+
+      e.preventDefault();
+      e.stopPropagation();
+
+      const key = getDomKey(target, pathname);
+      const isImg = target.tagName === 'IMG';
+      const currentVal = isImg
+        ? (target as HTMLImageElement).getAttribute('src') || (target as HTMLImageElement).src
+        : (target.innerText || '').trim();
+
+      if (!originalsRef.current.has(key)) {
+        originalsRef.current.set(key, currentVal);
+      }
+
+      const isHeading = /^H[1-6]$/.test(target.tagName);
+      const kind: VisualEditTarget['kind'] = isImg
+        ? 'image'
+        : isHeading
+          ? 'heading'
+          : currentVal.length > 80
+            ? 'textarea'
+            : 'text';
+
+      setActiveTarget({
+        key,
+        label: `${target.tagName} (${pathname})`,
+        kind,
+        defaultValue: originalsRef.current.get(key) || currentVal,
+        pagePath: pathname,
+        domElement: target,
+      });
+      setDraftValue(items[key] || currentVal);
+      setFeedback(null);
+      setShowMediaPicker(false);
+    };
+
+    document.addEventListener('mousemove', handleMouseMove, true);
+    document.addEventListener('click', handleClickCapture, true);
+    return () => {
+      document.removeEventListener('mousemove', handleMouseMove, true);
+      document.removeEventListener('click', handleClickCapture, true);
+    };
+  }, [isAdmin, isEditMode, pathname, items]);
 
   const toggleEditMode = useCallback(() => {
     setIsEditMode((prev) => {
@@ -172,6 +345,17 @@ export function VisualEditProvider({ children }: { children: React.ReactNode }) 
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'No se pudo guardar');
+
+      if (activeTarget.domElement) {
+        if (activeTarget.domElement.tagName === 'IMG') {
+          const img = activeTarget.domElement as HTMLImageElement;
+          img.removeAttribute('srcset');
+          img.src = draftValue;
+        } else {
+          activeTarget.domElement.innerText = draftValue;
+        }
+      }
+
       setItems((prev) => ({ ...prev, [activeTarget.key]: draftValue }));
       setActiveTarget(null);
     } catch (err: unknown) {
@@ -196,6 +380,16 @@ export function VisualEditProvider({ children }: { children: React.ReactNode }) 
       });
       const json = await res.json();
       if (!res.ok) throw new Error(json.error || 'No se pudo restaurar');
+
+      if (activeTarget.domElement) {
+        const orig = originalsRef.current.get(activeTarget.key) || activeTarget.defaultValue;
+        if (activeTarget.domElement.tagName === 'IMG') {
+          (activeTarget.domElement as HTMLImageElement).src = orig;
+        } else {
+          activeTarget.domElement.innerText = orig;
+        }
+      }
+
       setItems((prev) => {
         const next = { ...prev };
         delete next[activeTarget.key];
@@ -209,7 +403,7 @@ export function VisualEditProvider({ children }: { children: React.ReactNode }) 
     }
   };
 
-  const hideToolbar = pathname?.startsWith('/admin') || pathname?.startsWith('/login');
+  const hideToolbar = pathname.startsWith('/admin') || pathname.startsWith('/login');
 
   const filteredMedia = mediaAssets
     .filter((m) => {
@@ -223,8 +417,28 @@ export function VisualEditProvider({ children }: { children: React.ReactNode }) 
     <VisualEditContext.Provider value={{ isAdmin, isEditMode, toggleEditMode, getValue, openEditor }}>
       {children}
 
+      {isAdmin && isEditMode && hoverRect && !hideToolbar && (
+        <div
+          data-live-ui="1"
+          className="pointer-events-none fixed z-[65] rounded border-2 border-dashed border-amber-400 bg-amber-400/10 transition-all duration-75"
+          style={{
+            top: hoverRect.top - 2,
+            left: hoverRect.left - 2,
+            width: hoverRect.width + 4,
+            height: hoverRect.height + 4,
+          }}
+        >
+          <span className="absolute -top-5 left-0 rounded bg-amber-500 px-1.5 py-0.5 font-mono text-[10px] font-bold uppercase text-black shadow">
+            {hoverRect.tag}
+          </span>
+        </div>
+      )}
+
       {isAdmin && !hideToolbar && (
-        <div className="fixed bottom-5 left-5 z-[70] flex items-center gap-2 rounded-full border border-[var(--color-waldorf-sage)]/30 bg-[#1B2B24]/95 px-3 py-2 text-xs text-white shadow-2xl backdrop-blur-md">
+        <div
+          data-live-ui="1"
+          className="fixed bottom-5 left-5 z-[70] flex flex-wrap items-center gap-2 rounded-full border border-[var(--color-waldorf-sage)]/30 bg-[#1B2B24]/95 px-3 py-2 text-xs text-white shadow-2xl backdrop-blur-md"
+        >
           <button
             type="button"
             onClick={toggleEditMode}
@@ -235,8 +449,14 @@ export function VisualEditProvider({ children }: { children: React.ReactNode }) 
             }`}
           >
             {isEditMode ? <Eye className="h-3.5 w-3.5" /> : <Pencil className="h-3.5 w-3.5" />}
-            {isEditMode ? 'Editando en vivo (clic en textos/fotos)' : 'Editar web'}
+            {isEditMode ? 'Editando todo (Alt+clic = navegar)' : 'Editar web en vivo'}
           </button>
+          <Link
+            href="/admin/anuncios"
+            className="rounded-full bg-white/10 px-3 py-1.5 font-semibold text-white/90 hover:bg-white/20"
+          >
+            Pop-ups
+          </Link>
           <Link
             href="/admin/cms"
             className="rounded-full bg-white/10 px-3 py-1.5 font-semibold text-white/90 hover:bg-white/20"
@@ -248,6 +468,7 @@ export function VisualEditProvider({ children }: { children: React.ReactNode }) 
 
       {activeTarget && (
         <div
+          data-live-ui="1"
           className="fixed inset-0 z-[90] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
           onClick={() => !saving && setActiveTarget(null)}
         >
@@ -256,11 +477,11 @@ export function VisualEditProvider({ children }: { children: React.ReactNode }) 
             onClick={(e) => e.stopPropagation()}
           >
             <div className="flex items-start justify-between gap-4 border-b border-[var(--color-waldorf-sage)]/20 pb-3">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-widest text-[var(--color-waldorf-sage)]">
-                  Edición en Vivo · {activeTarget.key}
+              <div className="min-w-0">
+                <p className="truncate text-[11px] font-bold uppercase tracking-widest text-[var(--color-waldorf-sage)]">
+                  Edición en Vivo · {activeTarget.label}
                 </p>
-                <h3 className="font-serif text-xl font-bold">{activeTarget.label}</h3>
+                <h3 className="font-serif text-xl font-bold">Editar elemento en vivo</h3>
               </div>
               <button
                 type="button"
@@ -280,7 +501,7 @@ export function VisualEditProvider({ children }: { children: React.ReactNode }) 
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-bold uppercase tracking-wider text-gray-600">
-                      URL de imagen o video
+                      URL de imagen
                     </label>
                     <input
                       type="text"

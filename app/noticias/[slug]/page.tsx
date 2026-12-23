@@ -229,7 +229,7 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
             </h1>
 
             {post.excerpt && (
-              <p className={`text-xl md:text-2xl text-gray-500 font-light max-w-md leading-relaxed ${post.image_url ? 'border-l-2 pl-6' : 'border-t-2 pt-6 text-center mx-auto'} border-[#D35D3E] mt-8`}>
+              <p className={`text-xl md:text-2xl text-gray-600 font-light max-w-2xl leading-relaxed ${post.image_url ? 'border-l-2 pl-6' : 'border-t-2 pt-6 text-center mx-auto'} border-[#D35D3E] mt-8`}>
                 {post.excerpt}
               </p>
             )}
@@ -284,8 +284,8 @@ export default async function NoticiaPage({ params }: { params: { slug: string }
             </aside>
 
             {/* Main Content Column */}
-            <div className="lg:col-span-8 lg:col-start-5">
-              <div className="prose-container max-w-[68ch]">
+            <div className="lg:col-span-9 lg:col-start-4">
+              <div className="prose-container max-w-4xl">
                 <ReactMarkdown 
                   remarkPlugins={[remarkGfm]}
                   components={{

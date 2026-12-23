@@ -5,6 +5,7 @@ import AIChatWidget from '@/components/AIChatWidget'
 import AwwwardsEffects from '@/components/AwwwardsEffects'
 import TrackingListener from '@/components/TrackingListener'
 import { VisualEditProvider } from '@/components/cms/VisualEditProvider'
+import SiteAnnouncements from '@/components/SiteAnnouncements'
 import dynamic from 'next/dynamic'
 import { Nunito_Sans, Merriweather } from 'next/font/google'
 
@@ -321,6 +322,7 @@ export default function RootLayout({
 
         <AwwwardsEffects>
           <VisualEditProvider>
+            <SiteAnnouncements />
             <div id="main-content">
               {children}
             </div>

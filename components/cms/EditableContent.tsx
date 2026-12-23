@@ -38,6 +38,7 @@ export function EditableText({
         openEditor({ key: contentKey, label, kind, defaultValue, pagePath });
       }}
       title={`Editar en vivo: ${label}`}
+      data-live-editable="1"
       className={`${className || ''} cursor-pointer rounded outline-2 outline-dashed outline-amber-400/80 outline-offset-2 transition hover:bg-amber-400/15`}
     >
       {value}
@@ -81,6 +82,7 @@ export function EditableImage({
         openEditor({ key: contentKey, label, kind: 'image', defaultValue: defaultSrc, pagePath });
       }}
       title={`Cambiar imagen en vivo: ${label}`}
+      data-live-editable="1"
       className={`group relative cursor-pointer ${wrapperClassName || 'h-full w-full'}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}

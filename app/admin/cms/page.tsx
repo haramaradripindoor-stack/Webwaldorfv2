@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { LayoutTemplate, Newspaper, CalendarDays, BookOpen, Image as ImageIcon, ArrowRight } from 'lucide-react';
+import { LayoutTemplate, Newspaper, CalendarDays, BookOpen, Image as ImageIcon, ArrowRight, Bell } from 'lucide-react';
 
 const CMS_MODULES = [
   {
@@ -7,6 +7,12 @@ const CMS_MODULES = [
     title: 'Editor de Portada (Home)',
     desc: 'Hero, Text Reveal y Galería Masonry con flujo Borrador → Vista Previa → Publicación ISR y rollback.',
     icon: LayoutTemplate,
+  },
+  {
+    href: '/admin/anuncios',
+    title: 'Pop-ups & Barras por Página',
+    desc: 'Múltiples pop-ups o barras superiores por ruta o globales, con periodicidad, vigencia y CTA.',
+    icon: Bell,
   },
   {
     href: '/admin/noticias',

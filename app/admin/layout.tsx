@@ -3,7 +3,7 @@
 import { createClient } from '@/utils/supabase/client';
 import { useRouter, usePathname } from 'next/navigation';
 import Link from 'next/link';
-import { LogOut, Home, Newspaper, CalendarDays, Brain, LayoutTemplate, Mail, Smartphone, Image as ImageIcon, Activity, BookOpen } from 'lucide-react';
+import { LogOut, Home, Newspaper, CalendarDays, Brain, LayoutTemplate, Mail, Smartphone, Image as ImageIcon, Activity, BookOpen, Bell } from 'lucide-react';
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
   const router = useRouter();
@@ -20,6 +20,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     { name: 'Dashboard', href: '/admin', icon: Home },
     { name: 'CMS Hub', href: '/admin/cms', icon: LayoutTemplate },
     { name: 'Portada', href: '/admin/portada', icon: LayoutTemplate },
+    { name: 'Pop-ups & Banners', href: '/admin/anuncios', icon: Bell },
     { name: 'Admisiones CRM', href: '/admin/admisiones', icon: Brain },
     { name: 'Profesores (RRHH)', href: '/admin/profesores', icon: Brain },
     { name: 'Noticias / SEO', href: '/admin/noticias', icon: Newspaper },
