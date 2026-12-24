@@ -1,7 +1,7 @@
 'use client';
 
-import { useEffect, useMemo, useState } from 'react';
-import { Copy, Check, Image as ImageIcon, Loader2, Search, AlertTriangle, CheckCircle2, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Copy, Check, Image as ImageIcon, Loader2, Search, AlertTriangle, CheckCircle2, Trash2, Upload } from 'lucide-react';
 
 type MediaAsset = {
   url: string;
@@ -34,18 +34,20 @@ export default function AdminMediaPage() {
   const [formatFilter, setFormatFilter] = useState<'all' | 'modern' | 'legacy' | 'supabase'>('all');
   const [copiedUrl, setCopiedUrl] = useState<string | null>(null);
   const [deletingKey, setDeletingKey] = useState<string | null>(null);
-  const [actionMsg, setActionMsg] = useState<string | null>(null);
+  const [uploading, setUploading] = useState(false);
+  const [actionStatus, setActionStatus] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const loadMedia = useCallback(async () => {
+    const res = await fetch('/api/admin/media');
+    if (!res.ok) throw new Error(`Error ${res.status} cargando inventario multimedia`);
+    const json = (await res.json()) as MediaResponse;
+    setData(json);
+  }, []);
 
   useEffect(() => {
     let active = true;
-    fetch('/api/admin/media')
-      .then(async (res) => {
-        if (!res.ok) throw new Error(`Error ${res.status} cargando inventario multimedia`);
-        return (await res.json()) as MediaResponse;
-      })
-      .then((json) => {
-        if (active) setData(json);
-      })
+    loadMedia()
       .catch((err: Error) => {
         if (active) setError(err.message);
       })
@@ -55,7 +57,7 @@ export default function AdminMediaPage() {
     return () => {
       active = false;
     };
-  }, []);
+  }, [loadMedia]);
 
   const filtered = useMemo(() => {
     const assets = data?.assets || [];
@@ -94,7 +96,7 @@ export default function AdminMediaPage() {
       return;
     }
     setDeletingKey(key);
-    setActionMsg(null);
+    setActionStatus(null);
     try {
       const res = await fetch('/api/admin/media', {
         method: 'DELETE',
@@ -114,9 +116,45 @@ export default function AdminMediaPage() {
         };
       });
     } catch (err: unknown) {
-      setActionMsg(err instanceof Error ? err.message : 'Error al eliminar archivo');
+      setActionStatus({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Error al eliminar archivo',
+      });
     } finally {
       setDeletingKey(null);
+    }
+  };
+
+  const handleUpload = async (files: FileList | null) => {
+    if (!files || files.length === 0) return;
+    setUploading(true);
+    setActionStatus(null);
+    let uploadedCount = 0;
+    try {
+      for (const file of Array.from(files)) {
+        const fd = new FormData();
+        fd.append('file', file);
+        const res = await fetch('/api/admin/media', { method: 'POST', body: fd });
+        const json = await res.json();
+        if (!res.ok) throw new Error(json.error || `Error ${res.status} subiendo ${file.name}`);
+        uploadedCount += 1;
+      }
+      await loadMedia();
+      setActionStatus({
+        type: 'ok',
+        text:
+          uploadedCount === 1
+            ? 'Imagen subida a Supabase Storage (trekan_media).'
+            : `${uploadedCount} imágenes subidas a Supabase Storage (trekan_media).`,
+      });
+    } catch (err: unknown) {
+      setActionStatus({
+        type: 'err',
+        text: err instanceof Error ? err.message : 'Error al subir archivo',
+      });
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) fileInputRef.current.value = '';
     }
   };
 
@@ -151,6 +189,25 @@ export default function AdminMediaPage() {
           <p className="mt-1 text-sm text-[var(--color-waldorf-text-light)]">
             Audita recursos locales (`public/`) y del bucket `trekan_media`, sugiere texto `alt` y prioriza formatos `webp`/`avif`.
           </p>
+        </div>
+        <div className="shrink-0">
+          <input
+            ref={fileInputRef}
+            type="file"
+            accept="image/*"
+            multiple
+            className="hidden"
+            onChange={(e) => handleUpload(e.target.files)}
+          />
+          <button
+            type="button"
+            disabled={uploading}
+            onClick={() => fileInputRef.current?.click()}
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-waldorf-moss)] px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-[var(--color-waldorf-moss)]/90 disabled:opacity-60"
+          >
+            {uploading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
+            {uploading ? 'Subiendo…' : 'Subir imagen'}
+          </button>
         </div>
       </div>
 
@@ -217,9 +274,15 @@ export default function AdminMediaPage() {
         </div>
       </div>
 
-      {actionMsg && (
-        <div className="rounded-xl border border-[#A84126]/30 bg-[#FDFBF7] px-4 py-3 text-sm text-[#A84126]">
-          {actionMsg}
+      {actionStatus && (
+        <div
+          className={`rounded-xl border px-4 py-3 text-sm ${
+            actionStatus.type === 'ok'
+              ? 'border-[var(--color-waldorf-sage)]/30 bg-[var(--color-waldorf-paper)] text-[var(--color-waldorf-moss)]'
+              : 'border-[#A84126]/30 bg-[#FDFBF7] text-[#A84126]'
+          }`}
+        >
+          {actionStatus.text}
         </div>
       )}
 
