@@ -20,28 +20,70 @@ type FileCheck = {
   bytes: number;
 };
 
-function checkReadinessFiles(): FileCheck[] {
-  const cwd = process.cwd();
-  const candidates: Array<{ label: string; fullPath: string }> = [
-    { label: 'DESIGN.md', fullPath: path.join(cwd, 'DESIGN.md') },
-    { label: 'AGENTS.md', fullPath: path.join(cwd, 'AGENTS.md') },
-    { label: 'public/llms.txt', fullPath: path.join(cwd, 'public', 'llms.txt') },
-    { label: 'app/llms.txt/route.ts', fullPath: path.join(cwd, 'app', 'llms.txt', 'route.ts') },
-    { label: 'public/llms-full.txt', fullPath: path.join(cwd, 'public', 'llms-full.txt') },
-    { label: 'public/robots.txt', fullPath: path.join(cwd, 'public', 'robots.txt') },
-  ];
-
-  return candidates.map((item) => {
-    try {
-      const stat = fs.statSync(item.fullPath);
-      return { label: item.label, exists: stat.isFile(), bytes: stat.size };
-    } catch {
-      return { label: item.label, exists: false, bytes: 0 };
-    }
-  });
+async function checkRouteLive(baseUrl: string, routePath: string): Promise<{ ok: boolean; bytes: number }> {
+  try {
+    const res = await fetch(`${baseUrl}${routePath}`, {
+      method: 'GET',
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4000),
+    });
+    if (!res.ok) return { ok: false, bytes: 0 };
+    const text = await res.text();
+    return { ok: true, bytes: Buffer.byteLength(text, 'utf8') };
+  } catch {
+    return { ok: false, bytes: 0 };
+  }
 }
 
-export async function GET() {
+async function checkReadinessFiles(reqUrl?: string): Promise<FileCheck[]> {
+  const cwd = process.cwd();
+  const fileCandidates: Array<{ label: string; paths: string[] }> = [
+    { label: 'DESIGN.md', paths: [path.join(cwd, 'DESIGN.md')] },
+    { label: '.agents/AGENTS.md', paths: [path.join(cwd, '.agents', 'AGENTS.md'), path.join(cwd, 'AGENTS.md')] },
+    { label: 'public/llms.txt', paths: [path.join(cwd, 'public', 'llms.txt')] },
+  ];
+
+  const fileResults: FileCheck[] = fileCandidates.map((item) => {
+    for (const fullPath of item.paths) {
+      try {
+        const stat = fs.statSync(fullPath);
+        if (stat.isFile()) {
+          return { label: item.label, exists: true, bytes: stat.size };
+        }
+      } catch {
+        // try next fallback
+      }
+    }
+    return { label: item.label, exists: false, bytes: 0 };
+  });
+
+  // Rutas dinámicas de Next.js App Router (en Vercel serverless no existen como archivos .ts en runtime)
+  let origin = 'https://www.colegiowaldorftrekan.cl';
+  if (reqUrl) {
+    try {
+      origin = new URL(reqUrl).origin;
+    } catch {
+      // keep production fallback
+    }
+  }
+
+  const [llmsRes, llmsFullRes, robotsRes, sitemapRes] = await Promise.all([
+    checkRouteLive(origin, '/llms.txt'),
+    checkRouteLive(origin, '/llms-full.txt'),
+    checkRouteLive(origin, '/robots.txt'),
+    checkRouteLive(origin, '/sitemap.xml'),
+  ]);
+
+  return [
+    ...fileResults,
+    { label: '/llms.txt (ruta activa)', exists: llmsRes.ok, bytes: llmsRes.bytes },
+    { label: '/llms-full.txt (ruta activa)', exists: llmsFullRes.ok, bytes: llmsFullRes.bytes },
+    { label: '/robots.txt (app/robots.ts)', exists: robotsRes.ok, bytes: robotsRes.bytes },
+    { label: '/sitemap.xml (app/sitemap.ts)', exists: sitemapRes.ok, bytes: sitemapRes.bytes },
+  ];
+}
+
+export async function GET(req: Request) {
   const auth = await requireAdmin();
   if (!auth.authorized) {
     return NextResponse.json({ error: auth.error }, { status: auth.status });
@@ -299,7 +341,7 @@ export async function GET() {
   return NextResponse.json({
     generatedAt: new Date().toISOString(),
     envChecks,
-    readinessFiles: checkReadinessFiles(),
+    readinessFiles: await checkReadinessFiles(req.url),
     metrics: {
       totalLeads,
       totalNoticias,

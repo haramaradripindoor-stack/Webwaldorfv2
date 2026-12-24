@@ -1,13 +1,14 @@
 # Colegio Waldorf Trekan — Puerto Varas, Chile
 
-> Colegio de pedagogía Waldorf en Parque Ivian, Puerto Varas, Región de Los Lagos, Chile. Educación viva para Jardín Infantil (Pre-Kínder, Kínder) y Educación Básica (1° a 6° Básico).
+> Colegio de pedagogía Waldorf en Las Azaleas 96, Parque Ivian 1, Puerto Varas, Región de Los Lagos, Chile. Educación viva para Jardín Infantil a 8° Básico (3 a 14 años).
 
 ## Identidad y Propuesta Educativa
 - **Nombre oficial:** Colegio Waldorf Trekan
-- **Ubicación:** Parque Ivian, Puerto Varas, Chile
-- **Sitio web:** https://colegiowaldorftrekan.cl
+- **Ubicación:** Las Azaleas 96, Parque Ivian 1, Puerto Varas, Chile
+- **Sitio web:** https://www.colegiowaldorftrekan.cl
 - **Enfoque pedagógico:** Pedagogía Waldorf (Rudolf Steiner), aprendizaje respetuoso de los ritmos de la infancia, arte, movimiento, huerta, música y conexión con la naturaleza del sur de Chile.
-- **Niveles:** Jardín Infantil y Educación Básica (1° a 6° Básico).
+- **Niveles:** Jardín Infantil a 8° Básico (3 a 14 años), máximo 16 estudiantes por aula, 0% pantallas en los primeros dos septenios.
+- **Guía completa para LLMs:** https://www.colegiowaldorftrekan.cl/llms-full.txt
 
 ## Rutas Canónicas
 - **Inicio:** https://colegiowaldorftrekan.cl/

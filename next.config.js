@@ -4,6 +4,9 @@ const nextConfig = {
     outputFileTracingExcludes: {
       '/api/admin/media': ['./public/**'],
     },
+    outputFileTracingIncludes: {
+      '/api/admin/health': ['./DESIGN.md', './.agents/AGENTS.md'],
+    },
   },
   images: {
     loader: 'custom',
