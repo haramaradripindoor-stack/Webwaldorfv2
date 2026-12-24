@@ -29,6 +29,7 @@ export default function NoticiasAdmin() {
   const [sendingNewsletterId, setSendingNewsletterId] = useState<string | null>(null);
   const [reviewedOverrides, setReviewedOverrides] = useState<Record<string, string>>({});
   const [reviewingId, setReviewingId] = useState<string | null>(null);
+  const [reviewingAll, setReviewingAll] = useState(false);
   const [reviewNotice, setReviewNotice] = useState<string | null>(null);
   const [jsonLdPreview, setJsonLdPreview] = useState<any | null>(null);
   
@@ -82,6 +83,43 @@ export default function NoticiasAdmin() {
       }
     } finally {
       setReviewingId(null);
+    }
+  };
+
+  const markAllReviewedToday = async () => {
+    if (noticias.length === 0) return;
+    if (!confirm(`¿Marcar las ${noticias.length} noticias como revisadas hoy (${new Date().toLocaleDateString('es-CL')}) y revalidar el sitio?`)) {
+      return;
+    }
+    const nowIso = new Date().toISOString();
+    const ids = noticias.map((n) => n.id).filter(Boolean);
+    setReviewingAll(true);
+    setReviewNotice(null);
+    try {
+      const { error } = await supabase
+        .from('noticias')
+        .update({ last_reviewed_at: nowIso, reviewed_by: 'Admin Trekan' })
+        .in('id', ids);
+
+      if (error) {
+        const next = { ...reviewedOverrides };
+        for (const id of ids) next[id] = nowIso;
+        setReviewedOverrides(next);
+        try {
+          window.localStorage.setItem('trekan_noticias_reviewed', JSON.stringify(next));
+        } catch {
+          // Silencioso
+        }
+        setReviewNotice(
+          `Revisión masiva (${ids.length}) guardada localmente (error Supabase: ${error.message}).`
+        );
+      } else {
+        setNoticias((prev) => prev.map((item) => ({ ...item, last_reviewed_at: nowIso })));
+        await revalidateNoticiasAction();
+        setReviewNotice(`Las ${ids.length} noticias quedaron marcadas como revisadas hoy en Supabase y revalidadas.`);
+      }
+    } finally {
+      setReviewingAll(false);
     }
   };
 
@@ -287,7 +325,17 @@ export default function NoticiasAdmin() {
           <h2 className="text-2xl font-bold font-serif text-[var(--color-waldorf-moss)]">Gestión de Noticias & SEO</h2>
           <p className="text-[var(--color-waldorf-text-light)] text-sm">Genera contenido posicionado automáticamente</p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={markAllReviewedToday}
+            disabled={reviewingAll || loading || noticias.length === 0}
+            className="bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)] border border-[var(--color-waldorf-sage)]/30 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-[#EAE6DF] transition text-sm font-semibold disabled:opacity-50"
+            title="Marcar todas las noticias como revisadas hoy (last_reviewed_at)"
+          >
+            {reviewingAll ? <Loader2 className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4 text-[var(--color-waldorf-sage)]" />}
+            {reviewingAll ? 'Actualizando…' : `Revisar todas (${noticias.length})`}
+          </button>
           <label className="cursor-pointer bg-white text-gray-700 border border-[var(--color-waldorf-sage)]/30 px-4 py-2 rounded-lg flex items-center gap-2 hover:bg-gray-50 transition">
             <FileUp className="w-4 h-4" /> Importar Excel
             <input type="file" accept=".xlsx, .xls" className="hidden" onChange={handleExcelUpload} disabled={loading} />

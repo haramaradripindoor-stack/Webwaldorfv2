@@ -8,7 +8,7 @@ export async function revalidateNoticiasAction(slug?: string) {
   if (!auth.authorized) return { success: false }
 
   revalidatePath('/')
-  revalidatePath('/noticias')
+  revalidatePath('/noticias', 'layout')
   if (slug) {
     revalidatePath(`/noticias/${slug}`)
   }
