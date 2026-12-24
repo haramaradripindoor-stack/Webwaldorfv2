@@ -3,6 +3,12 @@ import { createClient } from '@supabase/supabase-js';
 import { Resend } from 'resend';
 import { createHash, randomUUID } from 'crypto';
 import ADMISION_CONFIG from '@/config/admision';
+import {
+  extractTurnstileToken,
+  getClientIpFromHeaders,
+  isHoneypotTriggered,
+  verifyTurnstileToken,
+} from '@/lib/security/turnstile';
 
 const resend = new Resend(process.env.RESEND_API_KEY);
 const supabase = createClient(
@@ -116,8 +122,16 @@ export async function POST(req: Request) {
     const data = await req.json();
 
     // Anti-spam honeypot: ignorar silenciosamente envíos automatizados
-    if (typeof data.website_url === 'string' && data.website_url.trim().length > 0) {
+    if (isHoneypotTriggered(data.website_url)) {
       return NextResponse.json({ success: true, ignored: true });
+    }
+
+    const turnstile = await verifyTurnstileToken({
+      token: extractTurnstileToken(data),
+      remoteIp: getClientIpFromHeaders(req.headers),
+    });
+    if (!turnstile.ok) {
+      return NextResponse.json({ error: turnstile.error }, { status: 400 });
     }
 
     const escapeHTML = (str: string) => str ? String(str).replace(/[&<>'"]/g, 

@@ -1,14 +1,28 @@
 import { NextResponse } from 'next/server';
 import { Resend } from 'resend';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import {
+  extractTurnstileToken,
+  getClientIpFromHeaders,
+  isHoneypotTriggered,
+  verifyTurnstileToken,
+} from '@/lib/security/turnstile';
 
 export async function POST(req: Request) {
   try {
     const resend = new Resend(process.env.RESEND_API_KEY);
     const data = await req.json();
 
-    if (typeof data.website_url === 'string' && data.website_url.trim().length > 0) {
+    if (isHoneypotTriggered(data.website_url)) {
       return NextResponse.json({ success: true, ignored: true });
+    }
+
+    const turnstile = await verifyTurnstileToken({
+      token: extractTurnstileToken(data),
+      remoteIp: getClientIpFromHeaders(req.headers),
+    });
+    if (!turnstile.ok) {
+      return NextResponse.json({ error: turnstile.error }, { status: 400 });
     }
 
     const escapeHTML = (str: string) => str ? String(str).replace(/[&<>'"]/g, 

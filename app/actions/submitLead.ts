@@ -1,10 +1,17 @@
 'use server'
 
 import { supabaseAdmin } from '@/lib/supabase-admin'
+import { headers } from 'next/headers'
 import { revalidatePath } from 'next/cache'
 import * as nodemailer from 'nodemailer'
 import { z } from 'zod'
 import ADMISION_CONFIG from '@/config/admision'
+import {
+  extractTurnstileToken,
+  getClientIpFromHeaders,
+  isHoneypotTriggered,
+  verifyTurnstileToken,
+} from '@/lib/security/turnstile'
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
@@ -39,11 +46,19 @@ export async function submitLead(formData: FormData) {
       website: formData.get('website') as string,
     }
 
-    // 2. Anti-Spam (Honeypot)
-    if (rawData.website) {
+    // 2. Anti-Spam (Honeypot + Turnstile)
+    if (isHoneypotTriggered(rawData.website)) {
       console.warn('Bot detectado vía honeypot:', rawData)
       // Simulamos éxito para confundir al bot
       return { success: true }
+    }
+
+    const turnstile = await verifyTurnstileToken({
+      token: extractTurnstileToken(formData),
+      remoteIp: getClientIpFromHeaders(headers()),
+    })
+    if (!turnstile.ok) {
+      return { success: false, error: turnstile.error }
     }
 
     // 3. Validación Zod

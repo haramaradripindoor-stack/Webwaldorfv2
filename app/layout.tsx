@@ -199,8 +199,10 @@ export default function RootLayout({
     ]
   }
 
-  // GA4 directo vía gtag/js (evita doble inicialización con GTM y conserva dataLayer + beacon generate_lead)
-  const GA_ID = process.env.NEXT_PUBLIC_GA_ID || 'G-WNCT5SCLQ9'
+  // GTM reemplaza gtag.js directo cuando NEXT_PUBLIC_GTM_ID está definido (evita doble disparo de GA4)
+  const rawGtmId = process.env.NEXT_PUBLIC_GTM_ID?.trim()
+  const GTM_ID = rawGtmId && /^GTM-[A-Z0-9]+$/i.test(rawGtmId) ? rawGtmId : ''
+  const GA_ID = process.env.NEXT_PUBLIC_GA_ID?.trim() || 'G-WNCT5SCLQ9'
   const META_PIXEL_ID = process.env.NEXT_PUBLIC_FACEBOOK_PIXEL_ID
 
   return (
@@ -225,48 +227,90 @@ export default function RootLayout({
         />
       </head>
       <body className="font-sans antialiased bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-text)]">
-        {/* Google Analytics 4 directo (activo si NEXT_PUBLIC_GA_ID o fallback G-WNCT5SCLQ9) */}
-        {GA_ID && (
-          <>
-            <Script
-              src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
-              strategy="afterInteractive"
+        {/* Google Tag Manager (noscript) */}
+        {GTM_ID && (
+          <noscript>
+            <iframe
+              src={`https://www.googletagmanager.com/ns.html?id=${GTM_ID}`}
+              height="0"
+              width="0"
+              style={{ display: 'none', visibility: 'hidden' }}
             />
-            <Script id="google-analytics-4" strategy="afterInteractive">
-              {`
-                window.dataLayer = window.dataLayer || [];
-                function gtag(){dataLayer.push(arguments);}
-                gtag('js', new Date());
-                gtag('config', '${GA_ID}');
-                (function(){
-                  try {
-                    var aiHosts = ['chatgpt.com','chat.openai.com','perplexity.ai','claude.ai','gemini.google.com','copilot.microsoft.com','you.com','phind.com','meta.ai'];
-                    var ref = document.referrer;
-                    var matched = null;
-                    if (ref) {
-                      var h = new URL(ref).hostname.toLowerCase().replace(/^www\\./, '');
-                      for (var i = 0; i < aiHosts.length; i++) {
-                        if (h === aiHosts[i] || h.slice(-(aiHosts[i].length + 1)) === '.' + aiHosts[i]) {
-                          matched = aiHosts[i];
-                          break;
-                        }
+          </noscript>
+        )}
+        {/* Google Tag Manager (prioritario cuando NEXT_PUBLIC_GTM_ID está definido) */}
+        {GTM_ID ? (
+          <Script id="google-tag-manager" strategy="afterInteractive">
+            {`
+              (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+              new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+              j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+              'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+              })(window,document,'script','dataLayer','${GTM_ID}');
+            `}
+          </Script>
+        ) : (
+          GA_ID && (
+            <>
+              {/* Google Analytics 4 directo (fallback cuando no hay GTM activo) */}
+              <Script
+                src={`https://www.googletagmanager.com/gtag/js?id=${GA_ID}`}
+                strategy="afterInteractive"
+              />
+              <Script id="google-analytics-4" strategy="afterInteractive">
+                {`
+                  window.dataLayer = window.dataLayer || [];
+                  function gtag(){dataLayer.push(arguments);}
+                  gtag('js', new Date());
+                  gtag('config', '${GA_ID}');
+                `}
+              </Script>
+            </>
+          )
+        )}
+        {/* Detección de tráfico desde motores IA (compatible con GTM dataLayer y gtag directo) */}
+        {(GTM_ID || GA_ID) && (
+          <Script id="ai-referrer-landing" strategy="afterInteractive">
+            {`
+              (function(){
+                try {
+                  var aiHosts = ['chatgpt.com','chat.openai.com','perplexity.ai','claude.ai','gemini.google.com','copilot.microsoft.com','you.com','phind.com','meta.ai'];
+                  var ref = document.referrer;
+                  var matched = null;
+                  if (ref) {
+                    var h = new URL(ref).hostname.toLowerCase().replace(/^www\\./, '');
+                    for (var i = 0; i < aiHosts.length; i++) {
+                      if (h === aiHosts[i] || h.slice(-(aiHosts[i].length + 1)) === '.' + aiHosts[i]) {
+                        matched = aiHosts[i];
+                        break;
                       }
                     }
-                    if (matched) sessionStorage.setItem('lidr_ai_referrer', matched);
-                    var active = matched || sessionStorage.getItem('lidr_ai_referrer');
-                    if (active && sessionStorage.getItem('lidr_ai_referrer_sent') !== active) {
-                      gtag('event', 'ai_referrer_landing', {
+                  }
+                  if (matched) sessionStorage.setItem('lidr_ai_referrer', matched);
+                  var active = matched || sessionStorage.getItem('lidr_ai_referrer');
+                  if (active && sessionStorage.getItem('lidr_ai_referrer_sent') !== active) {
+                    var payload = {
+                      ai_referrer: active,
+                      is_ai_referrer: true,
+                      landing_path: window.location.pathname
+                    };
+                    if (typeof window.gtag === 'function') {
+                      window.gtag('event', 'ai_referrer_landing', payload);
+                    } else {
+                      window.dataLayer = window.dataLayer || [];
+                      window.dataLayer.push({
+                        event: 'ai_referrer_landing',
                         ai_referrer: active,
                         is_ai_referrer: true,
                         landing_path: window.location.pathname
                       });
-                      sessionStorage.setItem('lidr_ai_referrer_sent', active);
                     }
-                  } catch (e) {}
-                })();
-              `}
-            </Script>
-          </>
+                    sessionStorage.setItem('lidr_ai_referrer_sent', active);
+                  }
+                } catch (e) {}
+              })();
+            `}
+          </Script>
         )}
         {/* Meta Pixel Code (limitado estrictamente al dominio oficial en producción) */}
         {META_PIXEL_ID && (

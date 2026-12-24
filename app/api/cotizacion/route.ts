@@ -1,9 +1,27 @@
 import { NextResponse } from 'next/server';
 import nodemailer from 'nodemailer';
+import {
+  extractTurnstileToken,
+  getClientIpFromHeaders,
+  isHoneypotTriggered,
+  verifyTurnstileToken,
+} from '@/lib/security/turnstile';
 
 export async function POST(req: Request) {
   try {
     const rawData = await req.json();
+
+    if (isHoneypotTriggered(rawData.website_url)) {
+      return NextResponse.json({ success: true, ignored: true });
+    }
+
+    const turnstile = await verifyTurnstileToken({
+      token: extractTurnstileToken(rawData),
+      remoteIp: getClientIpFromHeaders(req.headers),
+    });
+    if (!turnstile.ok) {
+      return NextResponse.json({ error: turnstile.error }, { status: 400 });
+    }
 
     const escapeHTML = (str: string) => str ? String(str).replace(/[&<>'"]/g, 
       tag => ({

@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { MessageCircle, X, Send, CheckCircle, Check, Users } from 'lucide-react'
 import ADMISION_CONFIG from '@/config/admision'
 import { trackLeadConversion } from '@/lib/tracking'
+import TurnstileField from '@/components/TurnstileField'
 
 // Cursos oficiales disponibles para Admisión (sincronizados desde config/admision.ts)
 const AVAILABLE_COURSES = [
@@ -34,7 +35,10 @@ export default function AIChatWidget() {
     email_apoderado: '',
     nombre_nino: '',
     edad_nino: '',
+    website_url: '',
   })
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileReset, setTurnstileReset] = useState(0)
 
   // Auto-dismiss pulse
   useEffect(() => {
@@ -91,11 +95,16 @@ export default function AIChatWidget() {
             edad_nino: formData.edad_nino,
             curso_postula: cursoPostulaFinal,
             origen: isMultipleSiblings ? 'Boton WhatsApp (Hermanos)' : 'Boton WhatsApp (Flotante)',
+            website_url: formData.website_url,
+            turnstile_token: turnstileToken,
             ...trackingMeta,
           })
         })
 
-        if (!response.ok) throw new Error('Error enviando formulario')
+        if (!response.ok) {
+          const resJson = await response.json().catch(() => null)
+          throw new Error(resJson?.error || 'Error enviando formulario')
+        }
       } else {
         console.info('[Preview SafeMode] AIChatWidget simulado localmente:', { cursoPostulaFinal })
       }
@@ -121,14 +130,16 @@ export default function AIChatWidget() {
         setIsSuccess(false)
         setFormData({
           nombre_apoderado: '', telefono_apoderado: '', email_apoderado: '',
-          nombre_nino: '', edad_nino: ''
+          nombre_nino: '', edad_nino: '', website_url: ''
         })
+        setTurnstileReset((prev) => prev + 1)
         setSelectedCourses([])
         setCustomCourse('')
       }, 1200)
-    } catch (error) {
+    } catch (error: any) {
       console.error('Error enviando formulario:', error)
-      alert('Hubo un error al enviar tu solicitud. Inténtalo de nuevo.')
+      setTurnstileReset((prev) => prev + 1)
+      alert(error?.message || 'Hubo un error al enviar tu solicitud. Inténtalo de nuevo.')
     } finally {
       setIsSubmitting(false)
     }
@@ -193,6 +204,16 @@ export default function AIChatWidget() {
                 </motion.div>
               ) : (
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  <input
+                    type="text"
+                    name="website_url"
+                    value={formData.website_url}
+                    onChange={(e) => setFormData({ ...formData, website_url: e.target.value })}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="sr-only"
+                  />
                   
                   {/* SECCIÓN 1: Datos de Contacto */}
                   <div className="space-y-2.5">
@@ -295,6 +316,7 @@ export default function AIChatWidget() {
                   </div>
 
                   {/* Botón WhatsApp de Alta Conversión */}
+                  <TurnstileField onTokenChange={setTurnstileToken} resetTrigger={turnstileReset} theme="light" />
                   <button
                     type="submit"
                     disabled={isSubmitting}

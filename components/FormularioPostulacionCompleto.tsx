@@ -6,6 +6,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { ArrowRight, ArrowLeft, CheckCircle2, User, Baby, Users, HeartPulse, MapPin, Send, Sparkles } from 'lucide-react'
 import { CURSOS_DISPONIBLES } from '@/config/admision'
 import { trackLeadConversion } from '@/lib/tracking'
+import TurnstileField from '@/components/TurnstileField'
 
 // Definimos la estructura de datos que enviaremos al API
 interface PostulacionData {
@@ -40,6 +41,8 @@ export default function FormularioPostulacionCompleto() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [honeypot, setHoneypot] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const formRef = useRef<HTMLDivElement>(null);
 
   const [formData, setFormData] = useState<PostulacionData>({
@@ -162,6 +165,7 @@ export default function FormularioPostulacionCompleto() {
           // Enviaremos todo el raw data extra en un objeto anidado para que el backend lo parsee al email y DB
           datos_extra_postulacion: formData,
           website_url: honeypot,
+          turnstile_token: turnstileToken,
           ...trackingMeta,
         })
       });
@@ -169,7 +173,9 @@ export default function FormularioPostulacionCompleto() {
       if (response.ok) {
         setIsSuccess(true);
       } else {
-        alert("Ocurrió un error al enviar tu postulación. Por favor intenta de nuevo.");
+        const resJson = await response.json().catch(() => null);
+        setTurnstileReset((prev) => prev + 1);
+        setStepError(resJson?.error || "Ocurrió un error al enviar tu postulación. Por favor intenta de nuevo.");
       }
     } catch (error) {
       alert("Ocurrió un error de conexión.");
@@ -500,6 +506,13 @@ export default function FormularioPostulacionCompleto() {
 
         </AnimatePresence>
       </div>
+
+      <TurnstileField
+        onTokenChange={setTurnstileToken}
+        resetTrigger={turnstileReset}
+        theme="light"
+        className="px-8 md:px-12 pb-2"
+      />
 
       {/* ERROR DE VALIDACIÓN */}
       {stepError && (

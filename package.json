@@ -12,7 +12,8 @@
     "test": "playwright test",
     "report:paid-media": "node scripts/trekan_paid_media_report.mjs",
     "report:geo": "node scripts/trekan_paid_media_report.mjs --geo-benchmark",
-    "alerts:paid-media": "node scripts/trekan_paid_media_report.mjs --alerts-only"
+    "alerts:paid-media": "node scripts/trekan_paid_media_report.mjs --alerts-only",
+    "auth:google": "node scripts/google_oauth_refresh.mjs"
   },
   "dependencies": {
     "@ai-sdk/openai": "^4.0.2",

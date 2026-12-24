@@ -5,11 +5,13 @@ import Navbar from '@/components/Navbar'
 import Footer from '@/components/Footer'
 import { Leaf, Heart, BookOpen, Send, Loader2, CheckCircle2 } from 'lucide-react'
 import { submitTeacher } from '@/app/actions/submitTeacher'
+import TurnstileField from '@/components/TurnstileField'
 
 export default function TeacherForm() {
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+  const [turnstileReset, setTurnstileReset] = useState(0)
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault()
@@ -23,6 +25,7 @@ export default function TeacherForm() {
       setSuccess(true)
     } else {
       setErrorMsg(result.error || 'Ocurrió un error inesperado.')
+      setTurnstileReset((prev) => prev + 1)
       setIsSubmitting(false)
     }
   }
@@ -162,6 +165,8 @@ export default function TeacherForm() {
               {errorMsg && (
                 <p className="text-red-500 font-sans text-sm text-center">{errorMsg}</p>
               )}
+
+              <TurnstileField resetTrigger={turnstileReset} theme="light" />
 
               <button disabled={isSubmitting} type="submit" className="w-full bg-[#4A5D23] hover:bg-[#3A491C] disabled:bg-[#4A5D23]/50 text-white font-sans font-medium py-4 rounded-xl transition-all duration-300 flex items-center justify-center gap-2 group">
                 {isSubmitting ? (

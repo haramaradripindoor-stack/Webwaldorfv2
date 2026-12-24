@@ -135,6 +135,22 @@ function mapReportRows(report) {
   });
 }
 
+function formatGoogleAuthError(code, err) {
+  const message = err?.message || String(err);
+  const isInvalidGrant = /invalid_grant/i.test(message);
+  return {
+    ok: false,
+    code,
+    error: message,
+    ...(isInvalidGrant
+      ? {
+          action_required:
+            'Refresh token OAuth2 expirado/revocado. Ejecuta "npm run auth:google" (y pasa OAuth consent screen a Production en Google Cloud para evitar expiración cada 7 días).',
+        }
+      : {}),
+  };
+}
+
 /**
  * Fetches GA4 overview, source/medium, key events, and top pages for Trekan.
  */
@@ -153,7 +169,7 @@ export async function fetchTrekanGa4Report(env, options = {}) {
   try {
     auth = await getGoogleAccessToken(env, { scopes: GA4_SCOPES, oauthPrefix: 'GA4' });
   } catch (err) {
-    return { ok: false, code: 'GA4_AUTH_ERROR', error: err.message };
+    return formatGoogleAuthError('GA4_AUTH_ERROR', err);
   }
 
   if (!auth) {
@@ -237,7 +253,7 @@ export async function fetchTrekanGa4KeyEvents(env, options = {}) {
       oauthPrefix: 'GA4',
     });
   } catch (err) {
-    return { ok: false, code: 'GA4_AUTH_ERROR', error: err.message };
+    return formatGoogleAuthError('GA4_AUTH_ERROR', err);
   }
 
   if (!auth) {
@@ -310,7 +326,7 @@ async function runGoogleAdsQuery(env, customerId, query) {
   try {
     auth = await getGoogleAccessToken(env, { scopes: GOOGLE_ADS_SCOPES, oauthPrefix: 'GOOGLE_ADS' });
   } catch (err) {
-    return { ok: false, code: 'GOOGLE_ADS_AUTH_ERROR', error: err.message };
+    return formatGoogleAuthError('GOOGLE_ADS_AUTH_ERROR', err);
   }
 
   if (!auth) {

@@ -5,6 +5,7 @@ import { Send, CalendarClock, Check, Sparkles, Users } from 'lucide-react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { ADMISION_CONFIG, CURSOS_DISPONIBLES } from '@/config/admision'
 import { trackLeadConversion } from '@/lib/tracking'
+import TurnstileField from '@/components/TurnstileField'
 
 export default function AdmisionForm() {
   const [selectedDay, setSelectedDay] = useState<string | null>(null)
@@ -38,6 +39,8 @@ export default function AdmisionForm() {
   }
 
   const [isSubmitting, setIsSubmitting] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileReset, setTurnstileReset] = useState(0)
 
   const handleWhatsAppRoute = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -97,6 +100,7 @@ export default function AdmisionForm() {
             curso_postula: `${serializedCourses} | Visita: ${selectedDay || 'Cualquier día'}${formData.message ? ` | Notas: ${formData.message}` : ''}`,
             origen: leadOrigen,
             website_url: formData.website_url,
+            turnstile_token: turnstileToken,
             ...trackingMeta,
           })
         });
@@ -295,6 +299,13 @@ export default function AdmisionForm() {
                 ))}
               </div>
             </div>
+
+            <TurnstileField
+              onTokenChange={setTurnstileToken}
+              resetTrigger={turnstileReset}
+              theme="dark"
+              className="mt-2"
+            />
 
             <button 
               type="submit" 

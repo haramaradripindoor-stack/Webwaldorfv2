@@ -3,9 +3,13 @@
 import { useState } from 'react'
 import { ArrowRight, CheckCircle, MailX } from 'lucide-react'
 import Link from 'next/link'
+import TurnstileField from '@/components/TurnstileField'
 
 export default function DarseDeBaja() {
   const [email, setEmail] = useState('')
+  const [honeypot, setHoneypot] = useState('')
+  const [turnstileToken, setTurnstileToken] = useState('')
+  const [turnstileReset, setTurnstileReset] = useState(0)
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'error'>('idle')
   const [errorMessage, setErrorMessage] = useState('')
 
@@ -18,7 +22,11 @@ export default function DarseDeBaja() {
       const res = await fetch('/api/unsubscribe', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
+        body: JSON.stringify({
+          email,
+          website_url: honeypot,
+          turnstile_token: turnstileToken,
+        })
       })
 
       const data = await res.json()
@@ -27,6 +35,7 @@ export default function DarseDeBaja() {
       setStatus('success')
     } catch (err: any) {
       console.error(err)
+      setTurnstileReset((prev) => prev + 1)
       setErrorMessage(err.message)
       setStatus('error')
     }
@@ -70,6 +79,16 @@ export default function DarseDeBaja() {
 
             <form onSubmit={handleSubmit} className="flex flex-col gap-4">
               <input
+                type="text"
+                name="website_url"
+                value={honeypot}
+                onChange={(e) => setHoneypot(e.target.value)}
+                tabIndex={-1}
+                autoComplete="off"
+                aria-hidden="true"
+                className="sr-only"
+              />
+              <input
                 type="email"
                 required
                 value={email}
@@ -77,6 +96,7 @@ export default function DarseDeBaja() {
                 placeholder="tu@correo.com"
                 className="w-full px-4 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-[var(--color-waldorf-sage)] bg-gray-50 text-center text-gray-800"
               />
+              <TurnstileField onTokenChange={setTurnstileToken} resetTrigger={turnstileReset} theme="light" />
               <button
                 type="submit"
                 disabled={status === 'loading'}

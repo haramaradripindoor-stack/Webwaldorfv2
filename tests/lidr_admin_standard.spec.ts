@@ -44,6 +44,15 @@ test.describe('LIDR Admin Standard v2 & AEO Readiness', () => {
     const spamJson = await spamRes.json();
     expect(spamJson.ignored).toBe(true);
 
+    for (const endpoint of ['/api/contacto', '/api/cotizacion', '/api/unsubscribe']) {
+      const res = await request.post(endpoint, {
+        data: { website_url: 'https://spam.example.com' },
+      });
+      expect(res.status()).toBe(200);
+      const json = await res.json();
+      expect(json.ignored).toBe(true);
+    }
+
     const badUxRes = await request.post('/api/analytics/ux', {
       data: { event_type: 'invalid_event', path: '/admision' },
     });

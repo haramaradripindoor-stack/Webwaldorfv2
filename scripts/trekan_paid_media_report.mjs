@@ -186,7 +186,7 @@ function buildMarkdownReport({
 
   lines.push('', '## 5. GA4 — Top Fuentes / Medios', '');
   if (!ga4Report.ok) {
-    lines.push(`Estado: \`${ga4Report.code}\` — ${ga4Report.error}`);
+    lines.push(`Estado: \`${ga4Report.code}\` — ${ga4Report.action_required || ga4Report.error}`);
   } else {
     lines.push('| Fuente / Medio | Sesiones | Usuarios Activos | Eventos Clave | Conv. % |', '| :--- | ---: | ---: | ---: | ---: |');
     for (const s of ga4Report.sources || []) {
@@ -362,7 +362,7 @@ async function main() {
         keyEvents: s.keyEvents,
         conv_pct: s.sessions > 0 ? Number(((s.keyEvents / s.sessions) * 100).toFixed(2)) : 0,
       }))
-    : [{ status: ga4Report.code, error: ga4Report.error }];
+    : [{ status: ga4Report.code, error: ga4Report.error, action_required: ga4Report.action_required || '' }];
 
   const ga4PageRows = ga4Report.ok
     ? (ga4Report.top_pages || []).map((p) => ({
@@ -371,7 +371,7 @@ async function main() {
         sessions: p.sessions,
         keyEvents: p.keyEvents,
       }))
-    : [{ status: ga4Report.code, error: ga4Report.error }];
+    : [{ status: ga4Report.code, error: ga4Report.error, action_required: ga4Report.action_required || '' }];
 
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(kpiSummary), 'Resumen_Ejecutivo');

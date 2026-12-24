@@ -1,5 +1,11 @@
 import { NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import {
+  extractTurnstileToken,
+  getClientIpFromHeaders,
+  isHoneypotTriggered,
+  verifyTurnstileToken,
+} from '@/lib/security/turnstile';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -8,7 +14,21 @@ const supabase = createClient(
 
 export async function POST(req: Request) {
   try {
-    const { email } = await req.json();
+    const body = await req.json();
+
+    if (isHoneypotTriggered(body.website_url)) {
+      return NextResponse.json({ success: true, ignored: true });
+    }
+
+    const turnstile = await verifyTurnstileToken({
+      token: extractTurnstileToken(body),
+      remoteIp: getClientIpFromHeaders(req.headers),
+    });
+    if (!turnstile.ok) {
+      return NextResponse.json({ success: false, error: turnstile.error }, { status: 400 });
+    }
+
+    const { email } = body;
     
     if (!email) {
       return NextResponse.json({ success: false, error: 'Email requerido' }, { status: 400 });

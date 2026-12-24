@@ -2,6 +2,7 @@
 import React, { useState, useEffect } from 'react';
 import { Plus, X, Send, ChevronRight, CheckCircle2, Check } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
+import TurnstileField from '@/components/TurnstileField';
 
 interface DayEntry {
   id: string;
@@ -28,6 +29,9 @@ export default function CotizadorSalon() {
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
   const [mounted, setMounted] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const [turnstileToken, setTurnstileToken] = useState('');
+  const [turnstileReset, setTurnstileReset] = useState(0);
 
   useEffect(() => {
     setMounted(true);
@@ -110,7 +114,9 @@ export default function CotizadorSalon() {
       calefaccion: calefaccion ? 'Sí' : 'No solicitada',
       otro_servicio: otroServicioCheck ? otroServicioText : 'Ninguno',
       consultas: consultas || 'Sin consultas adicionales',
-      dias_detalle: diasInfo
+      dias_detalle: diasInfo,
+      website_url: honeypot,
+      turnstile_token: turnstileToken,
     };
 
     try {
@@ -120,13 +126,17 @@ export default function CotizadorSalon() {
         body: JSON.stringify(data)
       });
       
-      if (!res.ok) throw new Error('Error enviando cotización');
+      if (!res.ok) {
+        const resJson = await res.json().catch(() => null);
+        throw new Error(resJson?.error || 'Error enviando cotización');
+      }
 
       setMessage({ text: 'Tu solicitud ha sido enviada con éxito.', type: 'success' });
       setStep(4); // Success step
-    } catch (error) {
+    } catch (error: any) {
       console.error(error);
-      setMessage({ text: 'Error de conexión. Intenta contactarnos directo por WhatsApp.', type: 'error' });
+      setTurnstileReset((prev) => prev + 1);
+      setMessage({ text: error?.message || 'Error de conexión. Intenta contactarnos directo por WhatsApp.', type: 'error' });
     } finally {
       setLoading(false);
     }
@@ -286,6 +296,16 @@ export default function CotizadorSalon() {
           {step === 3 && (
             <motion.div key="step3" initial={{ opacity: 0, x: 20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -20 }} className="h-full flex flex-col">
               <form onSubmit={handleSubmit} className="flex-1 flex flex-col">
+                <input
+                  type="text"
+                  name="website_url"
+                  value={honeypot}
+                  onChange={(e) => setHoneypot(e.target.value)}
+                  tabIndex={-1}
+                  autoComplete="off"
+                  aria-hidden="true"
+                  className="sr-only"
+                />
                 <div className="flex-1">
                   <span className="text-[var(--color-waldorf-terracotta)] font-bold text-sm tracking-widest uppercase block mb-2">Último Paso</span>
                   <h2 className="text-4xl font-serif font-bold text-[var(--color-waldorf-moss)] mb-8">Tus Datos</h2>
@@ -309,6 +329,7 @@ export default function CotizadorSalon() {
                     <p className="text-xs text-gray-500 mb-4">Al enviar, confirmas que aceptas las condiciones de arriendo del espacio.</p>
                     <InputField label="Firma Digital (Tu Nombre)" value={firma} onChange={(e:any) => setFirma(e.target.value)} required placeholder="Escribe tu nombre" />
                   </div>
+                  <TurnstileField onTokenChange={setTurnstileToken} resetTrigger={turnstileReset} theme="light" className="mt-4" />
                 </div>
 
                 <div className="mt-8 flex justify-between items-center">

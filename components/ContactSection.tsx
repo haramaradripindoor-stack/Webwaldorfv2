@@ -4,12 +4,14 @@ import { useState, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Phone, Mail, MapPin, Send, Loader2, CheckCircle2, UserPlus } from 'lucide-react'
 import { getAttributionParams } from '@/lib/aiReferrer'
+import TurnstileField from '@/components/TurnstileField'
 
 export default function ContactSection() {
   const formRef = useRef<HTMLFormElement>(null)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [success, setSuccess] = useState(false)
   const [errorMsg, setErrorMsg] = useState('')
+  const [turnstileReset, setTurnstileReset] = useState(0)
 
   const handleDownloadVCard = () => {
     const vcardData = `BEGIN:VCARD
@@ -47,6 +49,7 @@ END:VCARD`
       user_email: formData.get('user_email'),
       message: formData.get('message'),
       website_url: formData.get('website_url'),
+      turnstile_token: formData.get('cf-turnstile-response'),
       ...attribution,
     }
 
@@ -62,12 +65,14 @@ END:VCARD`
       if (response.ok && result.success) {
         setSuccess(true)
         formRef.current?.reset()
+        setTurnstileReset((prev) => prev + 1)
       } else {
         throw new Error(result.error || 'Error del servidor')
       }
-    } catch (err) {
+    } catch (err: any) {
       console.error("Error enviando correo:", err)
-      setErrorMsg('Ocurrió un error al enviar tu mensaje. Por favor, contáctanos vía WhatsApp.')
+      setTurnstileReset((prev) => prev + 1)
+      setErrorMsg(err?.message || 'Ocurrió un error al enviar tu mensaje. Por favor, contáctanos vía WhatsApp.')
     } finally {
       setIsSubmitting(false)
     }
@@ -193,6 +198,8 @@ END:VCARD`
                 <label className="block text-sm font-semibold text-[var(--color-waldorf-text)] mb-1">Mensaje</label>
                 <textarea name="message" required rows={4} className="w-full bg-[var(--color-waldorf-cream)]/50 border border-[var(--color-waldorf-sage)]/20 rounded-xl px-4 py-3 focus:outline-none focus:border-[var(--color-waldorf-moss)] transition-colors resize-none" placeholder="¿En qué te podemos ayudar?"></textarea>
               </div>
+
+              <TurnstileField resetTrigger={turnstileReset} theme="light" />
 
               <button 
                 type="submit" 

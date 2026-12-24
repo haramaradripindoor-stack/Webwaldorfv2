@@ -2,7 +2,14 @@
 
 import { supabaseAdmin } from '@/lib/supabase-admin'
 import * as nodemailer from 'nodemailer'
+import { headers } from 'next/headers'
 import { z } from 'zod'
+import {
+  extractTurnstileToken,
+  getClientIpFromHeaders,
+  isHoneypotTriggered,
+  verifyTurnstileToken,
+} from '@/lib/security/turnstile'
 
 const transporter = nodemailer.createTransport({
   service: 'gmail',
@@ -22,10 +29,17 @@ const formSchema = z.object({
 export async function submitTeacher(formData: FormData) {
   try {
     // 0. Filtro Anti-spam Honeypot
-    const hp = formData.get('hp_website') as string
-    if (hp && hp.trim().length > 0) {
+    if (isHoneypotTriggered(formData.get('hp_website'))) {
       console.warn('Bot de spam interceptado por honeypot en submitTeacher')
       return { success: true } // Respuesta exitosa falsa para engañar al bot
+    }
+
+    const turnstile = await verifyTurnstileToken({
+      token: extractTurnstileToken(formData),
+      remoteIp: getClientIpFromHeaders(headers()),
+    })
+    if (!turnstile.ok) {
+      return { success: false, error: turnstile.error }
     }
 
     const rawData = {

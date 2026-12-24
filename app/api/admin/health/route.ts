@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { requireAdmin } from '@/lib/auth/requireAdmin';
 import { supabaseAdmin } from '@/lib/supabase-admin';
+import { isTurnstileEnabled } from '@/lib/security/turnstile';
 
 export const dynamic = 'force-dynamic';
 
@@ -102,22 +103,30 @@ export async function GET(req: Request) {
       id: 'ga4_web',
       label: 'GA4 Web Measurement ID',
       category: 'Medición & Ads',
-      configured: Boolean(process.env.NEXT_PUBLIC_GA_ID),
-      note: 'Etiqueta gtag.js en cliente (usa fallback si no se define env)',
+      configured: Boolean(process.env.NEXT_PUBLIC_GA_ID || process.env.NEXT_PUBLIC_GTM_ID),
+      note: process.env.NEXT_PUBLIC_GTM_ID
+        ? 'Gestionado vía GTM (gtag.js directo desactivado para evitar doble carga)'
+        : 'Etiqueta gtag.js en cliente (usa fallback si no se define env)',
     },
     {
       id: 'gtm',
       label: 'Google Tag Manager',
       category: 'Medición & Ads',
       configured: Boolean(process.env.NEXT_PUBLIC_GTM_ID),
-      note: 'Opcional si se usa gtag.js directo',
+      note: process.env.NEXT_PUBLIC_GTM_ID
+        ? 'Contenedor GTM activo (reemplaza gtag.js directo)'
+        : 'Opcional si se usa gtag.js directo',
     },
     {
       id: 'turnstile',
       label: 'Turnstile Anti-Spam',
       category: 'Infraestructura',
-      configured: Boolean(process.env.TURNSTILE_SECRET_KEY),
-      note: 'Honeypot activo en formularios; Turnstile opcional',
+      configured: isTurnstileEnabled(),
+      note: isTurnstileEnabled()
+        ? 'Turnstile invisible/managed + Honeypot activos en todos los formularios'
+        : process.env.TURNSTILE_SECRET_KEY || process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY
+          ? 'Configuración incompleta: requiere TURNSTILE_SECRET_KEY y NEXT_PUBLIC_TURNSTILE_SITE_KEY'
+          : 'Honeypot activo en formularios; configura Site Key + Secret Key para activar Turnstile',
     },
     {
       id: 'meta_pixel',
