@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Copy, Check, Image as ImageIcon, Loader2, Search, AlertTriangle, CheckCircle2, Trash2, Upload } from 'lucide-react';
+import { convertImageToWebp } from '@/lib/image-to-webp';
 
 type MediaAsset = {
   url: string;
@@ -132,8 +133,9 @@ export default function AdminMediaPage() {
     let uploadedCount = 0;
     try {
       for (const file of Array.from(files)) {
+        const processed = await convertImageToWebp(file, { maxDimension: 1800, quality: 0.85 });
         const fd = new FormData();
-        fd.append('file', file);
+        fd.append('file', processed.file);
         const res = await fetch('/api/admin/media', { method: 'POST', body: fd });
         const json = await res.json();
         if (!res.ok) throw new Error(json.error || `Error ${res.status} subiendo ${file.name}`);
@@ -144,8 +146,8 @@ export default function AdminMediaPage() {
         type: 'ok',
         text:
           uploadedCount === 1
-            ? 'Imagen subida a Supabase Storage (trekan_media).'
-            : `${uploadedCount} imágenes subidas a Supabase Storage (trekan_media).`,
+            ? 'Imagen optimizada a WebP y subida a Supabase Storage (trekan_media).'
+            : `${uploadedCount} imágenes optimizadas a WebP y subidas a Supabase Storage (trekan_media).`,
       });
     } catch (err: unknown) {
       setActionStatus({
