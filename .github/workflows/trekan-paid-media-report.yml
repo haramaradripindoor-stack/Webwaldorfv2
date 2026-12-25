@@ -46,6 +46,14 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Restore & Save GEO Baseline Cache
+        uses: actions/cache@v4
+        with:
+          path: reports/geo_baselines
+          key: geo-baseline-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: |
+            geo-baseline-
+
       - name: Generate Paid Media & GEO Report
         env:
           SITE_URL: ${{ secrets.SITE_URL || 'https://www.colegiowaldorftrekan.cl' }}

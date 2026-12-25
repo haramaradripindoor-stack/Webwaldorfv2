@@ -41,7 +41,6 @@ async function checkReadinessFiles(reqUrl?: string): Promise<FileCheck[]> {
   const fileCandidates: Array<{ label: string; paths: string[] }> = [
     { label: 'DESIGN.md', paths: [path.join(cwd, 'DESIGN.md')] },
     { label: '.agents/AGENTS.md', paths: [path.join(cwd, '.agents', 'AGENTS.md'), path.join(cwd, 'AGENTS.md')] },
-    { label: 'public/llms.txt', paths: [path.join(cwd, 'public', 'llms.txt')] },
   ];
 
   const fileResults: FileCheck[] = fileCandidates.map((item) => {
