@@ -15,6 +15,10 @@ import {
   FileText,
   Bot,
   MousePointerClick,
+  Download,
+  Mail,
+  RefreshCw,
+  AlertTriangle,
 } from 'lucide-react';
 
 type EnvCheck = {
@@ -60,6 +64,55 @@ type HealthResponse = {
   paidMediaConnected: boolean;
 };
 
+type LivePaidMediaReport = {
+  ok: boolean;
+  generatedAt: string;
+  today: string;
+  days: number;
+  fileName: string;
+  summary: {
+    metaSpend: number;
+    metaClicks: number;
+    metaLeads: number;
+    metaCpl: number;
+    gAdsSpend: number;
+    gAdsConv: number;
+    totalSpend: number;
+    gaSessions: number;
+    gaActiveUsers: number;
+    gaKeyEvents: number;
+    crmLeads: number | null;
+    crmEnrolled: number | null;
+    geoScorePct: number | null;
+    aiSessionsTotal: number | null;
+    alertsCount: number;
+  };
+  statuses: {
+    meta: string;
+    googleAds: string;
+    ga4: string;
+    crm: string;
+    geo: string;
+  };
+  alerts: Array<{ canal: string; campana: string; alertas: string }>;
+  actionNotes: Array<{ channel: string; code: string; message: string }>;
+  metaCampaigns: Array<{
+    campaign_name: string;
+    status: string;
+    spend: number;
+    clicks: number;
+    ctr: number;
+    leads: number;
+    cpl: number;
+  }>;
+  ga4Sources: Array<{
+    sessionSourceMedium: string;
+    sessions: number;
+    activeUsers: number;
+    keyEvents: number;
+  }>;
+};
+
 const BASE_DOMAIN = 'https://www.colegiowaldorftrekan.cl';
 
 export default function AdminAnaliticaPage() {
@@ -75,6 +128,14 @@ export default function AdminAnaliticaPage() {
   const [utmCampaign, setUtmCampaign] = useState('admision_2027_puerto_varas');
   const [utmContent, setUtmContent] = useState('');
   const [copiedUtm, setCopiedUtm] = useState(false);
+
+  // Paid Media 1-Click Report (Mkt 4)
+  const [reportDays, setReportDays] = useState<7 | 14 | 30>(30);
+  const [downloadingXlsx, setDownloadingXlsx] = useState(false);
+  const [loadingLiveReport, setLoadingLiveReport] = useState(false);
+  const [sendingEmailReport, setSendingEmailReport] = useState(false);
+  const [reportFeedback, setReportFeedback] = useState<{ type: 'ok' | 'error'; text: string } | null>(null);
+  const [liveReport, setLiveReport] = useState<LivePaidMediaReport | null>(null);
 
   useEffect(() => {
     try {
@@ -120,6 +181,84 @@ export default function AdminAnaliticaPage() {
       setTimeout(() => setCopiedUtm(false), 1800);
     } catch {
       // Sin portapapeles
+    }
+  };
+
+  const handleDownloadXlsx = async () => {
+    setDownloadingXlsx(true);
+    setReportFeedback(null);
+    try {
+      const res = await fetch(`/api/admin/paid-media/report?days=${reportDays}&format=xlsx`, {
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        const errJson = await res.json().catch(() => ({}));
+        throw new Error(errJson.error || `Error HTTP ${res.status} generando Excel`);
+      }
+      const blob = await res.blob();
+      const disposition = res.headers.get('Content-Disposition') || '';
+      const match = disposition.match(/filename="?([^"]+)"?/i);
+      const fileName = match?.[1] || `trekan_informe_paid_media_${new Date().toISOString().slice(0, 10)}.xlsx`;
+
+      const objectUrl = window.URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = objectUrl;
+      anchor.download = fileName;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.URL.revokeObjectURL(objectUrl);
+
+      setReportFeedback({ type: 'ok', text: `Excel descargado: ${fileName}` });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo descargar el Excel';
+      setReportFeedback({ type: 'error', text: message });
+    } finally {
+      setDownloadingXlsx(false);
+    }
+  };
+
+  const handleLoadLiveReport = async () => {
+    setLoadingLiveReport(true);
+    setReportFeedback(null);
+    try {
+      const res = await fetch(`/api/admin/paid-media/report?days=${reportDays}&format=json`, {
+        cache: 'no-store',
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || `Error HTTP ${res.status} consultando métricas`);
+      }
+      setLiveReport(json as LivePaidMediaReport);
+      setReportFeedback({ type: 'ok', text: `Resumen en vivo actualizado (${reportDays} días).` });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo cargar el resumen en vivo';
+      setReportFeedback({ type: 'error', text: message });
+    } finally {
+      setLoadingLiveReport(false);
+    }
+  };
+
+  const handleSendEmailReport = async () => {
+    setSendingEmailReport(true);
+    setReportFeedback(null);
+    try {
+      const res = await fetch('/api/admin/paid-media/report', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ days: reportDays }),
+      });
+      const json = await res.json();
+      if (!res.ok || !json.ok) {
+        throw new Error(json.error || `Error HTTP ${res.status} enviando correo`);
+      }
+      const dest = Array.isArray(json.sentTo) ? json.sentTo.join(', ') : 'correo configurado';
+      setReportFeedback({ type: 'ok', text: `Informe .xlsx enviado por correo a ${dest}.` });
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'No se pudo enviar el informe por correo';
+      setReportFeedback({ type: 'error', text: message });
+    } finally {
+      setSendingEmailReport(false);
     }
   };
 
@@ -562,24 +701,237 @@ export default function AdminAnaliticaPage() {
         </section>
 
         <section className="rounded-2xl border border-[#946820]/30 bg-[var(--color-waldorf-paper)] p-6 shadow-sm">
-          <p className="text-xs font-bold uppercase tracking-widest text-[#946820]">
-            Mkt 4 · Paid Media Read-Only (Fase 2)
-          </p>
-          <h3 className="mt-1 font-serif text-lg font-bold text-[var(--color-waldorf-moss)]">
-            {health.paidMediaConnected
-              ? 'Credenciales de lectura detectadas'
-              : 'Vista ejecutiva de pauta (Fase 2 opcional)'}
-          </h3>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-widest text-[#946820]">
+                Mkt 4 · Paid Media Read-Only (Fase 2)
+              </p>
+              <h3 className="mt-1 font-serif text-lg font-bold text-[var(--color-waldorf-moss)]">
+                {health.paidMediaConnected
+                  ? 'Credenciales de lectura detectadas'
+                  : 'Vista ejecutiva de pauta (Fase 2 opcional)'}
+              </h3>
+            </div>
+            <div className="flex items-center gap-1 rounded-xl border border-[var(--color-waldorf-sage)]/25 bg-white p-1">
+              {([7, 14, 30] as const).map((d) => (
+                <button
+                  key={d}
+                  type="button"
+                  onClick={() => setReportDays(d)}
+                  className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${
+                    reportDays === d
+                      ? 'bg-[var(--color-waldorf-moss)] text-[var(--color-waldorf-paper)]'
+                      : 'text-[var(--color-waldorf-moss)] hover:bg-[var(--color-waldorf-cream)]'
+                  }`}
+                >
+                  {d}d
+                </button>
+              ))}
+            </div>
+          </div>
+
           <p className="mt-2 text-sm leading-relaxed text-[var(--color-waldorf-text-light)]">
             {health.paidMediaConnected
-              ? 'El proyecto ya posee variables de GA4 / Ads configuradas en servidor. Por seguridad, la gestión de pujas se mantiene fuera de /admin; usa el reporte de solo lectura CLI o MCP trekan-paid-media.'
+              ? 'Descarga el libro Excel nativo (.xlsx) al instante, revisa métricas en vivo o envía el informe por correo. Remoto automático (sin gastar cupos de Vercel Cron): cron-job.org hacia /api/cron/paid-media-alerts y GitHub Actions.'
               : 'Conecta GA4_PROPERTY_ID junto a GOOGLE_ADS_CUSTOMER_ID o META_ACCESS_TOKEN en servidor para habilitar métricas read-only de CPL, CTR y gasto.'}
           </p>
-          <code className="mt-4 block rounded-xl bg-[#1A3526] px-3.5 py-2.5 text-xs text-[#F4EEDF]">
-            npm run report:paid-media
-          </code>
+
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <button
+              type="button"
+              onClick={handleDownloadXlsx}
+              disabled={downloadingXlsx}
+              className="inline-flex items-center gap-2 rounded-xl bg-[var(--color-waldorf-moss)] px-4 py-2.5 text-xs font-bold text-[var(--color-waldorf-paper)] transition-colors hover:bg-[#1A3526] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {downloadingXlsx ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              {downloadingXlsx ? 'Generando Excel…' : `Descargar Excel (${reportDays}d)`}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleLoadLiveReport}
+              disabled={loadingLiveReport}
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--color-waldorf-moss)]/30 bg-white px-4 py-2.5 text-xs font-bold text-[var(--color-waldorf-moss)] transition-colors hover:bg-[var(--color-waldorf-cream)] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {loadingLiveReport ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+              {loadingLiveReport ? 'Consultando APIs…' : 'Ver Resumen Live'}
+            </button>
+
+            <button
+              type="button"
+              onClick={handleSendEmailReport}
+              disabled={sendingEmailReport}
+              className="inline-flex items-center gap-2 rounded-xl border border-[#946820]/40 bg-white px-4 py-2.5 text-xs font-bold text-[#946820] transition-colors hover:bg-[#946820]/10 disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              {sendingEmailReport ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mail className="h-4 w-4" />}
+              {sendingEmailReport ? 'Enviando…' : 'Enviar por Email (.xlsx)'}
+            </button>
+          </div>
+
+          {reportFeedback && (
+            <p
+              className={`mt-3 rounded-xl px-3 py-2 text-xs font-medium ${
+                reportFeedback.type === 'ok'
+                  ? 'bg-[var(--color-waldorf-sage)]/15 text-[var(--color-waldorf-moss)]'
+                  : 'bg-[#A84126]/10 text-[#A84126]'
+              }`}
+            >
+              {reportFeedback.text}
+            </p>
+          )}
+
+          <div className="mt-4 space-y-1.5 rounded-xl bg-[#1A3526] px-3.5 py-2.5 text-[11px] text-[#F4EEDF]">
+            <p className="font-mono">CLI local: npm run report:paid-media · Benchmark IA: npm run report:geo</p>
+          </div>
         </section>
       </div>
+
+      {liveReport && (
+        <section className="rounded-2xl border border-[var(--color-waldorf-sage)]/25 bg-white p-6 shadow-sm">
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[var(--color-waldorf-sage)]/15 pb-4">
+            <div>
+              <h3 className="font-serif text-xl font-bold text-[var(--color-waldorf-moss)]">
+                Informe Paid Media en Vivo · Últimos {liveReport.days} días
+              </h3>
+              <p className="text-xs text-[var(--color-waldorf-text-light)]">
+                Generado {new Date(liveReport.generatedAt).toLocaleString('es-CL')} · Meta ({liveReport.statuses.meta}) · Ads ({liveReport.statuses.googleAds}) · GA4 ({liveReport.statuses.ga4}) · SEO/GEO ({liveReport.statuses.geo})
+              </p>
+            </div>
+            <span
+              className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold ${
+                liveReport.alerts.length > 0
+                  ? 'bg-[#A84126]/10 text-[#A84126]'
+                  : 'bg-[var(--color-waldorf-sage)]/15 text-[var(--color-waldorf-moss)]'
+              }`}
+            >
+              {liveReport.alerts.length > 0 ? <AlertTriangle className="h-3.5 w-3.5" /> : <CheckCircle2 className="h-3.5 w-3.5" />}
+              {liveReport.alerts.length} alerta(s) activa(s)
+            </span>
+          </div>
+
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            <div className="rounded-xl bg-[var(--color-waldorf-cream)] p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-text-light)]">Gasto Meta</p>
+              <p className="mt-1 font-serif text-xl font-bold text-[var(--color-waldorf-moss)]">
+                ${liveReport.summary.metaSpend.toLocaleString('es-CL')}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--color-waldorf-cream)] p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-text-light)]">Leads Meta</p>
+              <p className="mt-1 font-serif text-xl font-bold text-[var(--color-waldorf-moss)]">
+                {liveReport.summary.metaLeads}
+              </p>
+              <p className="text-[11px] text-[var(--color-waldorf-text-light)]">
+                CPL ${liveReport.summary.metaCpl.toLocaleString('es-CL')}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--color-waldorf-cream)] p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-text-light)]">Sesiones GA4</p>
+              <p className="mt-1 font-serif text-xl font-bold text-[var(--color-waldorf-moss)]">
+                {liveReport.summary.gaSessions}
+              </p>
+              <p className="text-[11px] text-[var(--color-waldorf-text-light)]">
+                {liveReport.summary.gaKeyEvents} eventos clave
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--color-waldorf-cream)] p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-text-light)]">Tráfico IA GA4</p>
+              <p className="mt-1 font-serif text-xl font-bold text-[var(--color-waldorf-moss)]">
+                {liveReport.summary.aiSessionsTotal ?? '—'}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--color-waldorf-cream)] p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-text-light)]">Score SEO/GEO</p>
+              <p className="mt-1 font-serif text-xl font-bold text-[var(--color-waldorf-moss)]">
+                {liveReport.summary.geoScorePct !== null ? `${liveReport.summary.geoScorePct}%` : '—'}
+              </p>
+            </div>
+            <div className="rounded-xl bg-[var(--color-waldorf-cream)] p-3">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--color-waldorf-text-light)]">Leads CRM</p>
+              <p className="mt-1 font-serif text-xl font-bold text-[var(--color-waldorf-moss)]">
+                {liveReport.summary.crmLeads ?? '—'}
+              </p>
+              <p className="text-[11px] text-[var(--color-waldorf-text-light)]">
+                {liveReport.summary.crmEnrolled ?? 0} matriculados
+              </p>
+            </div>
+          </div>
+
+          {liveReport.actionNotes.length > 0 && (
+            <div className="mt-4 space-y-2 rounded-xl border border-[#946820]/30 bg-[var(--color-waldorf-paper)] p-3.5 text-xs">
+              {liveReport.actionNotes.map((note) => (
+                <p key={`${note.channel}-${note.code}`} className="text-[var(--color-waldorf-moss)]">
+                  <strong className="text-[#946820]">{note.channel} ({note.code}):</strong> {note.message}
+                </p>
+              ))}
+            </div>
+          )}
+
+          <div className="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div>
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--color-waldorf-sage)]">
+                Top Campañas Meta Ads
+              </h4>
+              {liveReport.metaCampaigns.length === 0 ? (
+                <p className="text-xs text-[var(--color-waldorf-text-light)]">Sin campañas devueltas por Meta Ads API.</p>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-[var(--color-waldorf-sage)]/15">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)]">
+                      <tr>
+                        <th className="px-3 py-2 font-bold">Campaña</th>
+                        <th className="px-3 py-2 font-bold">Estado</th>
+                        <th className="px-3 py-2 text-right font-bold">Gasto</th>
+                        <th className="px-3 py-2 text-right font-bold">Leads</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--color-waldorf-sage)]/10">
+                      {liveReport.metaCampaigns.map((c, idx) => (
+                        <tr key={`${c.campaign_name}-${idx}`}>
+                          <td className="max-w-[220px] truncate px-3 py-2 font-medium">{c.campaign_name}</td>
+                          <td className="px-3 py-2 text-[11px]">{c.status}</td>
+                          <td className="px-3 py-2 text-right">${c.spend.toLocaleString('es-CL')}</td>
+                          <td className="px-3 py-2 text-right font-bold">{c.leads}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--color-waldorf-sage)]">
+                GA4 · Top Fuentes / Medios
+              </h4>
+              {liveReport.ga4Sources.length === 0 ? (
+                <p className="text-xs text-[var(--color-waldorf-text-light)]">Sin sesiones GA4 devueltas en el rango.</p>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-[var(--color-waldorf-sage)]/15">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)]">
+                      <tr>
+                        <th className="px-3 py-2 font-bold">Fuente / Medio</th>
+                        <th className="px-3 py-2 text-right font-bold">Sesiones</th>
+                        <th className="px-3 py-2 text-right font-bold">Eventos</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--color-waldorf-sage)]/10">
+                      {liveReport.ga4Sources.map((s) => (
+                        <tr key={s.sessionSourceMedium}>
+                          <td className="max-w-[220px] truncate px-3 py-2 font-mono">{s.sessionSourceMedium}</td>
+                          <td className="px-3 py-2 text-right">{s.sessions}</td>
+                          <td className="px-3 py-2 text-right font-bold">{s.keyEvents}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }

@@ -1,0 +1,92 @@
+name: Trekan Paid Media & GEO Report
+
+on:
+  schedule:
+    # Todos los lunes a las 11:00 UTC (08:00 Chile UTC-3)
+    - cron: '0 11 * * 1'
+  workflow_dispatch:
+    inputs:
+      days:
+        description: 'Ventana en días (7, 14 o 30)'
+        required: true
+        default: '30'
+        type: choice
+        options:
+          - '30'
+          - '14'
+          - '7'
+      geo_benchmark:
+        description: 'Incluir Benchmark Multi-LLM (Share of Voice IA)'
+        required: true
+        default: true
+        type: boolean
+      send_email:
+        description: 'Enviar .xlsx por correo vía Resend (requiere RESEND_API_KEY)'
+        required: true
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  paid-media-report:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Paid Media & GEO Report
+        env:
+          SITE_URL: ${{ secrets.SITE_URL || 'https://www.colegiowaldorftrekan.cl' }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          META_AD_ACCOUNT_ID: ${{ secrets.META_AD_ACCOUNT_ID }}
+          META_MANAGEMENT_TOKEN: ${{ secrets.META_MANAGEMENT_TOKEN }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          GA4_PROPERTY_ID: ${{ secrets.GA4_PROPERTY_ID }}
+          GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
+          GOOGLE_OAUTH_CLIENT_SECRET: ${{ secrets.GOOGLE_OAUTH_CLIENT_SECRET }}
+          GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
+          GOOGLE_ADS_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_CUSTOMER_ID }}
+          GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          PAID_MEDIA_REPORT_EMAIL: ${{ secrets.PAID_MEDIA_REPORT_EMAIL }}
+          RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
+        run: |
+          DAYS="${{ inputs.days || '30' }}"
+          GEO_BENCHMARK="${{ inputs.geo_benchmark }}"
+          SEND_EMAIL="${{ inputs.send_email }}"
+          FLAGS="--days ${DAYS}"
+          if [ "${GEO_BENCHMARK}" != "false" ]; then
+            FLAGS="${FLAGS} --geo-benchmark"
+          fi
+          if [ "${SEND_EMAIL}" != "false" ] && [ -n "${RESEND_API_KEY}" ]; then
+            FLAGS="${FLAGS} --email"
+          else
+            echo "Envío de email omitido (sin RESEND_API_KEY o desactivado manualmente)."
+          fi
+          node scripts/trekan_paid_media_report.mjs ${FLAGS}
+
+      - name: Upload Report Artifacts (.xlsx & .md)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trekan-paid-media-report-${{ github.run_number }}
+          path: |
+            reports/*.xlsx
+            reports/*.md
+          retention-days: 90

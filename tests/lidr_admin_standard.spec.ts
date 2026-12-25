@@ -26,6 +26,15 @@ test.describe('LIDR Admin Standard v2 & AEO Readiness', () => {
     const apiRes = await request.get('/api/admin/health');
     expect(apiRes.status()).toBe(401);
 
+    const paidMediaGet = await request.get('/api/admin/paid-media/report');
+    expect(paidMediaGet.status()).toBe(401);
+
+    const paidMediaPost = await request.post('/api/admin/paid-media/report', { data: { days: 30 } });
+    expect(paidMediaPost.status()).toBe(401);
+
+    const cronAlertsRes = await request.get('/api/cron/paid-media-alerts');
+    expect(cronAlertsRes.status()).toBe(401);
+
     await page.goto('/admin/analitica');
     await expect(page).toHaveURL(/\/login/);
   });
