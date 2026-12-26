@@ -22,7 +22,7 @@ export default function ImmersiveTestimonials() {
   ]
 
   const testimonialsRow2 = [
-    { text: "Verlos amasar el pan cada semana es mágico.", author: "Familia de Jardín Infantil", media: "/imagenes-web/fiesta de la luz202610.jpg", type: "image", objectPos: "object-center" },
+    { text: "Verlos amasar el pan cada semana es mágico.", author: "Familia de Jardín Infantil", media: "/imagenes-web/fiesta%20de%20la%20luz202610.jpg", type: "image", objectPos: "object-center" },
     { text: "Aprenden matemáticas tejiendo y cantando.", author: "Apoderado de 3° Básico", media: "/imagenes-web/fiestas-2026/_MG_5482.webp", type: "image", objectPos: "object-center" },
     { text: "No hay notas, hay un profundo respeto por sus ritmos.", author: "Familia de Kinder", media: "/imagenes-web/fiestas-2026/_MG_5500.webp", type: "image", objectPos: "object-center" },
     { text: "El vínculo con su Maestro Guía es para toda la vida.", author: "Familia de 5° Básico", media: "/imagenes-web/fiestas-2026/_MG_5514.webp", type: "image", objectPos: "object-center" }

@@ -151,7 +151,7 @@ const pillars = [
     tag: 'Naturaleza y celebración',
     description: 'Fiestas de la Cosecha, Faroles, Espiral de Adviento. Marcamos el ritmo de la naturaleza celebrando juntos los cambios de cada estación.',
     icon: Trees,
-    image: '/imagenes-web/fiesta de la luz20268.jpg',
+    image: '/imagenes-web/fiesta%20de%20la%20luz20268.jpg',
     color: 'bg-[var(--color-waldorf-sage)]'
   },
   {

@@ -11,5 +11,5 @@ export default function supabaseLoader({ src, width, quality }) {
   }
 
   // Todos los assets locales (/imagenes-web, /assets, /brand, etc.) se sirven directo desde el CDN local / Vercel
-  return src;
+  return src.replace(/ /g, '%20');
 }

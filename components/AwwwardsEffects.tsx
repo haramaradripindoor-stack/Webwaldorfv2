@@ -1,13 +1,38 @@
 'use client';
 
 import { usePathname } from 'next/navigation';
-import React, { useEffect, useState } from 'react';
+import React, { Component, ReactNode, useEffect, useState } from 'react';
 import dynamic from 'next/dynamic';
 
-const MagneticCursor = dynamic(() => import('@/components/MagneticCursor'), { ssr: false });
-const SmoothScroll = dynamic(() => import('@/components/SmoothScroll'), { ssr: false });
+const MagneticCursor = dynamic(() => import('@/components/MagneticCursor'), {
+  ssr: false,
+  loading: () => null,
+});
+const SmoothScroll = dynamic(() => import('@/components/SmoothScroll'), {
+  ssr: false,
+  loading: () => null,
+});
 
-export default function AwwwardsEffects({ children }: { children: React.ReactNode }) {
+class EffectsErrorBoundary extends Component<
+  { children: ReactNode },
+  { hasError: boolean }
+> {
+  state = { hasError: false };
+
+  static getDerivedStateFromError() {
+    return { hasError: true };
+  }
+
+  componentDidCatch(error: Error) {
+    console.warn('[AwwwardsEffects] Efecto visual omitido:', error.message);
+  }
+
+  render() {
+    return this.state.hasError ? null : this.props.children;
+  }
+}
+
+export default function AwwwardsEffects({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const [isClient, setIsClient] = useState(false);
 
@@ -17,17 +42,17 @@ export default function AwwwardsEffects({ children }: { children: React.ReactNod
 
   const isAdmin = pathname?.startsWith('/admin') || pathname?.startsWith('/login');
 
-  if (!isClient || isAdmin) {
-    return <>{children}</>;
-  }
-
+  // Nunca desmontar ni envolver {children} tras hidratar o cargar chunks dinámicos
   return (
     <>
-      <MagneticCursor />
-      <div className="awwwards-noise" />
-      <SmoothScroll>
-        {children}
-      </SmoothScroll>
+      {children}
+      {isClient && !isAdmin && (
+        <EffectsErrorBoundary>
+          <MagneticCursor />
+          <div className="awwwards-noise" />
+          <SmoothScroll />
+        </EffectsErrorBoundary>
+      )}
     </>
   );
 }

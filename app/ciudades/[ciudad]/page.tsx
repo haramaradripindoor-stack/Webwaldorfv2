@@ -1,52 +1,76 @@
 import { Metadata } from 'next';
+import dynamic from 'next/dynamic';
+import { notFound } from 'next/navigation';
 import Navbar from '@/components/Navbar';
 import Hero from '@/components/Hero';
 import TextReveal from '@/components/TextReveal';
-import PedagogiaHorizontal from '@/components/PedagogiaHorizontal';
-import ActividadesSection from '@/components/ActividadesSection';
-import NewsSection from '@/components/NewsSection';
-import BentoGrid from '@/components/BentoGrid';
 import MasonryGallery from '@/components/MasonryGallery';
-import TeamSection from '@/components/TeamSection';
-import ComunidadSection from '@/components/ComunidadSection';
-import ImmersiveTestimonials from '@/components/ImmersiveTestimonials';
-import FAQSection from '@/components/FAQSection';
-import MicroSegmentador from '@/components/MicroSegmentador';
-import DeslizadorCompromiso from '@/components/DeslizadorCompromiso';
-import ContactSection from '@/components/ContactSection';
-import MapSection from '@/components/MapSection';
-import InstagramSection from '@/components/InstagramSection';
-import RadicalTransparency from '@/components/RadicalTransparency';
 import Footer from '@/components/Footer';
 import { getMarkdownPosts } from '@/lib/markdown';
 import ADMISION_CONFIG from '@/config/admision';
 
+const PedagogiaHorizontal = dynamic(() => import('@/components/PedagogiaHorizontal'));
+const ActividadesSection = dynamic(() => import('@/components/ActividadesSection'));
+const NewsSection = dynamic(() => import('@/components/NewsSection'));
+const BentoGrid = dynamic(() => import('@/components/BentoGrid'));
+const TeamSection = dynamic(() => import('@/components/TeamSection'));
+const ComunidadSection = dynamic(() => import('@/components/ComunidadSection'));
+const ImmersiveTestimonials = dynamic(() => import('@/components/ImmersiveTestimonials'), { ssr: false });
+const FAQSection = dynamic(() => import('@/components/FAQSection'));
+const MicroSegmentador = dynamic(() => import('@/components/MicroSegmentador'), { ssr: false });
+const DeslizadorCompromiso = dynamic(() => import('@/components/DeslizadorCompromiso'), { ssr: false });
+const ContactSection = dynamic(() => import('@/components/ContactSection'));
+const MapSection = dynamic(() => import('@/components/MapSection'), { ssr: false });
+const InstagramSection = dynamic(() => import('@/components/InstagramSection'), { ssr: false });
+const RadicalTransparency = dynamic(() => import('@/components/RadicalTransparency'));
+
+const CITY_CONFIG: Record<string, { label: string; lat: number; lon: number; extraKeywords: string[] }> = {
+  'puerto-varas': {
+    label: 'Puerto Varas',
+    lat: -41.3195,
+    lon: -72.9854,
+    extraKeywords: ['colegios puerto varas', 'jardin infantil puerto varas', 'educacion alternativa puerto varas', 'colegio sin pantallas puerto varas'],
+  },
+  'puerto-montt': { label: 'Puerto Montt', lat: -41.4693, lon: -72.9424, extraKeywords: ['colegios puerto montt', 'educacion alternativa puerto montt'] },
+  'frutillar': { label: 'Frutillar', lat: -41.1274, lon: -73.0287, extraKeywords: ['colegios frutillar', 'educacion alternativa frutillar'] },
+  'osorno': { label: 'Osorno', lat: -40.5739, lon: -73.1336, extraKeywords: ['colegios osorno'] },
+  'llanquihue': { label: 'Llanquihue', lat: -41.2581, lon: -73.0084, extraKeywords: ['colegios llanquihue', 'jardin infantil llanquihue'] },
+  'santiago': { label: 'Santiago', lat: -33.4489, lon: -70.6693, extraKeywords: ['migrar al sur colegio waldorf', 'colegio puerto varas desde santiago'] },
+  'valdivia': { label: 'Valdivia', lat: -39.8142, lon: -73.2459, extraKeywords: ['colegio waldorf sur de chile'] },
+  'chiloe': { label: 'Chiloé', lat: -42.4823, lon: -73.7644, extraKeywords: ['colegio waldorf los lagos'] },
+};
+
 // Generar rutas estáticas para estas ciudades clave
 export function generateStaticParams() {
-  return [
-    { ciudad: 'puerto-varas' },
-    { ciudad: 'puerto-montt' },
-    { ciudad: 'frutillar' },
-    { ciudad: 'osorno' },
-    { ciudad: 'llanquihue' },
-    { ciudad: 'santiago' }, // Para atrapar a las familias que quieren migrar al sur
-    { ciudad: 'valdivia' },
-    { ciudad: 'chiloe' }
-  ];
+  return Object.keys(CITY_CONFIG).map((ciudad) => ({ ciudad }));
 }
 
 // Meta-Tags dinámicos hiper-optimizados por ciudad
 export async function generateMetadata({ params }: { params: { ciudad: string } }): Promise<Metadata> {
-  const ciudadLimpia = params.ciudad.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
+  const slug = params.ciudad.toLowerCase();
+  const city = CITY_CONFIG[slug];
+  if (!city) {
+    return { title: 'Ciudad no encontrada | Colegio Waldorf Trekan' };
+  }
+
+  const ciudadLimpia = city.label;
   const title = `Colegio Waldorf ${ciudadLimpia} | Educación hacia la libertad en Trekan`;
-  const description = `¿Buscas un Colegio Waldorf cerca de ${ciudadLimpia}? Conoce Trekan, una comunidad educativa en el sur de Chile basada en la Pedagogía Waldorf.`;
-  const canonicalUrl = `https://www.colegiowaldorftrekan.cl/colegio-waldorf-${params.ciudad}`;
-  
+  const description = `¿Buscas un Colegio Waldorf cerca de ${ciudadLimpia}? Conoce Trekan en Puerto Varas: jardín infantil y educación básica sin pantallas en el sur de Chile.`;
+  const canonicalUrl = `https://www.colegiowaldorftrekan.cl/colegio-waldorf-${slug}`;
+  const baseKeywords = [
+    `colegio waldorf ${ciudadLimpia.toLowerCase()}`,
+    `educacion waldorf ${ciudadLimpia.toLowerCase()}`,
+    `escuela waldorf ${ciudadLimpia.toLowerCase()}`,
+    'pedagogia waldorf',
+    'sur de chile',
+    ...city.extraKeywords,
+  ];
+
   return {
     metadataBase: new URL('https://www.colegiowaldorftrekan.cl'),
     title,
     description,
-    keywords: `colegio waldorf ${ciudadLimpia}, educacion waldorf ${ciudadLimpia}, escuela waldorf ${ciudadLimpia}, pedagogia waldorf, sur de chile`,
+    keywords: baseKeywords.join(', '),
     alternates: {
       canonical: canonicalUrl,
     },
@@ -79,8 +103,14 @@ export const revalidate = 3600; // Cache de 1 hora — contenido estático SEO
 
 
 export default async function RegionalPage({ params }: { params: { ciudad: string } }) {
-  const ciudadLimpia = params.ciudad.split('-').map(w => w.charAt(0).toUpperCase() + w.slice(1)).join(' ');
-  
+  const slug = params.ciudad.toLowerCase();
+  const city = CITY_CONFIG[slug];
+  if (!city) {
+    notFound();
+  }
+
+  const ciudadLimpia = city.label;
+
   const regionalHeroData = {
     title: `Comunidad Waldorf cerca de ${ciudadLimpia}`,
     subtitle: `A minutos de tu hogar. Un espacio de naturaleza, arte y ciencia donde la infancia camina con reverencia y propósito.`,
@@ -92,20 +122,6 @@ export default async function RegionalPage({ params }: { params: { ciudad: strin
   const masonryData = null;
   const displayNews = getMarkdownPosts('_noticias').slice(0, 5);
 
-  // Coordenadas geográficas para anclar el LocalBusiness al mapa zonal
-  const geoMap: Record<string, { lat: number, lon: number }> = {
-    'puerto-varas': { lat: -41.3195, lon: -72.9854 },
-    'puerto-montt': { lat: -41.4693, lon: -72.9424 },
-    'frutillar': { lat: -41.1274, lon: -73.0287 },
-    'osorno': { lat: -40.5739, lon: -73.1336 },
-    'llanquihue': { lat: -41.2581, lon: -73.0084 },
-    'santiago': { lat: -33.4489, lon: -70.6693 },
-    'valdivia': { lat: -39.8142, lon: -73.2459 },
-    'chiloe': { lat: -42.4823, lon: -73.7644 }
-  };
-
-  const cityGeo = geoMap[params.ciudad.toLowerCase()] || geoMap['puerto-varas'];
-
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "School",
@@ -114,7 +130,7 @@ export default async function RegionalPage({ params }: { params: { ciudad: strin
     "description": `Comunidad educativa Waldorf recibiendo familias de ${ciudadLimpia} y el sur de Chile.`,
     "mainEntityOfPage": {
       "@type": "WebPage",
-      "@id": `https://www.colegiowaldorftrekan.cl/colegio-waldorf-${params.ciudad.toLowerCase()}`
+      "@id": `https://www.colegiowaldorftrekan.cl/colegio-waldorf-${slug}`
     },
     "address": {
       "@type": "PostalAddress",
@@ -124,10 +140,10 @@ export default async function RegionalPage({ params }: { params: { ciudad: strin
     },
     "geo": {
       "@type": "GeoCoordinates",
-      "latitude": cityGeo.lat,
-      "longitude": cityGeo.lon
+      "latitude": city.lat,
+      "longitude": city.lon
     },
-    "url": `https://www.colegiowaldorftrekan.cl/colegio-waldorf-${params.ciudad.toLowerCase()}`,
+    "url": `https://www.colegiowaldorftrekan.cl/colegio-waldorf-${slug}`,
     "telephone": "+56967765106",
     "sameAs": [
       "https://www.instagram.com/waldorftrekanpv/",

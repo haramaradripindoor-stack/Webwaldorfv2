@@ -4,7 +4,7 @@ import { ReactLenis } from 'lenis/react'
 import { ReactNode, useEffect, useRef, useState } from 'react'
 import gsap from 'gsap'
 
-export default function SmoothScroll({ children }: { children: ReactNode }) {
+export default function SmoothScroll({ children }: { children?: ReactNode }) {
   const lenisRef = useRef<any>(null)
   const [reduceMotion, setReduceMotion] = useState(false)
 
