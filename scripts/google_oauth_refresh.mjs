@@ -5,12 +5,13 @@ import crypto from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { OAuth2Client } from 'google-auth-library';
 import { REPO_ROOT, loadLocalEnv } from './lib/trekan_paid_media_core.mjs';
-import { fetchTrekanGa4Report, auditTrekanGoogleAds } from './lib/trekan_google_mcp.mjs';
+import { fetchTrekanGa4Report, auditTrekanGoogleAds, fetchTrekanSearchConsoleQueries } from './lib/trekan_google_mcp.mjs';
 
 const SCOPES = [
   'https://www.googleapis.com/auth/adwords',
   'https://www.googleapis.com/auth/analytics.readonly',
   'https://www.googleapis.com/auth/analytics.edit',
+  'https://www.googleapis.com/auth/webmasters.readonly',
 ];
 
 function parseArgs(argv) {
@@ -96,13 +97,15 @@ function openUrlInBrowser(url) {
 
 async function verifyUpdatedEnv(clientId) {
   const freshEnv = loadLocalEnv(REPO_ROOT, clientId);
-  const [ga4, gads] = await Promise.all([
+  const [ga4, gads, gsc] = await Promise.all([
     fetchTrekanGa4Report(freshEnv, { startDate: '7daysAgo', endDate: 'today' }),
     auditTrekanGoogleAds(freshEnv, { dateRange: 'LAST_7_DAYS' }),
+    fetchTrekanSearchConsoleQueries(freshEnv, { client: clientId || 'trekan', days: 7, rowLimit: 5 }),
   ]);
 
   console.log(`   - Verificación GA4: ${ga4.ok ? `OK (${ga4.overview?.sessions ?? 0} sesiones 7d)` : `${ga4.code} (${ga4.error})`}`);
   console.log(`   - Verificación Google Ads: ${gads.ok ? `OK (${gads.campaigns?.length ?? 0} campañas)` : `${gads.code} (${gads.error})`}`);
+  console.log(`   - Verificación Search Console: ${gsc.ok ? `OK (${gsc.queries?.length ?? 0} consultas 7d)` : `${gsc.code} (${gsc.error})`}`);
 }
 
 async function main() {

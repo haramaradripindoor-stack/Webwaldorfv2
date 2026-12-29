@@ -9,12 +9,12 @@ on:
       days:
         description: 'Ventana en días (7, 14 o 30)'
         required: true
-        default: '30'
+        default: '7'
         type: choice
         options:
-          - '30'
-          - '14'
           - '7'
+          - '14'
+          - '30'
       geo_benchmark:
         description: 'Incluir Benchmark Multi-LLM (Share of Voice IA)'
         required: true
@@ -68,6 +68,8 @@ jobs:
           GOOGLE_OAUTH_REFRESH_TOKEN: ${{ secrets.GOOGLE_OAUTH_REFRESH_TOKEN }}
           GOOGLE_ADS_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_CUSTOMER_ID }}
           GOOGLE_ADS_LOGIN_CUSTOMER_ID: ${{ secrets.GOOGLE_ADS_LOGIN_CUSTOMER_ID }}
+          GSC_SITE_URL: ${{ secrets.GSC_SITE_URL }}
+          COMPETITOR_ALIASES: ${{ secrets.COMPETITOR_ALIASES }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
@@ -75,7 +77,7 @@ jobs:
           PAID_MEDIA_REPORT_EMAIL: ${{ secrets.PAID_MEDIA_REPORT_EMAIL }}
           RESEND_FROM_EMAIL: ${{ secrets.RESEND_FROM_EMAIL }}
         run: |
-          DAYS="${{ inputs.days || '30' }}"
+          DAYS="${{ inputs.days || '7' }}"
           GEO_BENCHMARK="${{ inputs.geo_benchmark }}"
           SEND_EMAIL="${{ inputs.send_email }}"
           FLAGS="--days ${DAYS}"

@@ -514,3 +514,154 @@ export async function fetchTrekanGoogleAdsKeywords(env, options = {}) {
     })),
   };
 }
+
+const GSC_API = 'https://www.googleapis.com/webmasters/v3';
+const GSC_SCOPES = ['https://www.googleapis.com/auth/webmasters.readonly'];
+
+function toIsoDateDaysAgo(daysAgo) {
+  const d = new Date();
+  d.setUTCDate(d.getUTCDate() - daysAgo);
+  return d.toISOString().slice(0, 10);
+}
+
+function classifyGscQuery({ position, impressions, ctrPct }) {
+  if (position <= 3 && impressions >= 10 && ctrPct < 5) {
+    return 'CTR bajo (revisar title/snippet/AI Overview)';
+  }
+  if (position >= 8 && position <= 20 && impressions >= 10) {
+    return 'Quick win (pos 8-20: ampliar respuesta + FAQ)';
+  }
+  return '-';
+}
+
+function normalizeGscSiteCandidates(rawSiteUrl) {
+  const trimmed = String(rawSiteUrl || '').trim();
+  if (!trimmed) return [];
+  if (trimmed.startsWith('sc-domain:')) return [trimmed];
+  const candidates = [];
+  const withSlash = trimmed.endsWith('/') ? trimmed : `${trimmed}/`;
+  candidates.push(withSlash);
+  try {
+    const parsed = new URL(trimmed.startsWith('http') ? trimmed : `https://${trimmed}`);
+    const bareHost = parsed.hostname.replace(/^www\./i, '');
+    if (bareHost) candidates.push(`sc-domain:${bareHost}`);
+  } catch {
+    // Keep only raw candidate
+  }
+  return Array.from(new Set(candidates));
+}
+
+/**
+ * Fetches top Google Search Console queries ("lo más buscado") using existing
+ * Google OAuth2 / Service Account credentials ($0, zero extra deps).
+ */
+export async function fetchTrekanSearchConsoleQueries(env, options = {}) {
+  const isTrekan = String(options.client || env.CLIENT_ID || 'trekan').trim() === 'trekan';
+  const rawSite = options.siteUrl || env.GSC_SITE_URL || env.SITE_URL || (isTrekan ? 'https://www.colegiowaldorftrekan.cl/' : '');
+  const candidates = normalizeGscSiteCandidates(rawSite);
+
+  if (candidates.length === 0) {
+    return {
+      ok: false,
+      code: 'GSC_MISSING_SITE',
+      error: 'GSC_SITE_URL o SITE_URL no configurado.',
+      action_required: 'Configura GSC_SITE_URL (ej. sc-domain:tudominio.cl o https://www.tudominio.cl/).',
+      queries: [],
+    };
+  }
+
+  let auth;
+  try {
+    auth = await getGoogleAccessToken(env, {
+      scopes: GSC_SCOPES,
+      oauthPrefix: 'GSC',
+      allowServiceAccount: true,
+    });
+  } catch (err) {
+    return { ...formatGoogleAuthError('GSC_AUTH_ERROR', err), queries: [] };
+  }
+
+  if (!auth) {
+    return {
+      ok: false,
+      code: 'GSC_MISSING_CREDENTIALS',
+      error: 'Sin credenciales Google OAuth2 ni Service Account para Search Console.',
+      action_required: 'Reutiliza OAuth2 agregando scope webmasters.readonly (npm run auth:google) o comparte GSC con el Service Account.',
+      queries: [],
+    };
+  }
+
+  const days = Math.min(Math.max(Number(options.days) || 30, 1), 365);
+  const rowLimit = Math.min(Math.max(Number(options.rowLimit) || 25, 1), 100);
+  // Search Console lags ~2-3 days; shift endDate back 2 days for stable data
+  const endDate = options.endDate || toIsoDateDaysAgo(2);
+  const startDate = options.startDate || toIsoDateDaysAgo(days + 2);
+  const fetchImpl = options.fetchImpl || fetch;
+
+  let lastStatus = 0;
+  let lastError = '';
+  for (const siteUrl of candidates) {
+    const endpoint = `${GSC_API}/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
+    const res = await fetchImpl(endpoint, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${auth.token}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        startDate,
+        endDate,
+        dimensions: ['query'],
+        rowLimit,
+      }),
+    });
+    const json = await res.json().catch(() => ({}));
+    if (res.ok && !json.error) {
+      const queries = (json.rows || [])
+        .map((r) => {
+          const clicks = Number(r.clicks || 0);
+          const impressions = Number(r.impressions || 0);
+          const ctrPct = Number((Number(r.ctr || 0) * 100).toFixed(2));
+          const position = Number(Number(r.position || 0).toFixed(1));
+          return {
+            query: r.keys?.[0] || '',
+            clicks,
+            impressions,
+            ctr_pct: ctrPct,
+            position,
+            diagnostico: classifyGscQuery({ position, impressions, ctrPct }),
+          };
+        })
+        .filter((r) => r.query)
+        .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions);
+
+      const totalClicks = queries.reduce((s, r) => s + r.clicks, 0);
+      const totalImpressions = queries.reduce((s, r) => s + r.impressions, 0);
+      return {
+        ok: true,
+        site_url: siteUrl,
+        auth_mode: auth.authMode,
+        start_date: startDate,
+        end_date: endDate,
+        total_clicks: totalClicks,
+        total_impressions: totalImpressions,
+        queries,
+      };
+    }
+
+    lastStatus = res.status;
+    lastError = json?.error?.message || `Search Console HTTP ${res.status}`;
+    if (res.status !== 403 && res.status !== 404) break;
+  }
+
+  const isScopeIssue = /insufficient|scope|permission/i.test(lastError) || lastStatus === 403;
+  return {
+    ok: false,
+    code: isScopeIssue ? 'GSC_PERMISSION_OR_SCOPE' : 'GSC_API_ERROR',
+    error: lastError,
+    action_required: isScopeIssue
+      ? 'Agrega scope https://www.googleapis.com/auth/webmasters.readonly al token OAuth2 o concede acceso de lectura al Service Account en Search Console.'
+      : 'Verifica que GSC_SITE_URL coincida con la propiedad verificada en Search Console.',
+    queries: [],
+  };
+}

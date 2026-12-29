@@ -36,6 +36,7 @@ function buildSanitizedReportJson(report: PaidMediaReportResult) {
     extractActionNote('Meta Ads', report.metaAudit),
     extractActionNote('Google Ads', report.googleAdsAudit),
     extractActionNote('GA4', report.ga4Report),
+    report.gscReport ? extractActionNote('Search Console', report.gscReport) : null,
   ].filter(Boolean);
 
   const metaCampaigns = report.metaAudit.ok && 'campaigns' in report.metaAudit && Array.isArray(report.metaAudit.campaigns)
@@ -62,6 +63,24 @@ function buildSanitizedReportJson(report: PaidMediaReportResult) {
     ? report.ga4Report.sources.slice(0, 8)
     : [];
 
+  const gscQueries = report.gscReport?.ok && Array.isArray(report.gscReport.queries)
+    ? report.gscReport.queries.slice(0, 10)
+    : [];
+
+  const geoCompetitors = report.geoCompetitorSummary
+    ? {
+        brandName: report.geoCompetitorSummary.brandName,
+        measuredAt: report.geoCompetitorSummary.measuredAt,
+        overallSovPct: report.geoCompetitorSummary.overallSovPct,
+        previousSovPct: report.geoCompetitorSummary.previousSovPct,
+        deltaPct: report.geoCompetitorSummary.deltaPct,
+        source: report.geoCompetitorSummary.source,
+        competitors: Array.isArray(report.geoCompetitorSummary.competitors)
+          ? report.geoCompetitorSummary.competitors.slice(0, 10)
+          : [],
+      }
+    : null;
+
   return {
     ok: true,
     generatedAt: new Date().toISOString(),
@@ -74,6 +93,8 @@ function buildSanitizedReportJson(report: PaidMediaReportResult) {
     actionNotes,
     metaCampaigns,
     ga4Sources,
+    gscQueries,
+    geoCompetitors,
   };
 }
 

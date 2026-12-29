@@ -81,16 +81,20 @@ type LivePaidMediaReport = {
     gaSessions: number;
     gaActiveUsers: number;
     gaKeyEvents: number;
+    gscClicks?: number | null;
+    gscImpressions?: number | null;
     crmLeads: number | null;
     crmEnrolled: number | null;
     geoScorePct: number | null;
     aiSessionsTotal: number | null;
+    geoSovPct?: number | null;
     alertsCount: number;
   };
   statuses: {
     meta: string;
     googleAds: string;
     ga4: string;
+    gsc?: string;
     crm: string;
     geo: string;
   };
@@ -111,6 +115,28 @@ type LivePaidMediaReport = {
     activeUsers: number;
     keyEvents: number;
   }>;
+  gscQueries?: Array<{
+    query: string;
+    clicks: number;
+    impressions: number;
+    ctr_pct: number;
+    position: number;
+    diagnostico: string;
+  }>;
+  geoCompetitors?: {
+    brandName: string;
+    measuredAt: string | null;
+    overallSovPct: number;
+    previousSovPct: number | null;
+    deltaPct: number | null;
+    source: string;
+    competitors: Array<{
+      name: string;
+      mentions: number;
+      share_of_voice_pct: number;
+      source: string;
+    }>;
+  } | null;
 };
 
 const BASE_DOMAIN = 'https://www.colegiowaldorftrekan.cl';
@@ -794,7 +820,7 @@ export default function AdminAnaliticaPage() {
                 Informe Paid Media en Vivo · Últimos {liveReport.days} días
               </h3>
               <p className="text-xs text-[var(--color-waldorf-text-light)]">
-                Generado {new Date(liveReport.generatedAt).toLocaleString('es-CL')} · Meta ({liveReport.statuses.meta}) · Ads ({liveReport.statuses.googleAds}) · GA4 ({liveReport.statuses.ga4}) · SEO/GEO ({liveReport.statuses.geo})
+                Generado {new Date(liveReport.generatedAt).toLocaleString('es-CL')} · Meta ({liveReport.statuses.meta}) · Ads ({liveReport.statuses.googleAds}) · GA4 ({liveReport.statuses.ga4}) · GSC ({liveReport.statuses.gsc ?? 'N/A'}) · SEO/GEO ({liveReport.statuses.geo})
               </p>
             </div>
             <span
@@ -926,6 +952,91 @@ export default function AdminAnaliticaPage() {
                       ))}
                     </tbody>
                   </table>
+                </div>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
+            <div>
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--color-waldorf-sage)]">
+                Lo Más Buscado (Google Search Console)
+              </h4>
+              {!liveReport.gscQueries || liveReport.gscQueries.length === 0 ? (
+                <p className="text-xs text-[var(--color-waldorf-text-light)]">
+                  Sin consultas GSC devueltas ({liveReport.statuses.gsc ?? 'N/A'}).
+                </p>
+              ) : (
+                <div className="overflow-x-auto rounded-xl border border-[var(--color-waldorf-sage)]/15">
+                  <table className="w-full text-left text-xs">
+                    <thead className="bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)]">
+                      <tr>
+                        <th className="px-3 py-2 font-bold">Búsqueda</th>
+                        <th className="px-3 py-2 text-right font-bold">Clics</th>
+                        <th className="px-3 py-2 text-right font-bold">Impr.</th>
+                        <th className="px-3 py-2 text-right font-bold">Pos.</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-[var(--color-waldorf-sage)]/10">
+                      {liveReport.gscQueries.map((q) => (
+                        <tr key={q.query}>
+                          <td className="max-w-[220px] truncate px-3 py-2 font-medium" title={q.diagnostico !== '-' ? q.diagnostico : q.query}>
+                            {q.query}
+                          </td>
+                          <td className="px-3 py-2 text-right font-bold">{q.clicks}</td>
+                          <td className="px-3 py-2 text-right">{q.impressions}</td>
+                          <td className="px-3 py-2 text-right">{q.position}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </div>
+
+            <div>
+              <h4 className="mb-2 text-xs font-bold uppercase tracking-wider text-[var(--color-waldorf-sage)]">
+                Competencia &amp; Share of Voice IA
+              </h4>
+              {!liveReport.geoCompetitors ? (
+                <p className="text-xs text-[var(--color-waldorf-text-light)]">
+                  Sin baseline GEO cacheado aún. Se actualiza con el cron semanal de GitHub Actions o <code>npm run report:geo</code>.
+                </p>
+              ) : (
+                <div className="space-y-2">
+                  <p className="text-xs text-[var(--color-waldorf-moss)]">
+                    <strong>{liveReport.geoCompetitors.brandName}:</strong> {liveReport.geoCompetitors.overallSovPct}% Share of Voice
+                    {liveReport.geoCompetitors.deltaPct !== null && (
+                      <span> ({liveReport.geoCompetitors.deltaPct >= 0 ? '+' : ''}{liveReport.geoCompetitors.deltaPct}% vs previo)</span>
+                    )}
+                    {liveReport.geoCompetitors.measuredAt && (
+                      <span className="text-[var(--color-waldorf-text-light)]"> · {liveReport.geoCompetitors.measuredAt.slice(0, 10)}</span>
+                    )}
+                  </p>
+                  {liveReport.geoCompetitors.competitors.length === 0 ? (
+                    <p className="text-xs text-[var(--color-waldorf-text-light)]">Sin competidores detectados en la última corrida.</p>
+                  ) : (
+                    <div className="overflow-x-auto rounded-xl border border-[var(--color-waldorf-sage)]/15">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-[var(--color-waldorf-cream)] text-[var(--color-waldorf-moss)]">
+                          <tr>
+                            <th className="px-3 py-2 font-bold">Competidor</th>
+                            <th className="px-3 py-2 text-right font-bold">Menciones</th>
+                            <th className="px-3 py-2 text-right font-bold">SoV %</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-[var(--color-waldorf-sage)]/10">
+                          {liveReport.geoCompetitors.competitors.map((comp) => (
+                            <tr key={comp.name}>
+                              <td className="max-w-[220px] truncate px-3 py-2 font-medium">{comp.name}</td>
+                              <td className="px-3 py-2 text-right">{comp.mentions}</td>
+                              <td className="px-3 py-2 text-right font-bold">{comp.share_of_voice_pct}%</td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
                 </div>
               )}
             </div>

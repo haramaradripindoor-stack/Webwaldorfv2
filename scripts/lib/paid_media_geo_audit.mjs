@@ -83,12 +83,18 @@ export function resolveGeoClientConfig(env = {}, overrides = {}) {
     new Set([brandName, ...aliasList, hostname].map((s) => String(s || '').trim()).filter(Boolean))
   );
 
+  const rawCompetitors = String(overrides.competitors || env.COMPETITOR_ALIASES || '').trim();
+  const competitorAliases = rawCompetitors
+    ? Array.from(new Set(rawCompetitors.split(',').map((item) => item.trim()).filter(Boolean)))
+    : [];
+
   return {
     client: clientId,
     isTrekan,
     siteUrl,
     brandName: brandName || hostname || clientId,
     brandAliases,
+    competitorAliases,
     city: String(overrides.city || env.CLIENT_CITY || (isTrekan ? 'Puerto Varas' : 'Chile')).trim(),
     category: String(
       overrides.category || env.CLIENT_CATEGORY || (isTrekan ? 'Colegio Waldorf y educación alternativa' : 'servicios profesionales')
@@ -645,6 +651,185 @@ async function queryLlmProvider(provider, prompt) {
   return { ok: false, model: provider.models[0], error: lastError };
 }
 
+const COMPETITOR_STOPWORDS = new Set([
+  'waldorf', 'alternativo', 'alternativa', 'alternativos', 'basico', 'basica',
+  'infantil', 'chile', 'puerto', 'varas', 'frutillar', 'llanquihue', 'osorno',
+  'region', 'lagos', 'mineduc', 'rural', 'urbano', 'privado', 'privada', 'pequeno',
+  'primaria', 'secundaria', 'preescolar', 'parvulo', 'educacion', 'proyecto',
+  'pedagogia', 'escuela', 'colegio', 'jardin', 'liceo', 'instituto',
+]);
+
+/**
+ * Counts competitor mentions across successful LLM buyer-intent responses ($0 extra).
+ * Uses explicit COMPETITOR_ALIASES when provided; otherwise detects named institutions
+ * actually mentioned in the responses, excluding the client's own brandAliases.
+ */
+export function extractCompetitorMentions(rawResponses, geoConfig = {}) {
+  const valid = (rawResponses || []).filter((t) => typeof t === 'string' && t.trim().length > 0);
+  const total = valid.length;
+  if (total === 0) return [];
+
+  const ownAliases = (geoConfig.brandAliases || []).map(normalizeText).filter((s) => s.length >= 3);
+  const isOwnBrand = (candidate) => {
+    const norm = normalizeText(candidate);
+    return ownAliases.some((a) => norm.includes(a) || a.includes(norm));
+  };
+
+  const explicit = geoConfig.competitorAliases || [];
+  if (explicit.length > 0) {
+    return explicit
+      .map((name) => {
+        const clean = normalizeText(name);
+        if (!clean || clean.length < 3 || isOwnBrand(name)) return null;
+        const regex = new RegExp(`(^|[^a-z0-9])${escapeRegex(clean)}([^a-z0-9]|$)`, 'i');
+        const mentions = valid.reduce((count, text) => count + (regex.test(normalizeText(text)) ? 1 : 0), 0);
+        return {
+          name,
+          mentions,
+          share_of_voice_pct: Number(((mentions / total) * 100).toFixed(1)),
+          source: 'COMPETITOR_ALIASES',
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name));
+  }
+
+  // Fallback: detect named institutions appearing verbatim in LLM replies (no hallucination)
+  const entityRegex = /\b(?:Colegio|Escuela|Jard[ií]n|Liceo|Instituto)\s+[A-ZÁÉÍÓÚÑ][\p{L}]+(?:\s+(?:de|del|la|las|los)?\s*[A-ZÁÉÍÓÚÑ][\p{L}]+){0,2}/gu;
+  const counts = new Map();
+  for (const text of valid) {
+    const seenInReply = new Set();
+    const matches = text.match(entityRegex) || [];
+    for (const raw of matches) {
+      const cleaned = raw.replace(/\s+/g, ' ').replace(/[.,;:!?)]+$/, '').trim();
+      const tailTokens = normalizeText(cleaned).split(/\s+/).slice(1);
+      if (tailTokens.length === 0 || tailTokens.every((t) => COMPETITOR_STOPWORDS.has(t))) continue;
+      if (isOwnBrand(cleaned)) continue;
+      const key = normalizeText(cleaned);
+      if (seenInReply.has(key)) continue;
+      seenInReply.add(key);
+      const prev = counts.get(key) || { name: cleaned, mentions: 0 };
+      prev.mentions += 1;
+      counts.set(key, prev);
+    }
+  }
+
+  return Array.from(counts.values())
+    .map((item) => ({
+      name: item.name,
+      mentions: item.mentions,
+      share_of_voice_pct: Number(((item.mentions / total) * 100).toFixed(1)),
+      source: 'auto_llm',
+    }))
+    .sort((a, b) => b.mentions - a.mentions || a.name.localeCompare(b.name))
+    .slice(0, 12);
+}
+
+/**
+ * Loads the most recent cached GEO Share-of-Voice + competitors baseline if present.
+ */
+export function loadLatestGeoBaseline(client, reportsDir) {
+  if (!client || !reportsDir) return null;
+  const safeClient = String(client).replace(/[^a-zA-Z0-9_-]/g, '');
+  const baselineFile = path.join(reportsDir, 'geo_baselines', `${safeClient}_latest.json`);
+  if (!fs.existsSync(baselineFile)) return null;
+  try {
+    const parsed = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
+    return parsed && typeof parsed.overall_share_of_voice_pct === 'number' ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function getSupabaseRestConfig(env = {}) {
+  const url = String(env.NEXT_PUBLIC_SUPABASE_URL || '').trim().replace(/\/+$/, '');
+  const key = String(env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
+  if (!url || !key) return null;
+  return { url, key };
+}
+
+/**
+ * Loads the latest persisted GEO Share-of-Voice & competitors baseline from Supabase (REST, zero extra deps).
+ */
+export async function loadLatestGeoBaselineFromSupabase(env = {}, client = 'trekan', fetchImpl = fetch) {
+  const cfg = getSupabaseRestConfig(env);
+  if (!cfg || !client) return null;
+  const safeClient = String(client).replace(/[^a-zA-Z0-9_-]/g, '');
+  try {
+    const res = await fetchImpl(
+      `${cfg.url}/rest/v1/geo_baselines?client_id=eq.${encodeURIComponent(safeClient)}&select=*&limit=1`,
+      {
+        headers: {
+          apikey: cfg.key,
+          Authorization: `Bearer ${cfg.key}`,
+        },
+      }
+    );
+    if (!res.ok) return null;
+    const rows = await res.json().catch(() => []);
+    const row = Array.isArray(rows) ? rows[0] : null;
+    if (!row) return null;
+    const overall = Number(row.overall_share_of_voice_pct);
+    if (!Number.isFinite(overall)) return null;
+    return {
+      client: row.client_id,
+      brand_name: row.brand_name,
+      site_url: row.site_url || null,
+      measured_at: row.measured_at || null,
+      prompts_count: Number(row.prompts_count || 0),
+      successful_calls: Number(row.successful_calls || 0),
+      mentions_count: Number(row.mentions_count || 0),
+      overall_share_of_voice_pct: overall,
+      previous_sov_pct: row.previous_sov_pct === null || row.previous_sov_pct === undefined ? null : Number(row.previous_sov_pct),
+      delta_pct: row.delta_pct === null || row.delta_pct === undefined ? null : Number(row.delta_pct),
+      by_provider: Array.isArray(row.by_provider) ? row.by_provider : [],
+      competitors: Array.isArray(row.competitors) ? row.competitors : [],
+    };
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Upserts the latest GEO Share-of-Voice & competitors baseline into Supabase so Vercel prod & CI share one snapshot.
+ */
+export async function saveGeoBaselineToSupabase(env = {}, snapshot = null, fetchImpl = fetch) {
+  const cfg = getSupabaseRestConfig(env);
+  if (!cfg || !snapshot?.client) return { ok: false, skipped: true };
+  try {
+    const res = await fetchImpl(
+      `${cfg.url}/rest/v1/geo_baselines?on_conflict=client_id`,
+      {
+        method: 'POST',
+        headers: {
+          apikey: cfg.key,
+          Authorization: `Bearer ${cfg.key}`,
+          'Content-Type': 'application/json',
+          Prefer: 'resolution=merge-duplicates,return=minimal',
+        },
+        body: JSON.stringify({
+          client_id: snapshot.client,
+          brand_name: snapshot.brand_name,
+          site_url: snapshot.site_url || null,
+          measured_at: snapshot.measured_at || new Date().toISOString(),
+          prompts_count: Number(snapshot.prompts_count || 0),
+          successful_calls: Number(snapshot.successful_calls || 0),
+          mentions_count: Number(snapshot.mentions_count || 0),
+          overall_share_of_voice_pct: Number(snapshot.overall_share_of_voice_pct || 0),
+          previous_sov_pct: snapshot.previous_sov_pct ?? null,
+          delta_pct: snapshot.delta_pct ?? null,
+          by_provider: snapshot.by_provider || [],
+          competitors: snapshot.competitors || [],
+          updated_at: new Date().toISOString(),
+        }),
+      }
+    );
+    return { ok: res.ok, status: res.status };
+  } catch (err) {
+    return { ok: false, error: err?.message || 'Supabase upsert error' };
+  }
+}
+
 function checkBrandMention(responseText, brandAliases) {
   const normalized = normalizeText(responseText);
   const matched = [];
@@ -702,6 +887,7 @@ export async function runGeoLlmBenchmark(env, geoConfig, options = {}) {
     }
   }
 
+  const rawTexts = [];
   const results = await mapWithConcurrency(jobs, 3, async (job) => {
     const reply = await queryLlmProvider(job.provider, job.prompt);
     if (!reply.ok) {
@@ -719,6 +905,7 @@ export async function runGeoLlmBenchmark(env, geoConfig, options = {}) {
       };
     }
 
+    rawTexts.push(reply.text);
     const match = checkBrandMention(reply.text, geoConfig.brandAliases);
     return {
       provider: job.provider.label,
@@ -733,6 +920,8 @@ export async function runGeoLlmBenchmark(env, geoConfig, options = {}) {
       error: '',
     };
   });
+
+  const competitors = extractCompetitorMentions(rawTexts, geoConfig);
 
   const byProvider = providers.map((p) => {
     const rows = results.filter((r) => r.provider_id === p.id);
@@ -757,24 +946,18 @@ export async function runGeoLlmBenchmark(env, geoConfig, options = {}) {
 
   let baselineInfo = { previous_sov_pct: null, previous_date: null, delta_pct: null };
   const reportsDir = options.reportsDir;
-  if (reportsDir && successfulAll.length > 0) {
-    const baselineDir = path.join(reportsDir, 'geo_baselines');
-    fs.mkdirSync(baselineDir, { recursive: true });
-    const baselineFile = path.join(baselineDir, `${geoConfig.client}_latest.json`);
-
-    if (fs.existsSync(baselineFile)) {
-      try {
-        const prev = JSON.parse(fs.readFileSync(baselineFile, 'utf8'));
-        if (typeof prev.overall_share_of_voice_pct === 'number') {
-          baselineInfo = {
-            previous_sov_pct: prev.overall_share_of_voice_pct,
-            previous_date: prev.measured_at || null,
-            delta_pct: Number((overallSovPct - prev.overall_share_of_voice_pct).toFixed(1)),
-          };
-        }
-      } catch {
-        // Ignore corrupt previous snapshot
-      }
+  let baselineSaved = { local: false, supabase: false };
+  if (successfulAll.length > 0) {
+    let prev = reportsDir ? loadLatestGeoBaseline(geoConfig.client, reportsDir) : null;
+    if (!prev) {
+      prev = await loadLatestGeoBaselineFromSupabase(env, geoConfig.client);
+    }
+    if (prev && typeof prev.overall_share_of_voice_pct === 'number') {
+      baselineInfo = {
+        previous_sov_pct: prev.overall_share_of_voice_pct,
+        previous_date: prev.measured_at || null,
+        delta_pct: Number((overallSovPct - prev.overall_share_of_voice_pct).toFixed(1)),
+      };
     }
 
     const snapshot = {
@@ -786,9 +969,22 @@ export async function runGeoLlmBenchmark(env, geoConfig, options = {}) {
       successful_calls: successfulAll.length,
       mentions_count: mentionsAll,
       overall_share_of_voice_pct: overallSovPct,
+      previous_sov_pct: baselineInfo.previous_sov_pct,
+      delta_pct: baselineInfo.delta_pct,
       by_provider: byProvider,
+      competitors,
     };
-    fs.writeFileSync(baselineFile, JSON.stringify(snapshot, null, 2), 'utf8');
+
+    if (reportsDir) {
+      const baselineDir = path.join(reportsDir, 'geo_baselines');
+      fs.mkdirSync(baselineDir, { recursive: true });
+      const baselineFile = path.join(baselineDir, `${geoConfig.client}_latest.json`);
+      fs.writeFileSync(baselineFile, JSON.stringify(snapshot, null, 2), 'utf8');
+      baselineSaved.local = true;
+    }
+
+    const supaSave = await saveGeoBaselineToSupabase(env, snapshot);
+    baselineSaved.supabase = Boolean(supaSave?.ok);
   }
 
   return {
@@ -800,7 +996,9 @@ export async function runGeoLlmBenchmark(env, geoConfig, options = {}) {
     mentions_count: mentionsAll,
     overall_share_of_voice_pct: overallSovPct,
     baseline: baselineInfo,
+    baseline_saved: baselineSaved,
     by_provider: byProvider,
+    competitors,
     results,
   };
 }

@@ -9,11 +9,14 @@ import {
 import {
   fetchTrekanGa4Report,
   auditTrekanGoogleAds,
+  fetchTrekanSearchConsoleQueries,
 } from './trekan_google_mcp.mjs';
 import {
   resolveGeoClientConfig,
   runTechnicalGeoAudit,
   runGeoLlmBenchmark,
+  loadLatestGeoBaseline,
+  loadLatestGeoBaselineFromSupabase,
 } from './paid_media_geo_audit.mjs';
 
 export const RANGE_MAP = {
@@ -54,9 +57,11 @@ export function buildMarkdownReport({
   metaAudit,
   googleAdsAudit,
   ga4Report,
+  gscReport,
   funnel,
   geoAudit,
   geoBenchmark,
+  geoCompetitorSummary,
   allAlerts,
   kpiMetrics,
 }) {
@@ -120,7 +125,26 @@ export function buildMarkdownReport({
     }
   }
 
-  lines.push('', '## 6. Auditoría Técnica SEO/GEO & Visibilidad IA', '');
+  lines.push('', '## 6. Lo Más Buscado (Google Search Console)', '');
+  if (!gscReport || gscReport.skipped) {
+    lines.push('Estado: No ejecutado en modo alertas.');
+  } else if (!gscReport.ok) {
+    lines.push(`Estado: \`${gscReport.code}\` — ${gscReport.action_required || gscReport.error}`);
+  } else if ((gscReport.queries || []).length === 0) {
+    lines.push(`Sin consultas devueltas para \`${gscReport.site_url}\` (${gscReport.start_date} → ${gscReport.end_date}).`);
+  } else {
+    lines.push(
+      `- **Propiedad:** \`${gscReport.site_url}\` · **Rango:** ${gscReport.start_date} → ${gscReport.end_date} · **Clics:** ${gscReport.total_clicks} · **Impresiones:** ${gscReport.total_impressions}`,
+      '',
+      '| Consulta | Clics | Impresiones | CTR % | Pos. Promedio | Diagnóstico |',
+      '| :--- | ---: | ---: | ---: | ---: | :--- |',
+      ...gscReport.queries.slice(0, 20).map(
+        (q) => `| ${q.query} | ${q.clicks} | ${q.impressions} | ${q.ctr_pct}% | ${q.position} | ${q.diagnostico} |`
+      )
+    );
+  }
+
+  lines.push('', '## 7. Auditoría Técnica SEO/GEO & Visibilidad IA', '');
   if (!geoAudit || geoAudit.skipped) {
     lines.push(`Estado: ${geoAudit?.reason || 'Sin SITE_URL configurado para auditar.'}`);
   } else if (!geoAudit.ok) {
@@ -157,6 +181,19 @@ export function buildMarkdownReport({
     }
   }
 
+  if (geoCompetitorSummary && geoCompetitorSummary.competitors.length > 0) {
+    lines.push('', '### Competencia & Menciones en IA', '');
+    lines.push(
+      `- **Marca propia (${geoCompetitorSummary.brandName}):** ${geoCompetitorSummary.overallSovPct}% Share of Voice · **Medición:** ${geoCompetitorSummary.measuredAt || today}`,
+      '',
+      '| Competidor / Referente | Menciones | Share of Voice % | Origen |',
+      '| :--- | ---: | ---: | :--- |',
+      ...geoCompetitorSummary.competitors.map(
+        (c) => `| ${c.name} | ${c.mentions} | ${c.share_of_voice_pct}% | ${c.source} |`
+      )
+    );
+  }
+
   return lines.join('\n') + '\n';
 }
 
@@ -166,9 +203,11 @@ function buildWorkbook({
   metaAudit,
   googleAdsAudit,
   ga4Report,
+  gscReport,
   funnel,
   geoAudit,
   geoBenchmark,
+  geoCompetitorSummary,
 }) {
   const metaRows = metaAudit.ok
     ? metaAudit.campaigns.map((c) => ({
@@ -220,6 +259,40 @@ function buildWorkbook({
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(googleAdsRows), 'Google_Ads');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ga4SourceRows), 'GA4_Fuentes');
   XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(ga4PageRows), 'GA4_Paginas');
+
+  const gscRows = gscReport?.ok
+    ? (gscReport.queries.length > 0
+        ? gscReport.queries.map((q) => ({
+            query: q.query,
+            clicks: q.clicks,
+            impressions: q.impressions,
+            ctr_pct: q.ctr_pct,
+            position: q.position,
+            diagnostico: q.diagnostico,
+          }))
+        : [{ status: 'OK_EMPTY', note: 'Sin consultas devueltas en el rango' }])
+    : [{ status: gscReport?.code || 'SKIPPED', error: gscReport?.error || '', action_required: gscReport?.action_required || '' }];
+  XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(gscRows), 'Lo_Mas_Buscado_GSC');
+
+  if (geoCompetitorSummary) {
+    const compRows = [
+      {
+        entidad: geoCompetitorSummary.brandName,
+        tipo: 'MARCA_PROPIA',
+        menciones: geoCompetitorSummary.mentionsCount ?? '-',
+        share_of_voice_pct: geoCompetitorSummary.overallSovPct ?? 0,
+        origen: geoCompetitorSummary.source,
+      },
+      ...geoCompetitorSummary.competitors.map((c) => ({
+        entidad: c.name,
+        tipo: 'COMPETIDOR',
+        menciones: c.mentions,
+        share_of_voice_pct: c.share_of_voice_pct,
+        origen: c.source,
+      })),
+    ];
+    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(compRows), 'Competencia_GEO');
+  }
 
   if (funnel.ok) {
     const crmRows = [
@@ -322,6 +395,7 @@ export async function generatePaidMediaReport(env, options = {}) {
     };
   }
 
+  const reportsDir = options.reportsDir || path.join(REPO_ROOT, 'reports');
   const geoConfig = resolveGeoClientConfig(env, {
     client,
     url: options.url || '',
@@ -330,15 +404,54 @@ export async function generatePaidMediaReport(env, options = {}) {
   });
   const extraGeoUrls = geoConfig.isTrekan && !options.url ? [`${geoConfig.siteUrl}/admision`] : [];
 
-  const [geoAudit, geoBenchmark] = await Promise.all([
+  const [geoAudit, geoBenchmark, gscReport] = await Promise.all([
     runTechnicalGeoAudit({ siteUrl: geoConfig.siteUrl, extraUrls: extraGeoUrls, ga4Report }),
     options.geoBenchmark
       ? runGeoLlmBenchmark(env, geoConfig, {
           maxPrompts,
-          reportsDir: options.reportsDir || path.join(REPO_ROOT, 'reports'),
+          reportsDir,
         })
       : Promise.resolve(null),
+    fetchTrekanSearchConsoleQueries(env, {
+      client,
+      siteUrl: env.GSC_SITE_URL || geoConfig.siteUrl,
+      days,
+      rowLimit: 25,
+    }),
   ]);
+
+  let cachedBaseline = null;
+  let cachedBaselineSource = 'cached_baseline';
+  if (!geoBenchmark?.ok) {
+    cachedBaseline = loadLatestGeoBaseline(client, reportsDir);
+    if (!cachedBaseline) {
+      cachedBaseline = await loadLatestGeoBaselineFromSupabase(env, client);
+      if (cachedBaseline) cachedBaselineSource = 'supabase_baseline';
+    }
+  }
+  const geoCompetitorSummary = geoBenchmark?.ok
+    ? {
+        brandName: geoBenchmark.brand_name,
+        measuredAt: new Date().toISOString(),
+        overallSovPct: geoBenchmark.overall_share_of_voice_pct,
+        previousSovPct: geoBenchmark.baseline?.previous_sov_pct ?? null,
+        deltaPct: geoBenchmark.baseline?.delta_pct ?? null,
+        mentionsCount: geoBenchmark.mentions_count,
+        competitors: geoBenchmark.competitors || [],
+        source: 'live_benchmark',
+      }
+    : cachedBaseline
+      ? {
+          brandName: cachedBaseline.brand_name || geoConfig.brandName,
+          measuredAt: cachedBaseline.measured_at || null,
+          overallSovPct: cachedBaseline.overall_share_of_voice_pct,
+          previousSovPct: cachedBaseline.previous_sov_pct ?? null,
+          deltaPct: cachedBaseline.delta_pct ?? null,
+          mentionsCount: cachedBaseline.mentions_count ?? null,
+          competitors: Array.isArray(cachedBaseline.competitors) ? cachedBaseline.competitors : [],
+          source: cachedBaselineSource,
+        }
+      : null;
 
   const metaSpend = metaAudit.ok ? metaAudit.campaigns.reduce((acc, c) => acc + c.spend, 0) : 0;
   const metaClicks = metaAudit.ok ? metaAudit.campaigns.reduce((acc, c) => acc + c.clicks, 0) : 0;
@@ -371,6 +484,11 @@ export async function generatePaidMediaReport(env, options = {}) {
     { metrica: 'Estado Meta Ads API', valor: metaAudit.ok ? 'OK' : metaAudit.code },
     { metrica: 'Estado Google Ads API', valor: googleAdsAudit.ok ? 'OK' : googleAdsAudit.code },
     { metrica: 'Estado GA4 API', valor: ga4Report.ok ? 'OK' : ga4Report.code },
+    { metrica: 'Estado Search Console API', valor: gscReport.ok ? 'OK' : gscReport.code },
+    { metrica: 'Clics Orgánicos GSC', valor: gscReport.ok ? gscReport.total_clicks : 'N/A' },
+    { metrica: 'Impresiones Orgánicas GSC', valor: gscReport.ok ? gscReport.total_impressions : 'N/A' },
+    { metrica: 'Top Consulta GSC', valor: gscReport.ok && gscReport.queries[0] ? gscReport.queries[0].query : 'N/A' },
+    { metrica: 'Competidores Detectados IA', valor: geoCompetitorSummary ? geoCompetitorSummary.competitors.length : 'N/A' },
     { metrica: 'Score Técnico SEO/GEO (%)', valor: geoAudit.ok ? `${geoAudit.score_pct}%` : (geoAudit.code || 'N/A') },
     { metrica: 'Sesiones Referidas IA (GA4)', valor: geoAudit.ok ? geoAudit.ai_sessions_total : 'N/A' },
     ...(geoBenchmark
@@ -400,9 +518,11 @@ export async function generatePaidMediaReport(env, options = {}) {
     metaAudit,
     googleAdsAudit,
     ga4Report,
+    gscReport,
     funnel,
     geoAudit,
     geoBenchmark,
+    geoCompetitorSummary,
   });
 
   const rawBuffer = XLSX.write(workbook, { type: 'buffer', bookType: 'xlsx' });
@@ -416,9 +536,11 @@ export async function generatePaidMediaReport(env, options = {}) {
     metaAudit,
     googleAdsAudit,
     ga4Report,
+    gscReport,
     funnel,
     geoAudit,
     geoBenchmark,
+    geoCompetitorSummary,
     allAlerts,
     kpiMetrics: kpiSummary,
   });
@@ -441,26 +563,31 @@ export async function generatePaidMediaReport(env, options = {}) {
       gaSessions: Number(gaOverview.sessions || 0),
       gaActiveUsers: Number(gaOverview.activeUsers || 0),
       gaKeyEvents: Number(gaOverview.keyEvents || 0),
+      gscClicks: gscReport?.ok ? gscReport.total_clicks : null,
+      gscImpressions: gscReport?.ok ? gscReport.total_impressions : null,
       crmLeads: funnel.ok ? funnel.total_leads : null,
       crmEnrolled: funnel.ok ? (funnel.by_status.matriculado || 0) : null,
       geoScorePct: geoAudit?.ok ? geoAudit.score_pct : null,
       aiSessionsTotal: geoAudit?.ok ? geoAudit.ai_sessions_total : null,
-      geoSovPct: geoBenchmark?.ok ? geoBenchmark.overall_share_of_voice_pct : null,
+      geoSovPct: geoCompetitorSummary ? geoCompetitorSummary.overallSovPct : null,
       alertsCount: allAlerts.length,
     },
     statuses: {
       meta: metaAudit.ok ? 'OK' : metaAudit.code,
       googleAds: googleAdsAudit.ok ? 'OK' : googleAdsAudit.code,
       ga4: ga4Report.ok ? 'OK' : ga4Report.code,
+      gsc: gscReport?.ok ? 'OK' : (gscReport?.code || 'SKIPPED'),
       crm: funnel.ok ? 'OK' : (funnel.skipped ? 'SKIPPED' : 'ERROR'),
       geo: geoAudit?.ok ? 'OK' : (geoAudit?.code || 'SKIPPED'),
     },
     metaAudit,
     googleAdsAudit,
     ga4Report,
+    gscReport,
     funnel,
     geoAudit,
     geoBenchmark,
+    geoCompetitorSummary,
     alerts: allAlerts,
     kpiSummary,
     workbook,
