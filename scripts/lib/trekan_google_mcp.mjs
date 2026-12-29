@@ -570,18 +570,16 @@ export async function fetchTrekanSearchConsoleQueries(env, options = {}) {
     };
   }
 
-  let auth;
-  try {
-    auth = await getGoogleAccessToken(env, {
-      scopes: GSC_SCOPES,
-      oauthPrefix: 'GSC',
-      allowServiceAccount: true,
-    });
-  } catch (err) {
-    return { ...formatGoogleAuthError('GSC_AUTH_ERROR', err), queries: [] };
-  }
+  const oauth = getOAuthCredentials(env, 'GSC');
+  const serviceAccount = parseServiceAccount(env);
 
-  if (!auth) {
+  // Build ordered auth attempts: Service Account first only when OAuth is absent,
+  // or fallback to Service Account when OAuth token lacks webmasters.readonly scope.
+  const authAttempts = [];
+  if (oauth) authAttempts.push({ mode: 'oauth2', allowServiceAccount: false });
+  if (serviceAccount) authAttempts.push({ mode: 'service_account', allowServiceAccount: true });
+
+  if (authAttempts.length === 0) {
     return {
       ok: false,
       code: 'GSC_MISSING_CREDENTIALS',
@@ -600,58 +598,82 @@ export async function fetchTrekanSearchConsoleQueries(env, options = {}) {
 
   let lastStatus = 0;
   let lastError = '';
-  for (const siteUrl of candidates) {
-    const endpoint = `${GSC_API}/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
-    const res = await fetchImpl(endpoint, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${auth.token}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        startDate,
-        endDate,
-        dimensions: ['query'],
-        rowLimit,
-      }),
-    });
-    const json = await res.json().catch(() => ({}));
-    if (res.ok && !json.error) {
-      const queries = (json.rows || [])
-        .map((r) => {
-          const clicks = Number(r.clicks || 0);
-          const impressions = Number(r.impressions || 0);
-          const ctrPct = Number((Number(r.ctr || 0) * 100).toFixed(2));
-          const position = Number(Number(r.position || 0).toFixed(1));
-          return {
-            query: r.keys?.[0] || '',
-            clicks,
-            impressions,
-            ctr_pct: ctrPct,
-            position,
-            diagnostico: classifyGscQuery({ position, impressions, ctrPct }),
-          };
-        })
-        .filter((r) => r.query)
-        .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions);
-
-      const totalClicks = queries.reduce((s, r) => s + r.clicks, 0);
-      const totalImpressions = queries.reduce((s, r) => s + r.impressions, 0);
-      return {
-        ok: true,
-        site_url: siteUrl,
-        auth_mode: auth.authMode,
-        start_date: startDate,
-        end_date: endDate,
-        total_clicks: totalClicks,
-        total_impressions: totalImpressions,
-        queries,
-      };
+  for (const attempt of authAttempts) {
+    let auth;
+    try {
+      auth = attempt.mode === 'service_account'
+        ? await (async () => {
+            const saAuth = new GoogleAuth({ credentials: serviceAccount, scopes: GSC_SCOPES });
+            const saClient = await saAuth.getClient();
+            const { token } = await saClient.getAccessToken();
+            if (!token) throw new Error('Could not obtain Google Service Account access token.');
+            return { token, authMode: 'service_account' };
+          })()
+        : await getGoogleAccessToken(env, {
+            scopes: GSC_SCOPES,
+            oauthPrefix: 'GSC',
+            allowServiceAccount: false,
+          });
+    } catch (err) {
+      lastStatus = 401;
+      lastError = err?.message || String(err);
+      continue;
     }
+    if (!auth) continue;
 
-    lastStatus = res.status;
-    lastError = json?.error?.message || `Search Console HTTP ${res.status}`;
-    if (res.status !== 403 && res.status !== 404) break;
+    for (const siteUrl of candidates) {
+      const endpoint = `${GSC_API}/sites/${encodeURIComponent(siteUrl)}/searchAnalytics/query`;
+      const res = await fetchImpl(endpoint, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${auth.token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          startDate,
+          endDate,
+          dimensions: ['query'],
+          rowLimit,
+        }),
+      });
+      const json = await res.json().catch(() => ({}));
+      if (res.ok && !json.error) {
+        const queries = (json.rows || [])
+          .map((r) => {
+            const clicks = Number(r.clicks || 0);
+            const impressions = Number(r.impressions || 0);
+            const ctrPct = Number((Number(r.ctr || 0) * 100).toFixed(2));
+            const position = Number(Number(r.position || 0).toFixed(1));
+            return {
+              query: r.keys?.[0] || '',
+              clicks,
+              impressions,
+              ctr_pct: ctrPct,
+              position,
+              diagnostico: classifyGscQuery({ position, impressions, ctrPct }),
+            };
+          })
+          .filter((r) => r.query)
+          .sort((a, b) => b.clicks - a.clicks || b.impressions - a.impressions);
+
+        const totalClicks = queries.reduce((s, r) => s + r.clicks, 0);
+        const totalImpressions = queries.reduce((s, r) => s + r.impressions, 0);
+        return {
+          ok: true,
+          site_url: siteUrl,
+          auth_mode: auth.authMode,
+          start_date: startDate,
+          end_date: endDate,
+          total_clicks: totalClicks,
+          total_impressions: totalImpressions,
+          queries,
+        };
+      }
+
+      lastStatus = res.status;
+      lastError = json?.error?.message || `Search Console HTTP ${res.status}`;
+      if (res.status !== 403 && res.status !== 404) break;
+    }
   }
 
   const isScopeIssue = /insufficient|scope|permission/i.test(lastError) || lastStatus === 403;
