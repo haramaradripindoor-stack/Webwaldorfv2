@@ -6,6 +6,7 @@ const nextConfig = {
     },
     outputFileTracingIncludes: {
       '/api/admin/health': ['./DESIGN.md', './.agents/AGENTS.md'],
+      '/api/admin/whatsapp-kit': ['./whatsapp-service/server.js', './whatsapp-service/package.json'],
     },
   },
   images: {

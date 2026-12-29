@@ -38,6 +38,12 @@ const CMS_MODULES = [
     desc: 'Inventario unificado de activos locales y Supabase Storage con auditoría de formato y `alt`.',
     icon: ImageIcon,
   },
+  {
+    href: '/admin/manual#motor-whatsapp',
+    title: 'Manual Operativo & Kit WhatsApp',
+    desc: 'Guía paso a paso y descarga del instalador local para Mac y Windows para enviar campañas desde el CRM.',
+    icon: BookOpen,
+  },
 ];
 
 export default function CMSHubPage() {

@@ -19,10 +19,20 @@ import {
   ShieldCheck,
   TrendingUp,
   X,
-  ChevronDown
+  ChevronDown,
+  MessageCircle,
+  Mail,
+  Send
 } from 'lucide-react';
 import { createClient } from '@/utils/supabase/client';
 import ADMISION_CONFIG from '@/config/admision';
+import AdmisionesComunicarModal from './AdmisionesComunicarModal';
+import {
+  normalizeWhatsAppPhone,
+  buildWaUrl,
+  renderPersonalMessage,
+  getAutoWhatsAppTemplate
+} from '@/lib/whatsappTemplates';
 
 export type LeadAdmision = {
   id: string;
@@ -162,6 +172,17 @@ export default function MatrizExcelAdmisiones({
   const [editValue, setEditValue] = useState<string>('');
   const [isSaving, setIsSaving] = useState(false);
   const [saveFeedback, setSaveFeedback] = useState<string | null>(null);
+  const [commModalOpen, setCommModalOpen] = useState(false);
+  const [commModalTab, setCommModalTab] = useState<'whatsapp' | 'email'>('whatsapp');
+  const [commModalLeads, setCommModalLeads] = useState<LeadAdmision[]>([]);
+  const [commModalLabel, setCommModalLabel] = useState('');
+
+  const openCommunicate = (targetLeads: LeadAdmision[], tab: 'whatsapp' | 'email', label: string) => {
+    setCommModalLeads(targetLeads);
+    setCommModalTab(tab);
+    setCommModalLabel(label);
+    setCommModalOpen(true);
+  };
 
   // Normalizador de curso para la matriz
   const normalizeCourse = (raw: string): string => {
@@ -1033,6 +1054,24 @@ export default function MatrizExcelAdmisiones({
               </select>
 
               <button
+                type="button"
+                onClick={() => openCommunicate(leads.filter(l => selectedIds.includes(l.id)), 'whatsapp', `${selectedIds.length} familias seleccionadas`)}
+                className="inline-flex items-center gap-1 bg-emerald-600 hover:bg-emerald-700 text-white px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors"
+                title="Enviar WhatsApp a las filas seleccionadas"
+              >
+                <MessageCircle size={12} /> WhatsApp
+              </button>
+
+              <button
+                type="button"
+                onClick={() => openCommunicate(leads.filter(l => selectedIds.includes(l.id)), 'email', `${selectedIds.length} familias seleccionadas`)}
+                className="inline-flex items-center gap-1 bg-[var(--color-waldorf-moss)] hover:bg-[#1f372e] text-white px-2.5 py-1 rounded-lg text-[11px] font-bold transition-colors"
+                title="Enviar correo a las filas seleccionadas"
+              >
+                <Mail size={12} /> Correo
+              </button>
+
+              <button
                 onClick={handleDeleteSelected}
                 className="text-red-600 hover:text-red-800 p-1 transition-colors"
                 title="Eliminar seleccionadas"
@@ -1051,6 +1090,20 @@ export default function MatrizExcelAdmisiones({
               <Check size={14} /> {saveFeedback}
             </span>
           )}
+
+          <button
+            type="button"
+            onClick={() => {
+              const target = selectedIds.length > 0 ? leads.filter(l => selectedIds.includes(l.id)) : filteredLeads;
+              const label = selectedIds.length > 0 ? `${selectedIds.length} seleccionadas` : 'Vista filtrada actual';
+              openCommunicate(target, 'whatsapp', label);
+            }}
+            disabled={(selectedIds.length > 0 ? selectedIds.length : filteredLeads.length) === 0}
+            className="flex items-center gap-1.5 bg-emerald-700 hover:bg-emerald-800 text-white px-3.5 py-2 rounded-xl text-xs font-bold transition-all shadow-xs disabled:opacity-50"
+            title="Enviar WhatsApp o Correo a las familias filtradas o seleccionadas"
+          >
+            <Send size={14} /> Comunicar ({selectedIds.length > 0 ? selectedIds.length : filteredLeads.length})
+          </button>
 
           <button
             onClick={handleCreateNewRow}
@@ -1334,9 +1387,29 @@ export default function MatrizExcelAdmisiones({
                             className="w-full bg-white border border-[var(--color-waldorf-mustard)] rounded px-2 py-1 text-xs outline-none shadow-xs font-mono"
                           />
                         ) : (
-                          <span className="truncate block">
-                            {lead.telefono_apoderado || <em className="text-gray-400">Sin teléfono</em>}
-                          </span>
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className="truncate block">
+                              {lead.telefono_apoderado || <em className="text-gray-400">Sin teléfono</em>}
+                            </span>
+                            {(() => {
+                              const normPhone = normalizeWhatsAppPhone(lead.telefono_apoderado);
+                              if (!normPhone) return null;
+                              const msg = renderPersonalMessage(getAutoWhatsAppTemplate(lead.curso_postula, lead.edad_nino), lead);
+                              return (
+                                <a
+                                  href={buildWaUrl(normPhone, msg)}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  onClick={(e) => e.stopPropagation()}
+                                  onDoubleClick={(e) => e.stopPropagation()}
+                                  className="shrink-0 p-1 rounded-md text-emerald-700 hover:bg-emerald-100 transition-colors"
+                                  title="Abrir WhatsApp con mensaje sugerido"
+                                >
+                                  <MessageCircle size={13} />
+                                </a>
+                              );
+                            })()}
+                          </div>
                         )}
                       </td>
 
@@ -1363,9 +1436,25 @@ export default function MatrizExcelAdmisiones({
                             className="w-full bg-white border border-[var(--color-waldorf-mustard)] rounded px-2 py-1 text-xs outline-none shadow-xs"
                           />
                         ) : (
-                          <span className={`truncate block ${lead.email_apoderado === 'Pendiente' ? 'text-orange-500 italic' : 'text-gray-700'}`}>
-                            {lead.email_apoderado || <em className="text-gray-400">Pendiente</em>}
-                          </span>
+                          <div className="flex items-center justify-between gap-1.5">
+                            <span className={`truncate block ${lead.email_apoderado === 'Pendiente' ? 'text-orange-500 italic' : 'text-gray-700'}`}>
+                              {lead.email_apoderado || <em className="text-gray-400">Pendiente</em>}
+                            </span>
+                            {lead.email_apoderado && lead.email_apoderado.includes('@') && lead.email_apoderado !== 'Pendiente' && (
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  openCommunicate([lead], 'email', lead.nombre_apoderado || lead.email_apoderado);
+                                }}
+                                onDoubleClick={(e) => e.stopPropagation()}
+                                className="shrink-0 p-1 rounded-md text-amber-700 hover:bg-amber-100 transition-colors"
+                                title="Enviar correo a esta familia"
+                              >
+                                <Mail size={13} />
+                              </button>
+                            )}
+                          </div>
                         )}
                       </td>
 
@@ -1499,6 +1588,14 @@ export default function MatrizExcelAdmisiones({
         </div>
 
       </div>
+
+      <AdmisionesComunicarModal
+        isOpen={commModalOpen}
+        onClose={() => setCommModalOpen(false)}
+        leads={commModalLeads}
+        initialTab={commModalTab}
+        contextLabel={commModalLabel}
+      />
 
     </div>
   );
